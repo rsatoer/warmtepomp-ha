@@ -12,10 +12,13 @@ Je kiest alles grafisch in Home Assistant: telefoon, speakers en sensoren.
 | `blueprints/automation/warmtepomp/warmtepomp_woonkamer.yaml` | Automation | Woonkamer (H5): weekschema, toeslag als er iemand thuis is, vakantie; de temperaturen stel je in op het dashboard. Stuurt de gewenste en gemeten temperatuur en "verwarmen toegestaan" naar de ESP. |
 | `blueprints/automation/warmtepomp/warmtepomp_thermostaat.yaml` | Automation | Thermostaat woonkamer: houdt de ronde thermostaat op het dashboard gelijk met de helper Woonkamer comfort, en het keuzemenu Stand (Automatisch, Koelen, Vakantie) met de schakelaars van de controller. |
 | `packages/warmtepomp_thermostaat.yaml` | Package | De thermostaat, het keuzemenu Stand en de sensor HA vraagt nu. Zie `dashboard/Thermostaat.md`. |
+| `blueprints/automation/warmtepomp/warmtepomp_boiler.yaml` | Automation | Boiler slim laden (H7c): kiest elke dag het nachtvenster (goedkoopste blok bij een dynamisch contract), wacht op de zon of het weekend, en plant een laadbeurt overdag. Zet alleen instellingen op de controller. Zie `dashboard/Boiler.md`. |
+| `packages/energiecontract.yaml` | Package | Het energiecontract (Vast, Variabel, Dynamisch) en het dag/nacht-tarief, op één plek (begin van het tariefblok H6). |
+| `packages/warmtepomp_boiler.yaml` | Package | De helpers voor boiler slim laden: weekend overdag, wacht op zon vanaf, het plan. |
 | `dashboard/warmtepomp_dashboard.yaml` | Dashboard | Status, meldingen, temperaturen, energie en starts per dag, plus een knop naar de ESP-pagina (werkt thuis). Eerst de helpers uit `dashboard/H3-helpers.md` maken. |
 | `dashboard/warmtepomp_tabblad.yaml` | Tabblad | Hetzelfde overzicht als één tabblad, om in een bestaand dashboard te plakken (Bewerken in YAML). |
 
-Later komen erbij: tariefblok (H6), boiler op zon (H7) en koelen (H8).
+Later komen erbij: de rest van het tariefblok (H6) en koelen (H8).
 
 ## Installeren
 
@@ -37,6 +40,10 @@ De UVR doet pas iets met deze signalen na C4 (CAN-ingangen) en C7 (zijn programm
 ## Thermostaat woonkamer installeren
 
 Zie `dashboard/Thermostaat.md`: het package plaatsen, de blueprint importeren en het dashboard vervangen.
+
+## Boiler slim laden installeren
+
+Zie `dashboard/Boiler.md`: twee packages plaatsen, de blueprint importeren, de automation maken en het dashboard vervangen.
 
 ## Bijwerken
 

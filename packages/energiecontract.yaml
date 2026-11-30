@@ -1,0 +1,28 @@
+# Energiecontract (H6 tariefblok, versie 2026-11-30)
+#
+# Eén plek voor het soort contract. De automation "Warmtepomp boiler slim
+# laden" kijkt hiernaar, en later ook andere automations. Stap je over naar een
+# ander contract, dan verander je alleen deze twee keuzes (op het dashboard).
+#
+#   Energiecontract   Vast of Variabel: de prijs per kWh hangt niet af van het
+#                     uur. Dynamisch: de prijs per kwartier volgt Nord Pool.
+#   Dag/nacht-tarief  Alleen bij Vast en Variabel: aan als je een daltarief hebt
+#                     (in Noord-Holland op werkdagen 23:00-07:00, in het weekend
+#                     de hele dag).
+#
+# Zet dit bestand in /config/packages/ (zie dashboard/Boiler.md).
+# Na de eerste herstart: kies je contract en zet Dag/nacht-tarief goed.
+
+input_select:
+  energiecontract:
+    name: Energiecontract
+    icon: mdi:file-document-outline
+    options:
+      - Vast
+      - Variabel
+      - Dynamisch
+
+input_boolean:
+  energie_dag_nacht_tarief:
+    name: Dag/nacht-tarief
+    icon: mdi:weather-night
