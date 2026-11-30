@@ -1,4 +1,4 @@
-# Warmtepomp - H3 als tabblad (versie 2026-11-30)
+# Warmtepomp - H3 als tabblad (versie 2026-11-30b)
 # Voor een bestaand dashboard, bijvoorbeeld "instellingen":
 #   potlood > + (nieuw tabblad) > drie puntjes > Bewerken in YAML
 #   > alles vervangen door deze tekst > Opslaan.
@@ -181,7 +181,8 @@ sections:
       - type: markdown
         text_only: true
         content: |
-          {{ states('input_text.boiler_plan') }}
+          {% set p = states('input_text.boiler_plan') %}
+          {{ p if p not in ['unknown', 'unavailable', ''] else 'Nog geen plan. Het eerste plan komt om 09:30 of 16:45.' }}
       - type: tile
         entity: sensor.schuur_ketelruimte_warmtepomp_esp_boiler_s6
         name: Boiler (S6)
