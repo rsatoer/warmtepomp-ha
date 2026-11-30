@@ -1,0 +1,618 @@
+blueprint:
+  name: "Warmtepomp: boiler slim laden"
+  description: >-
+    Kiest elke dag het beste moment om de boiler te laden en zet dat op de
+    warmtepomp-controller. De controller laadt zelf en blijft dat doen als Home
+    Assistant wegvalt (zon via de P1-meter, avondcheck, nachtladen).
+
+
+    **Avond** (voor de avondcheck van de controller): het nachtvenster.
+    Dynamisch contract: het goedkoopste blok uit Nord Pool binnen het
+    zoekvenster. Vast of variabel: het begin van het zoekvenster (met
+    dag/nacht-tarief niet voor het daltarief). Verwacht Forecast.Solar morgen
+    genoeg zon, of is morgen weekend en staat "in het weekend overdag laden"
+    aan, dan laadt hij vannacht alleen als de boiler onder de wachtgrens zit.
+
+
+    **Ochtend**: is er vandaag genoeg zon, of is het weekend met overdag laden
+    aan, en zit de boiler onder de normale grens, dan plant hij één laadbeurt
+    overdag: rond de piek van de zon. Dynamisch zonder genoeg zon: het
+    goedkoopste blok overdag.
+
+
+    **Vroeg**: de grens van de avondcheck terug naar normaal, zodat er nooit een
+    lage grens blijft staan.
+
+
+    Het contract kies je met de helpers uit packages/energiecontract.yaml; de
+    rest staat in packages/warmtepomp_boiler.yaml. Zie dashboard/Boiler.md.
+
+
+    Versie H7c 2026-11-30.
+  domain: automation
+  author: Robert
+  source_url: https://github.com/rsatoer/warmtepomp-ha/blob/main/blueprints/automation/warmtepomp/warmtepomp_boiler.yaml
+  input:
+    contract:
+      name: Contract
+      icon: mdi:file-document-outline
+      input:
+        contract_helper:
+          name: Energiecontract
+          description: "Keuzemenu Vast, Variabel of Dynamisch (packages/energiecontract.yaml)."
+          default: input_select.energiecontract
+          selector:
+            entity:
+              filter:
+                - domain: input_select
+        dag_nacht_helper:
+          name: Dag/nacht-tarief
+          description: "Aan als je bij Vast of Variabel een daltarief hebt."
+          default: input_boolean.energie_dag_nacht_tarief
+          selector:
+            entity:
+              filter:
+                - domain: input_boolean
+        dal_van:
+          name: Daltarief begint om
+          description: "Op werkdagen; in Noord-Holland 23:00, in Brabant en Limburg 21:00."
+          default: "23:00:00"
+          selector:
+            time: {}
+        nordpool_entry:
+          name: Nord Pool
+          description: "De officiële Nord Pool-integratie. Alleen nodig bij Dynamisch."
+          default: ""
+          selector:
+            config_entry:
+              integration: nordpool
+        nordpool_gebied:
+          name: Nord Pool-gebied
+          default: NL
+          selector:
+            text: {}
+    zon:
+      name: Zon (Forecast.Solar)
+      icon: mdi:solar-power-variant
+      input:
+        zon_vandaag:
+          name: Verwachte opbrengst vandaag
+          default: sensor.energy_production_today
+          selector:
+            entity:
+              filter:
+                - domain: sensor
+                  integration: forecast_solar
+        zon_morgen:
+          name: Verwachte opbrengst morgen
+          default: sensor.energy_production_tomorrow
+          selector:
+            entity:
+              filter:
+                - domain: sensor
+                  integration: forecast_solar
+        zon_piek:
+          name: Tijd van de hoogste piek vandaag
+          default: sensor.power_highest_peak_time_today
+          selector:
+            entity:
+              filter:
+                - domain: sensor
+                  integration: forecast_solar
+        zon_drempel_helper:
+          name: Genoeg zon vanaf
+          description: "Getal-helper in kWh per dag. 0 = nooit op de zon wachten."
+          default: input_number.boiler_zon_drempel
+          selector:
+            entity:
+              filter:
+                - domain: input_number
+    keuzes:
+      name: Keuzes en plan
+      icon: mdi:tune-variant
+      input:
+        weekend_helper:
+          name: In het weekend overdag laden
+          default: input_boolean.boiler_weekend_overdag
+          selector:
+            entity:
+              filter:
+                - domain: input_boolean
+        overdag_helper:
+          name: Overdag laden om
+          description: "Tijd-helper die de automation elke ochtend zelf zet."
+          default: input_datetime.boiler_overdag_start
+          selector:
+            entity:
+              filter:
+                - domain: input_datetime
+        plan_helper:
+          name: Plan
+          description: "Tekst-helper: wat de automation van plan is en waarom."
+          default: input_text.boiler_plan
+          selector:
+            entity:
+              filter:
+                - domain: input_text
+    tijden:
+      name: Tijden en grenzen
+      icon: mdi:clock-outline
+      input:
+        avond_plan:
+          name: Avondplan om
+          description: "Voor de avondcheck van de controller (Avondcheck om, standaard 17:00)."
+          default: "16:45:00"
+          selector:
+            time: {}
+        ochtend_plan:
+          name: Ochtendplan om
+          default: "09:30:00"
+          selector:
+            time: {}
+        reset_om:
+          name: Grens terug naar normaal om
+          default: "06:00:00"
+          selector:
+            time: {}
+        nacht_van:
+          name: "Nacht: zoeken vanaf"
+          default: "23:00:00"
+          selector:
+            time: {}
+        nacht_tot:
+          name: "Nacht: klaar voor"
+          description: "Vroeg genoeg, zodat de vloer voor de ochtend weer bij is."
+          default: "04:00:00"
+          selector:
+            time: {}
+        dag_van:
+          name: "Overdag: zoeken vanaf"
+          default: "11:00:00"
+          selector:
+            time: {}
+        dag_tot:
+          name: "Overdag: klaar voor"
+          default: "16:30:00"
+          selector:
+            time: {}
+        laadduur:
+          name: Laadduur
+          description: "Hoe lang een laadbeurt ongeveer duurt (laatste keren: ruim 70 min)."
+          default: 75
+          selector:
+            number:
+              min: 30
+              max: 180
+              step: 15
+              unit_of_measurement: min
+              mode: box
+        grens_normaal:
+          name: Normale grens
+          description: "Onder deze temperatuur laadt hij (gelijk aan de avondcheck van de controller)."
+          default: 45
+          selector:
+            number:
+              min: 35
+              max: 50
+              step: 0.5
+              unit_of_measurement: "°C"
+              mode: box
+        grens_wacht:
+          name: Wachtgrens
+          description: "Wacht hij op de zon of het weekend, dan laadt hij 's nachts alleen onder deze temperatuur."
+          default: 40
+          selector:
+            number:
+              min: 30
+              max: 50
+              step: 0.5
+              unit_of_measurement: "°C"
+              mode: box
+    controller:
+      name: Controller
+      icon: mdi:chip
+      input:
+        boiler:
+          name: Boiler (S6)
+          default: sensor.schuur_ketelruimte_warmtepomp_esp_boiler_s6
+          selector:
+            entity:
+              filter:
+                - domain: sensor
+        esp_regie:
+          name: "Controller: boiler regelen door ESP"
+          default: switch.schuur_ketelruimte_warmtepomp_esp_boiler_regelen_door_esp
+          selector:
+            entity:
+              filter:
+                - domain: switch
+                  integration: esphome
+        esp_laadt:
+          name: "Controller: boiler laadt"
+          default: binary_sensor.schuur_ketelruimte_warmtepomp_esp_boiler_laadt
+          selector:
+            entity:
+              filter:
+                - domain: binary_sensor
+                  integration: esphome
+        esp_wordt_geladen:
+          name: "Controller: boiler wordt geladen"
+          default: binary_sensor.schuur_ketelruimte_warmtepomp_esp_boiler_wordt_geladen
+          selector:
+            entity:
+              filter:
+                - domain: binary_sensor
+                  integration: esphome
+        esp_nacht_van:
+          name: "Controller: nachtladen van"
+          default: number.schuur_ketelruimte_warmtepomp_esp_nachtladen_van
+          selector:
+            entity:
+              filter:
+                - domain: number
+                  integration: esphome
+        esp_nacht_tot:
+          name: "Controller: nachtladen tot"
+          default: number.schuur_ketelruimte_warmtepomp_esp_nachtladen_tot
+          selector:
+            entity:
+              filter:
+                - domain: number
+                  integration: esphome
+        esp_grens:
+          name: "Controller: avondcheck, 's nachts laden onder"
+          default: number.schuur_ketelruimte_warmtepomp_esp_avondcheck_s_nachts_laden_onder
+          selector:
+            entity:
+              filter:
+                - domain: number
+                  integration: esphome
+        esp_een_keer:
+          name: "Controller: boiler één keer laden"
+          default: button.schuur_ketelruimte_warmtepomp_esp_boiler_een_keer_laden
+          selector:
+            entity:
+              filter:
+                - domain: button
+                  integration: esphome
+
+mode: queued
+max: 5
+max_exceeded: silent
+
+triggers:
+  - trigger: time
+    at: !input avond_plan
+    id: avond
+  - trigger: time
+    at: !input ochtend_plan
+    id: ochtend
+  - trigger: time
+    at: !input reset_om
+    id: reset
+  - trigger: time
+    at: !input overdag_helper
+    id: overdag
+
+variables:
+  contract_helper: !input contract_helper
+  dag_nacht_helper: !input dag_nacht_helper
+  t_dal_van: !input dal_van
+  nordpool_entry: !input nordpool_entry
+  gebied: !input nordpool_gebied
+  zon_vandaag: !input zon_vandaag
+  zon_morgen: !input zon_morgen
+  zon_piek: !input zon_piek
+  zon_drempel_helper: !input zon_drempel_helper
+  weekend_helper: !input weekend_helper
+  overdag_helper: !input overdag_helper
+  plan_helper: !input plan_helper
+  t_nacht_van: !input nacht_van
+  t_nacht_tot: !input nacht_tot
+  t_dag_van: !input dag_van
+  t_dag_tot: !input dag_tot
+  duur: !input laadduur
+  g_normaal: !input grens_normaal
+  g_wacht: !input grens_wacht
+  boiler: !input boiler
+  esp_regie: !input esp_regie
+  esp_laadt: !input esp_laadt
+  esp_wordt_geladen: !input esp_wordt_geladen
+  esp_nacht_van: !input esp_nacht_van
+  esp_nacht_tot: !input esp_nacht_tot
+  esp_grens: !input esp_grens
+  esp_een_keer: !input esp_een_keer
+
+conditions:
+  # De controller moet bereikbaar zijn
+  - condition: template
+    value_template: "{{ states(esp_grens) not in ['unavailable', 'unknown'] }}"
+
+actions:
+  - variables:
+      contract: "{{ states(contract_helper) }}"
+      dynamisch: "{{ contract == 'Dynamisch' and nordpool_entry not in ['', none] }}"
+      dubbel: "{{ contract != 'Dynamisch' and is_state(dag_nacht_helper, 'on') }}"
+      regie: "{{ is_state(esp_regie, 'on') }}"
+      s6: "{{ states(boiler) | float(-1) }}"
+      drempel: "{{ states(zon_drempel_helper) | float(0) }}"
+      kwh_vandaag: "{{ states(zon_vandaag) | float(-1) }}"
+      kwh_morgen: "{{ states(zon_morgen) | float(-1) }}"
+      weekend_aan: "{{ is_state(weekend_helper, 'on') }}"
+      n_kwartier: "{{ ((duur | int(75)) / 15) | round(0, 'ceil') | int }}"
+      boiler_txt: "{{ ('%.1f' | format(s6)) | replace('.', ',') ~ ' °C' if s6 >= 0 else 'onbekend' }}"
+
+  - choose:
+      # ------------------------------------------------------------- Reset
+      - conditions:
+          - condition: trigger
+            id: reset
+        sequence:
+          - if: "{{ (states(esp_grens) | float(0) - g_normaal | float(45)) | abs > 0.05 }}"
+            then:
+              - action: number.set_value
+                target:
+                  entity_id: !input esp_grens
+                data:
+                  value: "{{ g_normaal }}"
+
+      # ------------------------------------------------------------- Avond
+      - conditions:
+          - condition: trigger
+            id: avond
+        sequence:
+          - if: "{{ not regie }}"
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: !input plan_helper
+                data:
+                  value: "Boiler regelen door de controller staat uit: de UVR laadt op zijn eigen tijdprogramma."
+              - stop: "Controller regelt de boiler niet"
+          - variables:
+              # Zoekvenster voor vannacht, als tijdstempels
+              ws: >-
+                {%- set t = as_timestamp(today_at(t_nacht_van)) -%}
+                {%- if t < as_timestamp(now()) -%}{%- set t = t + 86400 -%}{%- endif -%}
+                {%- if dubbel -%}
+                  {%- set d = as_timestamp(today_at(t_dal_van)) -%}
+                  {%- if d < as_timestamp(now()) -%}{%- set d = d + 86400 -%}{%- endif -%}
+                  {%- if d > t and d - t < 43200 -%}{%- set t = d -%}{%- endif -%}
+                {%- endif -%}
+                {{ t }}
+              we: >-
+                {%- set t = as_timestamp(today_at(t_nacht_tot)) -%}
+                {%- if t <= ws -%}{%- set t = t + 86400 -%}{%- endif -%}
+                {%- if t <= ws -%}{%- set t = t + 86400 -%}{%- endif -%}
+                {{ t }}
+              zon_morgen_ok: "{{ drempel > 0 and kwh_morgen >= drempel }}"
+              weekend_morgen: "{{ weekend_aan and (now() + timedelta(days=1)).isoweekday() in [6, 7] }}"
+              wachten: "{{ (zon_morgen_ok or weekend_morgen) and s6 >= g_wacht }}"
+              grens: "{{ g_wacht if wachten else g_normaal }}"
+              reden: >-
+                {%- if wachten and zon_morgen_ok -%}Wacht op de zon: morgen {{ ('%.1f' | format(kwh_morgen)) | replace('.', ',') }} kWh verwacht.
+                {%- elif wachten -%}Wacht op het weekend: morgen overdag laden.
+                {%- elif zon_morgen_ok or weekend_morgen -%}Boiler te koud om te wachten.
+                {%- elif kwh_morgen >= 0 -%}Morgen {{ ('%.1f' | format(kwh_morgen)) | replace('.', ',') }} kWh zon verwacht.
+                {%- endif -%}
+          - if: "{{ (states(esp_grens) | float(0) - grens | float(45)) | abs > 0.05 }}"
+            then:
+              - action: number.set_value
+                target:
+                  entity_id: !input esp_grens
+                data:
+                  value: "{{ grens }}"
+          - choose:
+              # Dynamisch: goedkoopste blok uit Nord Pool
+              - conditions: "{{ dynamisch }}"
+                sequence:
+                  - action: nordpool.get_prices_for_date
+                    continue_on_error: true
+                    data:
+                      config_entry: "{{ nordpool_entry }}"
+                      date: "{{ ws | timestamp_custom('%Y-%m-%d', true) }}"
+                      areas: "{{ [gebied] }}"
+                      currency: EUR
+                    response_variable: prijs_a
+                  - action: nordpool.get_prices_for_date
+                    continue_on_error: true
+                    data:
+                      config_entry: "{{ nordpool_entry }}"
+                      date: "{{ we | timestamp_custom('%Y-%m-%d', true) }}"
+                      areas: "{{ [gebied] }}"
+                      currency: EUR
+                    response_variable: prijs_b
+                  - variables:
+                      blok: >-
+                        {%- set ns = namespace(slots=[]) -%}
+                        {%- for resp in [prijs_a if prijs_a is defined else {}, prijs_b if prijs_b is defined else {}] -%}
+                          {%- for s in (resp.get(gebied, []) if resp is mapping else []) -%}
+                            {%- set ns.slots = ns.slots + [[as_timestamp(s.start), as_timestamp(s.end), s.price | float(0)]] -%}
+                          {%- endfor -%}
+                        {%- endfor -%}
+                        {%- set n = n_kwartier | int -%}
+                        {%- set best = namespace(t=ws | float, p=none) -%}
+                        {%- for k in range(0, (((we | float) - (ws | float)) / 900) | int - n + 1) -%}
+                          {%- set start = (ws | float) + k * 900 -%}
+                          {%- set acc = namespace(som=0, aantal=0) -%}
+                          {%- for j in range(n) -%}
+                            {%- set q = start + j * 900 -%}
+                            {%- set f = namespace(p=none) -%}
+                            {%- for s in ns.slots -%}{%- if f.p is none and s[0] <= q and q < s[1] -%}{%- set f.p = s[2] -%}{%- endif -%}{%- endfor -%}
+                            {%- if f.p is not none -%}{%- set acc.som = acc.som + f.p -%}{%- set acc.aantal = acc.aantal + 1 -%}{%- endif -%}
+                          {%- endfor -%}
+                          {%- if acc.aantal == n -%}
+                            {%- set gem = acc.som / n -%}
+                            {%- if best.p is none or gem < best.p -%}{%- set best.t = start -%}{%- set best.p = gem -%}{%- endif -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                        {{ {'t': best.t, 'p': best.p} }}
+                      start: "{{ blok.t | float }}"
+                      eind: "{{ (blok.t | float) + (duur | int(75)) * 60 }}"
+                      prijs_txt: >-
+                        {%- if blok.p is not none -%}Goedkoopste blok gemiddeld {{ ('%.1f' | format(blok.p / 10)) | replace('.', ',') }} ct/kWh (kale prijs).
+                        {%- else -%}Geen Nord Pool-prijzen: begin van het venster.{%- endif -%}
+                  - action: number.set_value
+                    target:
+                      entity_id: !input esp_nacht_van
+                    data:
+                      value: >-
+                        {%- set m = (start | timestamp_custom('%H', true) | int) * 60 + (start | timestamp_custom('%M', true) | int) -%}
+                        {{ ((m / 15) | round(0, 'floor') * 15 / 60) % 24 }}
+                  - action: number.set_value
+                    target:
+                      entity_id: !input esp_nacht_tot
+                    data:
+                      value: >-
+                        {%- set m = (eind | timestamp_custom('%H', true) | int) * 60 + (eind | timestamp_custom('%M', true) | int) -%}
+                        {{ ((m / 15) | round(0, 'ceil') * 15 / 60) % 24 }}
+                  - action: input_text.set_value
+                    target:
+                      entity_id: !input plan_helper
+                    data:
+                      value: >-
+                        {{ ('Vannacht ' ~ (start | timestamp_custom('%H:%M', true)) ~ '-' ~ (eind | timestamp_custom('%H:%M', true))
+                           ~ ' laden als de boiler onder ' ~ (('%g' | format(grens | float)) | replace('.', ',')) ~ ' °C is (nu ' ~ boiler_txt ~ '). '
+                           ~ prijs_txt ~ ' ' ~ reden)[:250] }}
+            # Vast of variabel: het begin van het venster
+            default:
+              - variables:
+                  eind: "{{ (ws | float) + (duur | int(75)) * 60 }}"
+              - action: number.set_value
+                target:
+                  entity_id: !input esp_nacht_van
+                data:
+                  value: >-
+                    {%- set m = (ws | timestamp_custom('%H', true) | int) * 60 + (ws | timestamp_custom('%M', true) | int) -%}
+                    {{ ((m / 15) | round(0, 'floor') * 15 / 60) % 24 }}
+              - action: number.set_value
+                target:
+                  entity_id: !input esp_nacht_tot
+                data:
+                  value: >-
+                    {%- set m = (eind | timestamp_custom('%H', true) | int) * 60 + (eind | timestamp_custom('%M', true) | int) -%}
+                    {{ ((m / 15) | round(0, 'ceil') * 15 / 60) % 24 }}
+              - action: input_text.set_value
+                target:
+                  entity_id: !input plan_helper
+                data:
+                  value: >-
+                    {{ ('Vannacht ' ~ (ws | timestamp_custom('%H:%M', true)) ~ '-' ~ (eind | timestamp_custom('%H:%M', true))
+                       ~ ' laden als de boiler onder ' ~ (('%g' | format(grens | float)) | replace('.', ',')) ~ ' °C is (nu ' ~ boiler_txt ~ '). '
+                       ~ ('Daltarief. ' if dubbel else '') ~ reden)[:250] }}
+
+      # ----------------------------------------------------------- Ochtend
+      - conditions:
+          - condition: trigger
+            id: ochtend
+        sequence:
+          - variables:
+              dv: "{{ as_timestamp(today_at(t_dag_van)) }}"
+              dt: "{{ as_timestamp(today_at(t_dag_tot)) }}"
+              zon_ok: "{{ drempel > 0 and kwh_vandaag >= drempel }}"
+              weekend_ok: "{{ weekend_aan and now().isoweekday() in [6, 7] }}"
+              nodig: "{{ regie and (zon_ok or weekend_ok) and 0 <= s6 < g_normaal }}"
+              vroegste: "{{ [dv | float, as_timestamp(now()) + 300] | max }}"
+              laatste: "{{ (dt | float) - (duur | int(75)) * 60 }}"
+              piek: "{{ as_timestamp(states(zon_piek), 0) }}"
+          - if: "{{ not nodig or laatste < vroegste }}"
+            then:
+              - action: input_text.set_value
+                target:
+                  entity_id: !input plan_helper
+                data:
+                  value: >-
+                    {%- if not regie -%}Boiler regelen door de controller staat uit.
+                    {%- elif not (zon_ok or weekend_ok) -%}Vandaag overdag niet laden: {{ ('%.1f' | format(kwh_vandaag)) | replace('.', ',') if kwh_vandaag >= 0 else '?' }} kWh zon verwacht. De controller laadt zelf als er toch genoeg zon is.
+                    {%- elif s6 >= g_normaal -%}Vandaag overdag niet nodig: boiler {{ boiler_txt }}.
+                    {%- else -%}Vandaag overdag geen tijd meer om te laden.{%- endif -%}
+              - stop: "Overdag niet laden"
+          - choose:
+              # Dynamisch en niet genoeg zon: goedkoopste blok overdag
+              - conditions: "{{ dynamisch and not zon_ok }}"
+                sequence:
+                  - action: nordpool.get_prices_for_date
+                    continue_on_error: true
+                    data:
+                      config_entry: "{{ nordpool_entry }}"
+                      date: "{{ now().date() | string }}"
+                      areas: "{{ [gebied] }}"
+                      currency: EUR
+                    response_variable: prijs_d
+                  - variables:
+                      blok: >-
+                        {%- set ns = namespace(slots=[]) -%}
+                        {%- set resp = prijs_d if prijs_d is defined else {} -%}
+                        {%- for s in (resp.get(gebied, []) if resp is mapping else []) -%}
+                          {%- set ns.slots = ns.slots + [[as_timestamp(s.start), as_timestamp(s.end), s.price | float(0)]] -%}
+                        {%- endfor -%}
+                        {%- set n = n_kwartier | int -%}
+                        {%- set v0 = ((vroegste | float) / 900) | round(0, 'ceil') * 900 -%}
+                        {%- set best = namespace(t=v0, p=none) -%}
+                        {%- for k in range(0, (((laatste | float) - v0) / 900) | int + 1) -%}
+                          {%- set start = v0 + k * 900 -%}
+                          {%- set acc = namespace(som=0, aantal=0) -%}
+                          {%- for j in range(n) -%}
+                            {%- set q = start + j * 900 -%}
+                            {%- set f = namespace(p=none) -%}
+                            {%- for s in ns.slots -%}{%- if f.p is none and s[0] <= q and q < s[1] -%}{%- set f.p = s[2] -%}{%- endif -%}{%- endfor -%}
+                            {%- if f.p is not none -%}{%- set acc.som = acc.som + f.p -%}{%- set acc.aantal = acc.aantal + 1 -%}{%- endif -%}
+                          {%- endfor -%}
+                          {%- if acc.aantal == n -%}
+                            {%- set gem = acc.som / n -%}
+                            {%- if best.p is none or gem < best.p -%}{%- set best.t = start -%}{%- set best.p = gem -%}{%- endif -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                        {{ {'t': best.t, 'p': best.p} }}
+                  - action: input_datetime.set_datetime
+                    target:
+                      entity_id: !input overdag_helper
+                    data:
+                      time: "{{ (blok.t | float) | timestamp_custom('%H:%M:00', true) }}"
+                  - action: input_text.set_value
+                    target:
+                      entity_id: !input plan_helper
+                    data:
+                      value: >-
+                        {{ ('Vandaag om ' ~ ((blok.t | float) | timestamp_custom('%H:%M', true)) ~ ' laden (boiler ' ~ boiler_txt ~ '). '
+                           ~ ('Goedkoopste blok gemiddeld ' ~ (('%.1f' | format(blok.p / 10)) | replace('.', ',')) ~ ' ct/kWh.' if blok.p is not none else 'Geen Nord Pool-prijzen.'))[:250] }}
+            # Anders: rond de piek van de zon
+            default:
+              - variables:
+                  start: >-
+                    {%- set s = (piek | float) - (duur | int(75)) * 30 if (piek | float) > 0 else ((vroegste | float) + (laatste | float)) / 2 -%}
+                    {%- set s = ([[s, vroegste | float] | max, laatste | float] | min) -%}
+                    {{ (s / 300) | round(0) * 300 }}
+              - action: input_datetime.set_datetime
+                target:
+                  entity_id: !input overdag_helper
+                data:
+                  time: "{{ (start | float) | timestamp_custom('%H:%M:00', true) }}"
+              - action: input_text.set_value
+                target:
+                  entity_id: !input plan_helper
+                data:
+                  value: >-
+                    {{ ('Vandaag om ' ~ ((start | float) | timestamp_custom('%H:%M', true)) ~ ' laden (boiler ' ~ boiler_txt ~ '). '
+                       ~ ('Zon: ' ~ (('%.1f' | format(kwh_vandaag)) | replace('.', ',')) ~ ' kWh verwacht.' if zon_ok else 'Weekend.'))[:250] }}
+
+      # ----------------------------------------------------------- Overdag
+      - conditions:
+          - condition: trigger
+            id: overdag
+        sequence:
+          - variables:
+              binnen: "{{ today_at(t_dag_van) <= now() < today_at(t_dag_tot) }}"
+              zon_ok: "{{ drempel > 0 and kwh_vandaag >= drempel }}"
+              weekend_ok: "{{ weekend_aan and now().isoweekday() in [6, 7] }}"
+              bezig: "{{ is_state(esp_laadt, 'on') or is_state(esp_wordt_geladen, 'on') }}"
+          - condition: template
+            value_template: "{{ binnen and regie and (zon_ok or weekend_ok) and 0 <= s6 < g_normaal and not bezig }}"
+          - action: button.press
+            target:
+              entity_id: !input esp_een_keer
+          - action: input_text.set_value
+            target:
+              entity_id: !input plan_helper
+            data:
+              value: "{{ ('Overdag laden gestart om ' ~ now().strftime('%H:%M') ~ ' (boiler ' ~ boiler_txt ~ ').')[:250] }}"

@@ -1,10 +1,12 @@
-# Warmtepomp - H3 als tabblad (versie 2026-11-17b)
+# Warmtepomp - H3 als tabblad (versie 2026-11-30)
 # Voor een bestaand dashboard, bijvoorbeeld "instellingen":
 #   potlood > + (nieuw tabblad) > drie puntjes > Bewerken in YAML
 #   > alles vervangen door deze tekst > Opslaan.
 # Nodig: de drie helpers uit H3-helpers.md (compressor, starts, draaitijd)
 # en de vijf helpers uit H5-helpers.md (weekschema en vier temperaturen),
-# en de thermostaat uit packages/warmtepomp_thermostaat.yaml (Thermostaat.md).
+# en de thermostaat uit packages/warmtepomp_thermostaat.yaml (Thermostaat.md),
+# en voor de sectie Boiler de packages energiecontract.yaml en
+# warmtepomp_boiler.yaml (Boiler.md).
 title: Warmtepomp status
 path: warmtepomp-status
 icon: mdi:heat-pump
@@ -160,6 +162,109 @@ sections:
         visibility:
           - condition: state
             entity: input_boolean.woonkamer_instellingen_tonen
+            state: "on"
+
+  # ------------------------------------------------------------ Boiler (H7c)
+  - type: grid
+    cards:
+      - type: heading
+        heading: Boiler
+        icon: mdi:water-boiler
+        badges:
+          - type: entity
+            entity: input_boolean.boiler_instellingen_tonen
+            name: Instellingen
+            show_state: false
+            icon: mdi:tune-variant
+            tap_action:
+              action: toggle
+      - type: markdown
+        text_only: true
+        content: |
+          {{ states('input_text.boiler_plan') }}
+      - type: tile
+        entity: sensor.schuur_ketelruimte_warmtepomp_esp_boiler_s6
+        name: Boiler (S6)
+      - type: tile
+        entity: binary_sensor.schuur_ketelruimte_warmtepomp_esp_boiler_wordt_geladen
+        name: Wordt geladen
+      - type: tile
+        entity: number.schuur_ketelruimte_warmtepomp_esp_nachtladen_van
+        name: Nachtladen van
+      - type: tile
+        entity: number.schuur_ketelruimte_warmtepomp_esp_nachtladen_tot
+        name: Nachtladen tot
+      - type: tile
+        entity: sensor.energy_production_today
+        name: Zon vandaag
+      - type: tile
+        entity: sensor.energy_production_tomorrow
+        name: Zon morgen
+      - type: button
+        entity: button.schuur_ketelruimte_warmtepomp_esp_boiler_een_keer_laden
+        name: Boiler één keer laden
+        icon: mdi:water-boiler
+        show_state: false
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target:
+            entity_id: button.schuur_ketelruimte_warmtepomp_esp_boiler_een_keer_laden
+          confirmation:
+            text: De boiler nu één keer vol laden?
+      # Instellingen: zichtbaar na een tik op het icoon naast de kop
+      - type: tile
+        entity: input_select.energiecontract
+        name: Energiecontract
+        grid_options:
+          columns: 12
+        features_position: inline
+        features:
+          - type: select-options
+        visibility:
+          - condition: state
+            entity: input_boolean.boiler_instellingen_tonen
+            state: "on"
+      - type: tile
+        entity: input_boolean.energie_dag_nacht_tarief
+        name: Dag/nacht-tarief
+        visibility:
+          - condition: state
+            entity: input_boolean.boiler_instellingen_tonen
+            state: "on"
+      - type: tile
+        entity: input_boolean.boiler_weekend_overdag
+        name: Weekend overdag laden
+        visibility:
+          - condition: state
+            entity: input_boolean.boiler_instellingen_tonen
+            state: "on"
+      - type: tile
+        entity: input_number.boiler_zon_drempel
+        name: Wacht op zon vanaf (0 = nooit)
+        grid_options:
+          columns: 12
+        features_position: inline
+        features:
+          - type: numeric-input
+            style: buttons
+        visibility:
+          - condition: state
+            entity: input_boolean.boiler_instellingen_tonen
+            state: "on"
+      - type: tile
+        entity: number.schuur_ketelruimte_warmtepomp_esp_avondcheck_s_nachts_laden_onder
+        name: Avondcheck, laden onder
+        visibility:
+          - condition: state
+            entity: input_boolean.boiler_instellingen_tonen
+            state: "on"
+      - type: tile
+        entity: input_datetime.boiler_overdag_start
+        name: Overdag laden om
+        visibility:
+          - condition: state
+            entity: input_boolean.boiler_instellingen_tonen
             state: "on"
 
   # ------------------------------------------------- Meldingen en controller

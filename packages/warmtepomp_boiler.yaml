@@ -1,0 +1,47 @@
+# Warmtepomp - boiler slim laden (H7c, versie 2026-11-30)
+#
+# Helpers voor de automation "Warmtepomp boiler slim laden". De controller laadt
+# de boiler zelf; Home Assistant zet alleen elke dag een paar instellingen.
+#
+#   Boiler in het weekend overdag laden   aan: op zaterdag en zondag laadt hij
+#                                         overdag in plaats van 's nachts
+#   Boiler wacht op zon vanaf             kWh die Forecast.Solar voor een dag
+#                                         moet verwachten. 0 = nooit op de zon
+#                                         wachten (zo staat hij na de eerste
+#                                         herstart; begin met bijvoorbeeld 10)
+#   Boiler overdag laden om               zet de automation zelf, elke ochtend
+#   Boiler plan                           zet de automation zelf: wat hij van
+#                                         plan is en waarom
+#
+# Zet dit bestand in /config/packages/ (zie dashboard/Boiler.md).
+
+input_boolean:
+  boiler_weekend_overdag:
+    name: Boiler in het weekend overdag laden
+    icon: mdi:calendar-weekend
+  boiler_instellingen_tonen:
+    name: Boiler instellingen tonen
+    icon: mdi:tune-variant
+
+input_number:
+  boiler_zon_drempel:
+    name: Boiler wacht op zon vanaf
+    icon: mdi:solar-power-variant
+    min: 0
+    max: 40
+    step: 0.5
+    unit_of_measurement: kWh
+    mode: box
+
+input_datetime:
+  boiler_overdag_start:
+    name: Boiler overdag laden om
+    icon: mdi:clock-outline
+    has_date: false
+    has_time: true
+
+input_text:
+  boiler_plan:
+    name: Boiler plan
+    icon: mdi:text-box-outline
+    max: 255
