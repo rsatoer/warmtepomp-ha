@@ -1,4 +1,4 @@
-# Warmtepomp - H3 Dashboard (versie 2026-11-30)
+# Warmtepomp - H3 Dashboard (versie 2026-11-30b)
 # Plakken in: Instellingen > Dashboards > (nieuw dashboard "Warmtepomp")
 #   > drie puntjes > Dashboard bewerken > drie puntjes > Raw configuratie-editor
 # Nodig: de drie helpers uit H3-helpers.md (compressor, starts, draaitijd)
@@ -182,7 +182,8 @@ views:
           - type: markdown
             text_only: true
             content: |
-              {{ states('input_text.boiler_plan') }}
+              {% set p = states('input_text.boiler_plan') %}
+              {{ p if p not in ['unknown', 'unavailable', ''] else 'Nog geen plan. Het eerste plan komt om 09:30 of 16:45.' }}
           - type: tile
             entity: sensor.schuur_ketelruimte_warmtepomp_esp_boiler_s6
             name: Boiler (S6)
