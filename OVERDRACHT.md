@@ -72,4 +72,13 @@ Gemaakte keuzes (interview 1 december 2026):
 ## Testen
 
 - Controller: zie `controller/README.md`.
-- Integratie: wordt gebouwd op de branch `integratie-i1`.
+- Integratie: `python3 tests_integratie/test_integratie.py` (zie `tests_integratie/README.md`).
+
+## Integratie I1 (gebouwd 1 december 2026)
+
+- `custom_components/warmtepomp/`: wizard (controller, groep 1 t/m 6, aanwezigheid, stand), per kamer `climate.warmtepomp_<kamer>`, `sensor.warmtepomp_<kamer>_doel_nu` en `_dauwpunt`, en `select.warmtepomp_kamers_stand`.
+- Stuurt elke minuut (en 3 seconden na een wijziging) `esphome.warmtepomp_esp_kamers`, behalve als de stand Uit is.
+- Reparaties: controller niet gevonden, Regelen terwijl de controller op Woonkamer staat, Meekijken of Uit terwijl de controller op Per kamer staat.
+- Dashboard: de integratie schrijft `/config/warmtepomp_kamers.yaml`; een YAML-dashboard in `configuration.yaml` wijst ernaar (zie `dashboard/Kamers.md`).
+- Sinds HA 2026.11 is HACS ingebouwd als Marketplace (Add from link). Zonder releases installeert de Marketplace de nieuwste commit van `main`.
+- HA 2026.11: climate gebruikt `native_current_temperature`, `native_target_temperature` en `native_temperature_unit`; validatie loopt via Probatio (`import voluptuous` blijft werken).

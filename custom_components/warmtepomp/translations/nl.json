@@ -1,0 +1,477 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Controller",
+        "description": "De integratie stuurt elke minuut de kamers naar de controller (C10 of nieuwer). Wat de controller ermee doet, stel je op de website van de controller in (Geavanceerd, Regeling per kamer). Zolang die op **Woonkamer** staat, of er geen stelmotoren zijn, verandert er niets aan de warmtepomp.",
+        "data": {
+          "dienst": "Actie van de controller",
+          "kamerregeling": "Sensor Kamerregeling van de controller",
+          "vakantie": "Schakelaar Vakantie"
+        },
+        "data_description": {
+          "dienst": "Meestal warmtepomp_esp_kamers (in Home Assistant: esphome.warmtepomp_esp_kamers).",
+          "kamerregeling": "Hiermee ziet de integratie of de controller op Woonkamer of Per kamer staat, en waarschuwt hij als dat niet klopt met de stand van Kamers.",
+          "vakantie": "De schakelaar Vakantie van de controller. Staat hij aan, dan krijgen alle kamers de vakantietemperatuur."
+        }
+      },
+      "groep_1": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "groep_2": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "groep_3": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "groep_4": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "groep_5": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "groep_6": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "aanwezigheid": {
+        "title": "Aanwezigheid en vakantie",
+        "description": "Iemand thuis of beweging geeft de toeslag die je per kamer hebt ingesteld (alleen binnen het weekschema).",
+        "data": {
+          "personen": "Wie telt als thuis",
+          "bewegingen": "Bewegingssensoren",
+          "beweging_minuten": "Beweging telt mee",
+          "vakantie_temp": "Vakantietemperatuur"
+        },
+        "data_description": {
+          "personen": "Personen in Home Assistant. Thuis is iemand die op Thuis staat.",
+          "bewegingen": "Beweging telt ook als thuis, bijvoorbeeld als alleen Flinn thuis is.",
+          "beweging_minuten": "Zo lang na de laatste beweging telt het nog als thuis.",
+          "vakantie_temp": "Voor alle kamers die regelen, zolang de schakelaar Vakantie aan staat."
+        }
+      },
+      "stand": {
+        "title": "Stand van Kamers",
+        "description": "**Uit:** de integratie stuurt niets naar de controller.\n**Meekijken:** de kamers gaan naar de controller; jij kijkt of alles klopt. Staat de controller toch op Per kamer, dan krijg je een waarschuwing.\n**Regelen:** de kamers gaan naar de controller en je zet op de website van de controller Regeling op Per kamer. Staat die nog op Woonkamer, dan krijg je een waarschuwing.\n\nDe stand wijzig je later met de keuzelijst *Kamers: stand* van het apparaat Warmtepomp.",
+        "data": {
+          "stand": "Stand"
+        }
+      }
+    },
+    "error": {
+      "temp_nodig": "Kies een temperatuursensor, of zet Deze groep regelen uit.",
+      "laag_boven_comfort": "De laagtemperatuur is hoger dan de comforttemperatuur.",
+      "dienst_ongeldig": "Alleen kleine letters, cijfers en _, bijvoorbeeld warmtepomp_esp_kamers."
+    },
+    "abort": {
+      "single_instance_allowed": "De integratie Warmtepomp is al ingesteld. Wijzigen kan via Configureren.",
+      "already_configured": "De integratie Warmtepomp is al ingesteld. Wijzigen kan via Configureren."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wat wil je wijzigen?",
+        "description": "Na opslaan herlaadt de integratie. De stand van de thermostaten blijft staan.",
+        "data": {
+          "onderdeel": "Onderdeel"
+        }
+      },
+      "controller": {
+        "title": "Controller",
+        "description": "De integratie stuurt elke minuut de kamers naar de controller (C10 of nieuwer). Wat de controller ermee doet, stel je op de website van de controller in (Geavanceerd, Regeling per kamer). Zolang die op **Woonkamer** staat, of er geen stelmotoren zijn, verandert er niets aan de warmtepomp.",
+        "data": {
+          "dienst": "Actie van de controller",
+          "kamerregeling": "Sensor Kamerregeling van de controller",
+          "vakantie": "Schakelaar Vakantie"
+        },
+        "data_description": {
+          "dienst": "Meestal warmtepomp_esp_kamers (in Home Assistant: esphome.warmtepomp_esp_kamers).",
+          "kamerregeling": "Hiermee ziet de integratie of de controller op Woonkamer of Per kamer staat, en waarschuwt hij als dat niet klopt met de stand van Kamers.",
+          "vakantie": "De schakelaar Vakantie van de controller. Staat hij aan, dan krijgen alle kamers de vakantietemperatuur."
+        }
+      },
+      "groep_1": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "groep_2": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "groep_3": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "groep_4": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "groep_5": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "groep_6": {
+        "title": "Groep {nr}: {kamer}",
+        "description": "Groep {nr} op de verdeler: **{kamer}**.\n\n**Een weekschema maken:** Instellingen > Apparaten en diensten > Helpers > Helper maken > Schema. Geef het een naam (bijvoorbeeld *Comfort {kamer}*), teken de blokken waarin het comfort moet zijn en sla op. Heb je het schema nog niet, laat het veld dan leeg en kies het later via Configureren.",
+        "data": {
+          "regelen": "Deze groep regelen",
+          "naam": "Naam van de kamer",
+          "temp": "Temperatuursensor",
+          "vocht": "Vochtsensor",
+          "comfort": "Comforttemperatuur",
+          "laag": "Laagtemperatuur",
+          "schema": "Weekschema",
+          "toeslag": "Toeslag als er iemand thuis is",
+          "bodem": "Bodemtemperatuur",
+          "vochtgrens": "Vochtgrens"
+        },
+        "data_description": {
+          "regelen": "Uit: deze groep krijgt geen thermostaat en de klep volgt de schakelaar van de verdeler in Home Assistant, zoals nu.",
+          "naam": "Zie je terug in Home Assistant en op de website van de controller (hoogstens 20 tekens).",
+          "temp": "De klimaatsensor in deze kamer. Nodig als je deze groep regelt.",
+          "vocht": "Voor het dauwpunt en de vochtgrens. Mag leeg.",
+          "comfort": "Binnen het weekschema, of altijd als je geen weekschema kiest.",
+          "laag": "Buiten het weekschema.",
+          "schema": "Een schema-helper: aan is comfort, uit is laag. Leeg: altijd de comforttemperatuur. Hetzelfde schema voor meer kamers mag.",
+          "toeslag": "Komt bij de comforttemperatuur als er iemand thuis is of als er beweging was. 0 is geen toeslag.",
+          "bodem": "Staat de kamer op Uit, dan houdt de controller de kamer minstens op deze temperatuur.",
+          "vochtgrens": "Blijft het vocht te lang boven deze grens, dan gaat de klep open om te drogen en geeft de controller melding 17. 0 is uit."
+        }
+      },
+      "aanwezigheid": {
+        "title": "Aanwezigheid en vakantie",
+        "description": "Iemand thuis of beweging geeft de toeslag die je per kamer hebt ingesteld (alleen binnen het weekschema).",
+        "data": {
+          "personen": "Wie telt als thuis",
+          "bewegingen": "Bewegingssensoren",
+          "beweging_minuten": "Beweging telt mee",
+          "vakantie_temp": "Vakantietemperatuur"
+        },
+        "data_description": {
+          "personen": "Personen in Home Assistant. Thuis is iemand die op Thuis staat.",
+          "bewegingen": "Beweging telt ook als thuis, bijvoorbeeld als alleen Flinn thuis is.",
+          "beweging_minuten": "Zo lang na de laatste beweging telt het nog als thuis.",
+          "vakantie_temp": "Voor alle kamers die regelen, zolang de schakelaar Vakantie aan staat."
+        }
+      }
+    },
+    "error": {
+      "temp_nodig": "Kies een temperatuursensor, of zet Deze groep regelen uit.",
+      "laag_boven_comfort": "De laagtemperatuur is hoger dan de comforttemperatuur.",
+      "dienst_ongeldig": "Alleen kleine letters, cijfers en _, bijvoorbeeld warmtepomp_esp_kamers."
+    }
+  },
+  "selector": {
+    "stand": {
+      "options": {
+        "uit": "Uit",
+        "meekijken": "Meekijken",
+        "regelen": "Regelen"
+      }
+    }
+  },
+  "entity": {
+    "select": {
+      "stand_kamers": {
+        "name": "Kamers: stand",
+        "state": {
+          "uit": "Uit",
+          "meekijken": "Meekijken",
+          "regelen": "Regelen"
+        }
+      }
+    },
+    "sensor": {
+      "dauwpunt": {
+        "name": "Dauwpunt"
+      },
+      "doel": {
+        "name": "Doel nu"
+      }
+    }
+  },
+  "issues": {
+    "controller_niet_gevonden": {
+      "title": "Warmtepomp: controller niet gevonden",
+      "description": "De actie {actie} bestaat (nu) niet. Staat de controller aan, draait hij C10 of nieuwer, en heeft de ESPHome-integratie hem gevonden? Zolang dit zo is, gaan de kamers niet naar de controller. Is de naam anders, pas hem dan aan via Configureren > Controller."
+    },
+    "controller_op_woonkamer": {
+      "title": "Warmtepomp: controller regelt nog op de woonkamer",
+      "description": "Kamers staat op **Regelen**, maar op de controller staat Regeling op **Woonkamer**. Zet op de website van de controller (Geavanceerd, Regeling per kamer) Regeling op Per kamer, of zet Kamers op Meekijken."
+    },
+    "controller_regelt_per_kamer": {
+      "title": "Warmtepomp: controller regelt per kamer",
+      "description": "Kamers staat op **{stand}**, maar op de controller staat Regeling op **Per kamer**. Met stelmotoren regelt de controller dan echt met deze gegevens. Zet Kamers op Regelen als dat de bedoeling is, of zet op de website van de controller Regeling op Woonkamer."
+    }
+  }
+}
