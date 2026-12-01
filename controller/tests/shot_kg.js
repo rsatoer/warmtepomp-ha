@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1100,height:900}});
+await p.goto('http://127.0.0.1:'+process.argv[2]+'/#grafieken');await W(2500);
+const h=await p.$('#g-kamer-keuze');const y1=(await h.boundingBox()).y-50;const c=await p.$('#g-kamer-zou');const y2=(await c.boundingBox()).y+30;
+await p.mouse.move(700,(await (await p.$('#g-kamer')).boundingBox()).y+90);await W(200);
+await p.screenshot({path:'c10-grafiek.png',fullPage:true,clip:{x:0,y:y1,width:1100,height:y2-y1}});
+await p.setViewportSize({width:390,height:900});await W(800);
+const y3=(await (await p.$('#g-kamer-keuze')).boundingBox()).y-50, y4=(await (await p.$('#g-kamer-zou')).boundingBox()).y+30;
+await p.screenshot({path:'c10-grafiek-390.png',fullPage:true,clip:{x:0,y:y3,width:390,height:y4-y3}});
+await b.close()})();

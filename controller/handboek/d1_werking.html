@@ -1,0 +1,363 @@
+<!-- ============================== DEEL 1 ============================== -->
+<section class="deel">
+  <div class="groot">1</div>
+  <div class="wat">Deel 1</div>
+  <h1>Hoe het werkt</h1>
+  <div class="lead">Wat Home Assistant, de controller en de UVR elk doen bij verwarmen, warm water, de verdeler en de bewaking, en hoe ze elkaar opvangen.</div>
+  {{DEELTOC:1}}
+</section>
+
+<section>
+  <h2 data-toc="1.1"><span class="nr">1.1</span>Het geheel in één plaatje</h2>
+  <p class="intro">In huis beslist Home Assistant. In de schuur staan de controller, de C.M.I. en de UVR. Ze praten over het netwerk; de UVR heeft voor het verwarmen zelf geen netwerk nodig.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 700 380" width="100%">
+    <defs>
+      <linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#27D7F2"/><stop offset=".55" stop-color="#4F8CFF"/><stop offset="1" stop-color="#8E7BFF"/></linearGradient>
+      <marker id="p2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8E9BB8"/></marker>
+    </defs>
+    <g font-size="11" fill="#EAF0FB">
+      <rect x="8" y="14" width="214" height="356" rx="12" fill="none" stroke="rgba(140,165,255,.25)" stroke-dasharray="4 4"/>
+      <text x="20" y="34" fill="#8E9BB8" font-size="10">IN HUIS EN ONLINE</text>
+      <rect x="26" y="46" width="178" height="58" rx="9" fill="#101a31" stroke="url(#g2)" stroke-width="1.5"/>
+      <text x="40" y="70" font-weight="700" font-size="13">Home Assistant</text>
+      <text x="40" y="88" fill="#8E9BB8" font-size="10">blueprints, packages, dashboard</text>
+      <g font-size="10">
+      <rect x="26" y="122" width="84" height="40" rx="8" fill="#0C1324" stroke="rgba(140,165,255,.3)"/><text x="34" y="139">Zigbee</text><text x="34" y="153" fill="#8E9BB8" font-size="9">klimaatsensoren</text>
+      <rect x="120" y="122" width="84" height="40" rx="8" fill="#0C1324" stroke="rgba(140,165,255,.3)"/><text x="128" y="139">P1-meter</text><text x="128" y="153" fill="#8E9BB8" font-size="9">HomeWizard</text>
+      <rect x="26" y="172" width="84" height="40" rx="8" fill="#0C1324" stroke="rgba(140,165,255,.3)"/><text x="34" y="189">Forecast.Solar</text><text x="34" y="203" fill="#8E9BB8" font-size="9">zon morgen</text>
+      <rect x="120" y="172" width="84" height="40" rx="8" fill="#0C1324" stroke="rgba(140,165,255,.3)"/><text x="128" y="189">Nord Pool</text><text x="128" y="203" fill="#8E9BB8" font-size="9">uurprijzen</text>
+      <rect x="26" y="222" width="84" height="40" rx="8" fill="#0C1324" stroke="rgba(140,165,255,.3)"/><text x="34" y="239">Telefoon</text><text x="34" y="253" fill="#8E9BB8" font-size="9">en speakers</text>
+      <rect x="120" y="222" width="84" height="40" rx="8" fill="#0C1324" stroke="rgba(140,165,255,.3)"/><text x="128" y="239">Personen</text><text x="128" y="253" fill="#8E9BB8" font-size="9">en beweging</text>
+      <rect x="26" y="296" width="178" height="56" rx="8" fill="#0C1324" stroke="rgba(255,178,36,.45)"/><text x="34" y="316">RAS in de woonkamer</text><text x="34" y="332" fill="#8E9BB8" font-size="9">reserve, telt als HA weg is</text><text x="34" y="345" fill="#8E9BB8" font-size="9">bedraad naar de UVR</text>
+      </g>
+      <line x1="68" y1="122" x2="68" y2="106" stroke="#8E9BB8" marker-end="url(#p2)"/>
+      <line x1="162" y1="122" x2="162" y2="106" stroke="#8E9BB8" marker-end="url(#p2)"/>
+      <rect x="240" y="14" width="452" height="356" rx="12" fill="none" stroke="rgba(140,165,255,.25)" stroke-dasharray="4 4"/>
+      <text x="252" y="34" fill="#8E9BB8" font-size="10">IN DE SCHUUR</text>
+      <rect x="258" y="46" width="170" height="92" rx="9" fill="#101a31" stroke="url(#g2)" stroke-width="1.5"/>
+      <text x="272" y="70" font-weight="700" font-size="13">Controller</text>
+      <text x="272" y="87" fill="#8E9BB8" font-size="10">ESP32 D1 Mini, ESPHome</text>
+      <text x="272" y="102" fill="#8E9BB8" font-size="10">192.168.1.192, knoop 32</text>
+      <text x="272" y="124" font-size="10">buzzer, led, knop</text>
+      <rect x="258" y="160" width="170" height="58" rx="9" fill="#0C1324" stroke="rgba(62,224,143,.45)"/>
+      <text x="272" y="182" font-weight="700" font-size="12">Relaisbord</text>
+      <text x="272" y="200" fill="#8E9BB8" font-size="10">6 stelmotoren op de verdeler</text>
+      <rect x="258" y="250" width="170" height="58" rx="9" fill="#0C1324" stroke="rgba(140,165,255,.35)"/>
+      <text x="272" y="273" font-weight="700" font-size="13">C.M.I.</text>
+      <text x="272" y="290" fill="#8E9BB8" font-size="10">192.168.1.153, knoop 1</text>
+      <rect x="470" y="46" width="204" height="196" rx="9" fill="#0C1324" stroke="rgba(140,165,255,.35)"/>
+      <text x="486" y="70" font-weight="700" font-size="13">UVR610</text>
+      <text x="486" y="87" fill="#8E9BB8" font-size="10">knoop 5, programma claudeC8t</text>
+      <text x="486" y="112" font-size="10.5">S1–S6: voelers</text>
+      <text x="486" y="130" font-size="10.5">A1 bronpomp, A2 cv-pomp</text>
+      <text x="486" y="148" font-size="10.5">A3 vrijgave warmtepomp</text>
+      <text x="486" y="166" font-size="10.5">A4 krukasverwarming</text>
+      <text x="486" y="184" font-size="10.5">A5 4-wegklep, A6 3-wegklep</text>
+      <text x="486" y="212" fill="#8E9BB8" font-size="10">touchscreen CAN-MTx2: knoop 50</text>
+      <rect x="470" y="262" width="204" height="46" rx="9" fill="#0C1324" stroke="rgba(31,224,176,.4)"/>
+      <text x="486" y="282" font-size="10.5">Warmtepomp Sirac 8 kW, bron,</text>
+      <text x="486" y="297" font-size="10.5">boiler 300 l, vloer 6 groepen</text>
+      <line x1="572" y1="244" x2="572" y2="260" stroke="#1FE0B0" stroke-width="1.5"/>
+      <line x1="206" y1="75" x2="254" y2="75" stroke="#27D7F2" stroke-width="1.6" marker-end="url(#p2)" marker-start="url(#p2)"/>
+      <text x="210" y="66" fill="#27D7F2" font-size="9.5">API (wifi)</text>
+      <path d="M204 142 C232 142 232 120 254 120" fill="none" stroke="#8E9BB8" stroke-dasharray="3 3" marker-end="url(#p2)"/>
+      <text x="208" y="156" fill="#8E9BB8" font-size="9">P1 direct</text>
+      <line x1="343" y1="140" x2="343" y2="156" stroke="#1FE0B0" stroke-width="1.6" marker-end="url(#p2)"/>
+      <line x1="320" y1="140" x2="320" y2="246" stroke="#4F8CFF" stroke-width="1.6" marker-end="url(#p2)" marker-start="url(#p2)" stroke-dasharray="0"/>
+      <text x="292" y="236" fill="#4F8CFF" font-size="9.5" text-anchor="end">CoE</text>
+      <line x1="430" y1="276" x2="466" y2="200" stroke="#8E7BFF" stroke-width="1.6" marker-end="url(#p2)" marker-start="url(#p2)"/>
+      <text x="436" y="246" fill="#8E7BFF" font-size="9.5">CAN-bus</text>
+      <path d="M204 324 C330 340 420 340 470 226" fill="none" stroke="rgba(255,178,36,.6)" stroke-dasharray="3 3" marker-end="url(#p2)"/>
+    </g>
+  </svg>
+  </div>
+  <div class="twee">
+    <div>
+      <h4>Van Home Assistant naar de UVR</h4>
+      <p>Home Assistant stuurt de gewenste en de gemeten woonkamertemperatuur, "verwarmen toegestaan", koelvraag en vakantie naar de controller (ESPHome-API{{ix:API}}). De controller zet dat als CoE-signalen{{ix:CoE}} op het netwerk. De C.M.I. zet ze op de CAN-bus{{ix:CAN-bus}} en de UVR gebruikt ze in zijn programma.</p>
+    </div>
+    <div>
+      <h4>Van de UVR terug</h4>
+      <p>De C.M.I. stuurt de voelers S1 tot en met S6, de uitgangen A1 tot en met A6, de negen storingen, de stand van de RAS en vier waarden uit het programma naar de controller. Zo ziet de controller live wat de warmtepomp doet, en Home Assistant ziet het via de controller.</p>
+    </div>
+  </div>
+  <p>De controller{{ix:Controller}} hoeft niet aan de warmtepomp vast te zitten: alles gaat over wifi. Alleen de buzzer, de knop en straks het relaisbord voor de stelmotoren zitten er met draadjes aan. Daarom kan hij overal hangen waar wifi is, bijvoorbeeld bij de verdeler.</p>
+
+  <h2 style="margin-top:6mm" data-toc="1.2"><span class="nr">1.2</span>Wie beslist wat</h2>
+  <table>
+    <thead><tr><th style="width:15%">Onderwerp</th><th style="width:28%">Home Assistant</th><th style="width:29%">Controller</th><th>UVR</th></tr></thead>
+    <tbody>
+      <tr><td>Woonkamer</td><td>Gewenste temperatuur uit thermostaat, weekschema, aanwezigheid en vakantie. Meet met de Zigbee-sensor.</td><td>Geeft door, begrenst (15 tot 25 °C) en valt terug als Home Assistant zwijgt.</td><td>Rekent de aanvoer uit de stooklijn en stuurt de compressor. Zonder Home Assistant: de RAS.</td></tr>
+      <tr><td>Boiler</td><td>Kiest elke dag het nachtvenster en de grens, plant een laadbeurt overdag, knop Boiler één keer laden.</td><td>Laadt zelf: op zon (P1-meter), avondcheck, nachtladen.</td><td>Laadt tot 52 °C. Zonder controller: tijdprogramma functie 30.</td></tr>
+      <tr><td>Verdeler</td><td>Vraagt per groep open of dicht (nu nog niet in gebruik).</td><td>Stuurt de stelmotoren, houdt woonkamer en keuken open, minimaal 2 groepen open, testrun.</td><td>Merkt het alleen aan de doorstroming.</td></tr>
+      <tr><td>Koelen</td><td>Later: wanneer koelen en hoe koud, met het dauwpunt.</td><td>Geeft koelvraag en de laagste aanvoer (18 °C) door.</td><td>Schakelt de 4-wegklep (komt in het programma).</td></tr>
+      <tr><td>Bewaking</td><td>Meldingen naar telefoon, speakers en dashboard.</td><td>Storingen, buzzer, led, doorstroming, onderhoud, verbindingen, logboeken.</td><td>Eigen beveiligingen; zet bij een storing de compressor uit.</td></tr>
+      <tr><td>Onderhoud</td><td>Houdt de speakers stil tijdens een klus.</td><td>Begeleidt de klus en zet compressor en pomp stil.</td><td>Voert de stilzetting uit.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="1.3"><span class="nr">1.3</span>Verwarmen</h2>
+  <p class="intro">Het hele huis is één regelkring via de woonkamer. Home Assistant bepaalt hoe warm de woonkamer moet zijn, de UVR rekent daaruit de aanvoertemperatuur van de vloer.</p>
+  <h3>Zo ontstaat de gewenste temperatuur</h3>
+  <p>Home Assistant kijkt elke 5 minuten, en meteen bij een verandering, naar de stand van de thermostaat{{ix:Thermostaat}}:</p>
+  <div class="stap"><div class="n">1</div><div><b>Vakantie:</b> de vakantietemperatuur. Verder niets.</div></div>
+  <div class="stap"><div class="n">2</div><div><b>Handmatig:</b> één vaste temperatuur, dag en nacht. Je komt in deze stand door aan de thermostaat te draaien.</div></div>
+  <div class="stap"><div class="n">3</div><div><b>Automatisch, binnen het weekschema</b>{{ix:Weekschema}}: de comforttemperatuur. Is er iemand thuis, of was er de laatste 30 minuten beweging in de woonkamer, dan komt de toeslag{{ix:Toeslag}} erbij.</div></div>
+  <div class="stap"><div class="n">4</div><div><b>Automatisch, buiten het weekschema:</b> de lage temperatuur.</div></div>
+  <div class="stap"><div class="n">5</div><div><b>Koelen:</b> koelvraag aan, verwarmen uit (koelen werkt nog niet, zie 1.6).</div></div>
+  <div class="stap"><div class="n">6</div><div><b>Begrenzen:</b> de controller laat alleen 15 tot 25 °C door (instelbaar). Een hogere vraag wordt 25{{ix:Begrenzing}}. De grenzen staan bij Geavanceerd (3.11).</div></div>
+  <div class="vlak"><span class="kop">Voorbeeld met de standaardwaarden</span>
+    <table style="margin:0">
+      <thead><tr><th>Situatie</th><th class="num">Gewenst</th></tr></thead>
+      <tbody>
+        <tr><td style="font-weight:400">Automatisch, 19:00, binnen het schema, iemand thuis</td><td class="num">19 + 1 = 20 °C</td></tr>
+        <tr><td style="font-weight:400">Automatisch, binnen het schema, niemand thuis en geen beweging</td><td class="num">19 °C</td></tr>
+        <tr><td style="font-weight:400">Automatisch, 's nachts, buiten het schema</td><td class="num">17 °C</td></tr>
+        <tr><td style="font-weight:400">Handmatig, knop op 20,5</td><td class="num">20,5 °C</td></tr>
+        <tr><td style="font-weight:400">Vakantie</td><td class="num">16 °C</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Gemeten temperatuur en verwarmen toegestaan</h3>
+  <ul>
+    <li>De Zigbee-sensor in de woonkamer is de gemeten temperatuur{{ix:Gemeten temperatuur}}. Home Assistant stuurt hem bij elke verandering en elke 5 minuten door, als hij tussen 5 en 35 °C ligt.</li>
+    <li>Komt er 15 minuten geen nieuwe meting, dan stopt de controller met doorsturen en gebruikt de UVR de voeler van de RAS.</li>
+    <li>"Verwarmen toegestaan"{{ix:Verwarmen toegestaan}} staat altijd aan, behalve als er koelvraag is. De stand blijft bewaard, ook als Home Assistant wegvalt of de controller herstart.</li>
+    <li>De draaiknop van de RAS doet niets zolang Home Assistant verbonden is.</li>
+  </ul>
+</section>
+
+<section class="hfst">
+  <h3 style="margin-top:0">Wat de UVR ermee doet</h3>
+  <p>De UVR (functie 21, de cv-groep woonkamer) rekent uit de buitentemperatuur een aanvoertemperatuur met de stooklijn, en schuift die op met het verschil tussen gewenst en gemeten. De warmtepomp warmt het water op tot die aanvoer en stopt dan. Sinds 28 november is de stooklijn steiler (programma claudeC8s): bij −20 °C buiten hoort 45 °C aanvoer, bij +10 °C hoort 24 °C. Daar komt de grens overheen.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 700 220" width="100%">
+    <g font-size="10" fill="#8E9BB8">
+      <line x1="70" y1="20" x2="70" y2="180" stroke="rgba(140,165,255,.35)"/><line x1="70" y1="180" x2="670" y2="180" stroke="rgba(140,165,255,.35)"/>
+      <text x="62" y="184" text-anchor="end">20</text><text x="62" y="144" text-anchor="end">30</text><text x="62" y="104" text-anchor="end">40</text><text x="62" y="64" text-anchor="end">50</text>
+      <line x1="70" y1="140" x2="670" y2="140" stroke="rgba(140,165,255,.1)"/><line x1="70" y1="100" x2="670" y2="100" stroke="rgba(140,165,255,.1)"/><line x1="70" y1="60" x2="670" y2="60" stroke="rgba(140,165,255,.1)"/>
+      <text x="70" y="198" text-anchor="middle">−20</text><text x="220" y="198" text-anchor="middle">−10</text><text x="370" y="198" text-anchor="middle">0</text><text x="520" y="198" text-anchor="middle">+10</text><text x="670" y="198" text-anchor="middle">+20</text>
+      <text x="370" y="214" text-anchor="middle">buitentemperatuur (°C)</text>
+      <text x="16" y="14">aanvoer (°C)</text>
+      <!-- stooklijn: -20 -> 45 (y=80), +10 -> 24 (y=164) -->
+      <line x1="70" y1="80" x2="520" y2="164" stroke="#FF4D6D" stroke-width="2.4"/>
+      <line x1="520" y1="164" x2="670" y2="164" stroke="#FF4D6D" stroke-width="2.4" stroke-dasharray="4 4"/>
+      <!-- grens 43: y = 180-(43-20)*4 = 88 -->
+      <line x1="70" y1="88" x2="670" y2="88" stroke="#FFB224" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <text x="676" y="92" fill="#FFB224" text-anchor="end" dy="-6">grens 43 °C (functie 24)</text>
+      <circle cx="70" cy="80" r="4" fill="#FF4D6D"/><circle cx="520" cy="164" r="4" fill="#FF4D6D"/>
+      <text x="80" y="74" fill="#EAF0FB">−20 °C buiten: 45 °C, maar de grens houdt hem op 43</text>
+      <text x="512" y="156" fill="#EAF0FB" text-anchor="end">+10 °C buiten: 24 °C</text>
+    </g>
+  </svg>
+  </div>
+  <ul>
+    <li><b>Grens aanvoer 43 °C</b>{{ix:Grens aanvoer}}: functie 24 in de UVR, Maximale temperatuur opwekker. Vanwege de laminaatvloer gaat de aanvoer nooit hoger. Sinds 30 november 43 °C (programma claudeC8t), daarvoor 41 en eerder 39 °C.</li>
+    <li><b>Voor de grens of op de grens:</b> stopt de compressor omdat de UVR genoeg had, dan is dat een run "voor de grens". Raakt de aanvoer de grens, dan stopt hij "op de grens" en start hij snel weer: pendelen{{ix:Pendelen}}. De controller telt dat bij de compressorruns (3.7).</li>
+    <li><b>Groepen open:</b> alle zes groepen staan open (sinds 15 november), zodat de vloer zo veel mogelijk warmte kwijt kan. Dat houdt de runs lang.</li>
+  </ul>
+  <div class="vlak let"><span class="kop">Houd het verschil tussen comfort en laag klein</span>Een vloer reageert traag. Op 2 °C buiten deed de woonkamer 32 uur over het opwarmen van 17,3 naar 19,5 °C. Een groot verschil tussen dag en nacht levert daardoor weinig op en maakt de ochtend koud. Een of twee graden verschil is genoeg.</div>
+  <h3>Op de website en in Home Assistant</h3>
+  <p>Op Bediening (3.5) zie je gemeten, gewenst en de gewenste aanvoer zoals de UVR ze gebruikt, met "(UVR)" erachter. Staat er "(van HA)", dan komt de waarde van de UVR even niet binnen en toont de controller wat Home Assistant stuurt. In Home Assistant zie je bij Woonkamer wat HA vraagt en waarom (4.2).</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="1.4"><span class="nr">1.4</span>Warm water: de boiler</h2>
+  <p class="intro">De boiler (300 liter) laadt bij voorkeur op eigen zonnestroom. Lukt dat niet, dan 's nachts, maar alleen als hij 's avonds te koud is. De controller laadt; Home Assistant kiest het beste moment. De UVR laadt altijd tot 52 °C en nooit hoger.</p>
+  <div class="diagram">
+  <svg viewBox="0 0 700 150" width="100%">
+    <g font-size="11" fill="#EAF0FB">
+      <rect x="10" y="20" width="160" height="110" rx="10" fill="#101a31" stroke="url(#g2)"/>
+      <text x="24" y="44" font-weight="700" font-size="13">1. Zon</text>
+      <text x="24" y="64" fill="#8E9BB8" font-size="10">≥ 2,5 kW terug, 10 min</text>
+      <text x="24" y="80" fill="#8E9BB8" font-size="10">en boiler onder 48 °C</text>
+      <text x="24" y="104" font-size="10">signaal D2 aan</text>
+      <rect x="190" y="20" width="160" height="110" rx="10" fill="#0C1324" stroke="rgba(140,165,255,.35)"/>
+      <text x="204" y="44" font-weight="700" font-size="13">2. Avondcheck</text>
+      <text x="204" y="64" fill="#8E9BB8" font-size="10">17:00: boiler onder 45 °C</text>
+      <text x="204" y="80" fill="#8E9BB8" font-size="10">(of 40 als er zon komt)?</text>
+      <text x="204" y="104" font-size="10">dan vannacht laden</text>
+      <rect x="370" y="20" width="160" height="110" rx="10" fill="#0C1324" stroke="rgba(140,165,255,.35)"/>
+      <text x="384" y="44" font-weight="700" font-size="13">3. Nacht</text>
+      <text x="384" y="64" fill="#8E9BB8" font-size="10">in het nachtvenster</text>
+      <text x="384" y="80" fill="#8E9BB8" font-size="10">gekozen door HA</text>
+      <text x="384" y="104" font-size="10">stopt als hij vol is</text>
+      <rect x="550" y="20" width="140" height="110" rx="10" fill="#0C1324" stroke="rgba(255,178,36,.45)"/>
+      <text x="564" y="44" font-weight="700" font-size="13">Terugval</text>
+      <text x="564" y="64" fill="#8E9BB8" font-size="10">controller weg:</text>
+      <text x="564" y="80" fill="#8E9BB8" font-size="10">UVR functie 30</text>
+      <text x="564" y="104" font-size="10">tijdprogramma</text>
+    </g>
+  </svg>
+  </div>
+  <h3>Zonneladen door de controller</h3>
+  <ul>
+    <li>Start als de P1-meter{{ix:P1-meter}} <b>10 minuten aaneen</b> minstens <b>2,5 kW teruglevering</b> ziet en de boiler onder <b>48 °C</b> is.</li>
+    <li>Tijdens het laden telt de controller de 3,5 kW die het laden kost bij de teruglevering op. Zakt dat <b>5 minuten onder 1,0 kW</b>, dan stopt hij.</li>
+    <li>Het signaal staat minstens 20 minuten aan en daarna minstens 10 minuten uit, zodat de compressor niet pendelt.</li>
+    <li>Na een volle laadbeurt wacht zonneladen een uur.</li>
+    <li><b>Doorladen na bewolking:</b> stopte het laden door wolken en komt de zon terug (weer 10 minuten boven 2,5 kW), dan laadt hij door tot de boiler vol is, ook boven 48 °C. Dit geldt tot middernacht.</li>
+  </ul>
+  <h3>Avondcheck en nachtladen</h3>
+  <ul>
+    <li>Om 17:00 kijkt de controller naar de boiler. Onder de grens (45 °C, of de wachtgrens van Home Assistant) laadt hij vannacht in het venster. Start de controller na 17:00 op, dan kijkt hij meteen.</li>
+    <li>Het venster stelt Home Assistant elke dag om 16:45 in (zie hieronder). Zonder Home Assistant blijft het laatste venster staan.</li>
+    <li>Start de UVR binnen 15 minuten niet, dan vindt de UVR de boiler warm genoeg (hij start pas onder 48 °C). De controller stopt het verzoek dan.</li>
+  </ul>
+  <h3>Eén keer laden</h3>
+  <ul>
+    <li>Met de knop <b>Boiler één keer laden</b>{{ix:Boiler één keer laden}} op Bediening, op de uitlegkaart van de boiler of in Home Assistant.</li>
+    <li>De controller vraagt laden (D2) en geeft 30 seconden een puls op D6, Eenmalig laden in de UVR. Daarmee laadt de UVR ook als de boiler boven 48 °C is.</li>
+    <li>Klaar als de laadbeurt klaar is, of na 15 minuten als de UVR niet start. Een tweede druk tijdens het laden doet niets.</li>
+  </ul>
+  <div class="vlak tip"><span class="kop">Wanneer is een laadbeurt klaar?</span>Als de compressor en de 3-wegklep A6 samen aan en weer uit gingen. De boiler geldt als vol vanaf 51,5 °C.</div>
+</section>
+
+<section class="hfst">
+  <h3 style="margin-top:0">Het plan van Home Assistant: boiler slim laden</h3>
+  <p>De automatisering <b>Warmtepomp boiler slim laden</b>{{ix:Boiler slim laden}} zet elke dag alleen een paar instellingen op de controller. De controller blijft zelf laden, ook als Home Assistant wegvalt.</p>
+  <table>
+    <thead><tr><th style="width:13%">Wanneer</th><th>Wat Home Assistant doet</th></tr></thead>
+    <tbody>
+      <tr><td>16:45</td><td>Kiest het nachtvenster. <b>Dynamisch contract:</b> het goedkoopste blok van 75 minuten uit Nord Pool{{ix:Nord Pool}} tussen 23:00 en 04:00. <b>Vast of variabel:</b> 23:00, het begin van het daltarief{{ix:Daltarief}}.</td></tr>
+      <tr><td>16:45</td><td>Verwacht Forecast.Solar{{ix:Forecast.Solar}} morgen genoeg zon (standaard 10 kWh), of is morgen weekend en staat <b>In het weekend overdag laden</b> aan? Dan zet hij de grens van de avondcheck op 40 °C (wachtgrens): alleen bij een echt koude boiler wordt er vannacht geladen.</td></tr>
+      <tr><td>09:30</td><td>Genoeg zon vandaag, of weekend met overdag laden aan, en de boiler onder 45 °C? Dan plant hij één laadbeurt overdag, rond de piek van de zon (tussen 11:00 en 16:30). Dynamisch zonder genoeg zon: het goedkoopste blok overdag.</td></tr>
+      <tr><td>Op die tijd</td><td>Drukt op Boiler één keer laden, als het dan nog nodig is.</td></tr>
+      <tr><td>06:00</td><td>Zet de grens van de avondcheck terug op 45 °C.</td></tr>
+    </tbody>
+  </table>
+  <div class="twee">
+    <div class="vlak tip"><span class="kop">Wachten op zon kost niets</span>Zit de boiler onder 40 °C, dan laadt hij 's nachts toch. Lukt het overdag niet, dan de volgende nacht. De UVR houdt ook zijn eigen ondergrens.</div>
+    <div class="vlak"><span class="kop">Salderen</span>Tot 1 januari 2027 levert slim laden weinig op: met salderen maakt het niet uit wanneer je stroom gebruikt. Daarna telt elke kWh zon die je zelf gebruikt.</div>
+  </div>
+  <div class="vlak let"><span class="kop">De controller regelt de boiler niet als</span>de schakelaar <b>Boiler regelen door ESP</b> uit staat, de controller de boiler (S6) of de klok niet kent, of de controller 10 minuten weg is. Dan staat D3 uit en laadt de UVR op zijn eigen tijdprogramma (functie 30, nu 01:00 tot 03:00).</div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="1.5"><span class="nr">1.5</span>De verdeler en de stelmotoren</h2>
+  <p class="intro">De vloerverwarming heeft zes groepen op één verdeler{{ix:Verdeler}} in de slaapkamer. Bovenop zitten de flowmeters, onderop de witte doppen waar straks de stelmotoren op komen. De software in de controller is klaar; zolang <b>Stelmotoren</b> op <b>Geen</b> staat, gebeurt er niets en staat alles open.</p>
+  <table>
+    <thead><tr><th style="width:9%">Groep</th><th style="width:20%">Ruimte</th><th style="width:16%">Lussen</th><th style="width:15%">Standaardpin</th><th>Bijzonderheden</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Bad</td><td>1 (grijze buis)</td><td>IO16</td><td></td></tr>
+      <tr><td>2</td><td>Slaapkamer</td><td>1</td><td>IO17</td><td>Mag later koeler blijven, dag en nacht.</td></tr>
+      <tr><td>3</td><td>Hobby</td><td>1</td><td>IO18</td><td>De apparatuur verwarmt de kamer al grotendeels.</td></tr>
+      <tr><td>4</td><td>Kinderkamer (Flinn)</td><td>1</td><td>IO19</td><td>Meeste weerstand; wordt vaak niet warm (open trap, ventilatie boven).</td></tr>
+      <tr><td>5</td><td>Woonkamer</td><td>2</td><td>IO21</td><td>Altijd open: hierop regelt de warmtepomp.</td></tr>
+      <tr><td>6</td><td>Keuken</td><td>2</td><td>IO22</td><td>Altijd open: open keuken, één ruimte met de woonkamer.</td></tr>
+    </tbody>
+  </table>
+  <h3>Zo beslist de controller per groep</h3>
+  <p>Elke seconde loopt de controller deze regels af, in deze volgorde. Een latere regel wint van een eerdere.</p>
+  <div class="stap"><div class="n">1</div><div><b>De wens van Home Assistant:</b> per groep de schakelaar <b>Verdeler groep … open</b>. Is Home Assistant weg, dan wil hij alles open.</div></div>
+  <div class="stap"><div class="n">2</div><div><b>Altijd open:</b> de groepen met een vinkje bij <b>Groepen altijd open</b> (standaard 5 en 6) gaan open, wat Home Assistant ook vraagt.</div></div>
+  <div class="stap"><div class="n">3</div><div><b>Testrun</b>{{ix:Testrun}}: op de gekozen dagen (standaard maandag om 10:00) gaat elke groep om de beurt 10 minuten de andere kant op, zodat de ventielen niet vastgaan. Zes groepen, dus een uur.</div></div>
+  <div class="stap"><div class="n">4</div><div><b>Minimaal open:</b> er is geen bypass. Zijn er minder groepen open dan <b>Minimaal open groepen</b> (standaard 2), dan gaan er groepen open, te beginnen bij groep 6.</div></div>
+  <div class="stap"><div class="n">5</div><div><b>Minimale tijd per stand:</b> een groep gaat pas dicht als hij minstens 10 minuten open was. Openen mag altijd meteen.</div></div>
+  <div class="stap"><div class="n">6</div><div><b>Uitvoeren:</b> de controller zet de uitgang van de groep. Of er stroom op de stelmotor moet, hangt af van de soort (tabel hieronder). Elke wissel komt in het logboek, met de reden.</div></div>
+</section>
+
+<section class="hfst">
+  <h3 style="margin-top:0">NO, NC en het relaisbord</h3>
+  <table>
+    <thead><tr><th style="width:26%">Soort stelmotor</th><th style="width:22%">Zonder stroom</th><th style="width:22%">Groep open</th><th>Groep dicht</th></tr></thead>
+    <tbody>
+      <tr><td>NO, stroomloos open{{ix:NO en NC}}</td><td>open</td><td>geen stroom</td><td>stroom</td></tr>
+      <tr><td>NC, stroomloos dicht</td><td>dicht</td><td>stroom</td><td>geen stroom</td></tr>
+      <tr><td>NC op het rustcontact van een relais</td><td>open</td><td>relais uit</td><td>relais aan (kies NO)</td></tr>
+    </tbody>
+  </table>
+  <p>Daarnaast stel je in of het relaisbord{{ix:Relaisbord}} aan gaat bij een hoge of een lage pin (<b>Hoog</b>: 3,3 V is aan, zoals een MOSFET-module; <b>Laag</b>: 0 V is aan, zoals de meeste relaisborden). De controller rekent dat zelf om. Op Bediening en op het schema zie je per groep of er stroom op de stelmotor staat.</p>
+  <div class="vlak let"><span class="kop">Waarom het rustcontact?</span>Valt de controller of zijn voeding weg, dan valt elk relais af. Een NC-stelmotor op het rustcontact krijgt dan stroom en gaat open. Zo kan een stroomstoring nooit alle groepen dichtzetten: zonder bypass zou de warmtepomp dan in storing gaan (te weinig doorstroming, storing 3, 4 of 5). Een stelmotor die open staat, gebruikt wel continu een of twee watt.</div>
+  <h3>Wat je ziet</h3>
+  <ul>
+    <li><b>Bediening, Verdeler</b> (3.5): per groep open of dicht, de reden als die anders is dan Home Assistant vroeg, de pin en of er stroom op staat.</li>
+    <li><b>Schema</b> (3.4): onder elke groep een blokje. Groen omrand is open, een gele stip is stroom, grijs is dicht; de lus van een dichte groep wordt donker. Zonder stelmotoren zijn de blokjes vaag.</li>
+    <li><b>Home Assistant:</b> de sensor <b>Verdeler</b> zegt welke groepen echt open zijn. De schakelaars zijn de wens; de sensor is wat de controller deed.</li>
+  </ul>
+  <table>
+    <thead><tr><th style="width:24%">Reden in het logboek</th><th>Betekenis</th></tr></thead>
+    <tbody>
+      <tr><td>Home Assistant</td><td>Zo vroeg Home Assistant het.</td></tr>
+      <tr><td>altijd open</td><td>De groep heeft een vinkje bij Groepen altijd open.</td></tr>
+      <tr><td>testrun</td><td>De groep staat 10 minuten andersom.</td></tr>
+      <tr><td>minimaal open</td><td>Aangevuld om genoeg groepen open te houden.</td></tr>
+      <tr><td>wacht op de minimale tijd</td><td>Mag nog niet dicht; de vorige wissel is te kort geleden.</td></tr>
+      <tr><td>start</td><td>Net ingeschakeld of de soort gewijzigd: alles begint open.</td></tr>
+    </tbody>
+  </table>
+  <p class="zacht klein">Later: per kamer regelen, met de klimaatsensor van elke kamer, een eigen schema en een bodemtemperatuur. Begin dan met één kamer en kijk een week naar het aantal starts, want minder open groepen betekent kortere runs.</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="1.6"><span class="nr">1.6</span>Koelen</h2>
+  <p class="intro">De warmtepomp kan de vloer koelen met de 4-wegklep A5. Dat wordt in maart en april ingericht; de controller is er al op voorbereid.</p>
+  <table>
+    <thead><tr><th style="width:28%">Onderdeel</th><th>Stand nu</th></tr></thead>
+    <tbody>
+      <tr><td>Koelvraag (D4){{ix:Koelvraag}}</td><td>Een schakelaar van de controller. Gaat nooit tegelijk met verwarmen: met koelvraag aan gaat Verwarmen toegestaan uit.</td></tr>
+      <tr><td>Laagste aanvoer bij koelen (A2)</td><td>Standaard 18 °C, instelbaar 16 tot 22 °C. Kouder water dan het dauwpunt{{ix:Dauwpunt}} laat water op de vloer condenseren.</td></tr>
+      <tr><td>Stand Koelen op de thermostaat</td><td>Zet de koelvraag aan. De UVR koelt nog niet; kies Koelen dus nog niet.</td></tr>
+      <tr><td>Storing 8 en 9</td><td>De beveiligingen van de UVR bij koelen bestaan al.</td></tr>
+    </tbody>
+  </table>
+  <p>Plan: Home Assistant bepaalt wanneer er gekoeld wordt en hoe koud, met het hoogste dauwpunt van de kamers plus 2 graden als laagste aanvoer en nooit onder ongeveer 20 °C vanwege het laminaat, bij voorkeur op zonnestroom. Met de vocht per kamer kan een vochtige kamer (bijvoorbeeld de badkamer) dicht, zodat de rest kouder mag.</p>
+
+  <h2 style="margin-top:7mm" data-toc="1.7"><span class="nr">1.7</span>Bewaking, meldingen, buzzer en led</h2>
+  <p class="intro">De controller let continu op de warmtepomp en op zichzelf. Wat er mis is, hoor je aan de buzzer, zie je aan de led en lees je op de website. Home Assistant stuurt het door naar je telefoon.</p>
+  <table>
+    <thead><tr><th style="width:22%">Soort</th><th style="width:30%">Voorbeelden</th><th>Signaal</th></tr></thead>
+    <tbody>
+      <tr><td>Storing van de warmtepomp</td><td>1 tot en met 9, uit de UVR: drukken, temperaturen, verschillen</td><td>Buzzer 1 s aan, 1 s uit, een minuut lang; led knippert het nummer; telefoon, dashboard en speakers.</td></tr>
+      <tr><td>Verbinding</td><td>10 C.M.I. weg, 11 Home Assistant weg, 12 P1-meter weg</td><td>10: 3 korte piepjes, 11: 2 korte piepjes, 12: geen buzzer. Led knippert het nummer.</td></tr>
+      <tr><td>Onderhoud</td><td>13 onderhoud te laat</td><td>Geen buzzer; led knippert het nummer.</td></tr>
+      <tr><td>Onderhoudstaak</td><td>14 filter 1, 15 filter 2 schoonmaken</td><td>Geen buzzer; led een dubbele hartslag.</td></tr>
+    </tbody>
+  </table>
+  <div class="twee">
+    <div class="vlak"><span class="kop">De buzzer{{ix:Buzzer}}</span>Piept een minuut, daarna elk uur opnieuw tot je bevestigt. Bevestigen{{ix:Bevestigen}} kan op de website, in Home Assistant of met de knop op de controller. Tijdens een klus blijft hij stil. Instelbaar: 's nachts stil (Buzzer stil van en tot). De test werkt altijd.</div>
+    <div class="vlak"><span class="kop">De led{{ix:Led}}</span>Elke 3 seconden een korte flits: alles goed (de hartslag{{ix:Hartslag}}). Twee korte flitsen: een onderhoudstaak. Een melding: het nummer in vier tekens, kort is 0, lang is 1, dan een pauze{{ix:Knippercode}}. De led blijft knipperen tot de oorzaak weg is.</div>
+  </div>
+  <p>Op een ESP32-S3 met RGB-led{{ix:RGB-led}} komen er kleuren bij: groen is goed, oranje een onderhoudstaak, rood een storing, blauw Home Assistant of de C.M.I. weg. Dat werkt pas met een aparte versie voor de S3.</p>
+  <h3>Doorstroming: de onderhoudstaak filter</h3>
+  <p>De controller meet de doorstroming{{ix:Doorstroming}} via het temperatuurverschil: over de bron S2 − S1, over de afgifte S4 − S3. Bij de oplevering was dat 5,0 en 5,7 K. Blijft het na 20 minuten draaien 15 minuten boven de grens (8 en 9 K), dan volgt de taak Filter 1 of 2 schoonmaken. Die verdwijnt als je de klus afrondt (5.2).</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="1.8"><span class="nr">1.8</span>Signalen tussen controller en UVR</h2>
+  <p class="intro">De controller praat met de UVR via CoE{{ix:CoE}}: kleine netwerkpakketjes die de C.M.I. op de CAN-bus zet. De controller is daar knoop 32. De volledige lijst staat in bijlage B.</p>
+  <div class="twee">
+    <div>
+      <h4>Naar de UVR</h4>
+      <table>
+        <tbody>
+          <tr><td style="width:18%">D0</td><td>Home Assistant verbonden</td></tr>
+          <tr><td>D1</td><td>Verwarmen toegestaan</td></tr>
+          <tr><td>D2, D3</td><td>Boiler laden nu; controller regelt de boiler</td></tr>
+          <tr><td>D4</td><td>Koelvraag</td></tr>
+          <tr><td>D6</td><td>Eenmalig laden (puls)</td></tr>
+          <tr><td>D7–D9</td><td>Klus: compressor, bronpomp, cv-pomp uit</td></tr>
+          <tr><td>A1, A5</td><td>Gewenste en gemeten woonkamer</td></tr>
+          <tr><td>A2</td><td>Laagste aanvoer bij koelen</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h4>Van de UVR</h4>
+      <table>
+        <tbody>
+          <tr><td style="width:30%">Digitaal 1–9</td><td>De negen storingen</td></tr>
+          <tr><td>Digitaal 10–15</td><td>Uitgangen A1 tot en met A6</td></tr>
+          <tr><td>Analoog 1–6</td><td>Voelers S1 tot en met S6</td></tr>
+          <tr><td>Analoog 7</td><td>Stand van de RAS</td></tr>
+          <tr><td>Analoog 8</td><td>Boiler laadt tot</td></tr>
+          <tr><td>Analoog 9–11</td><td>Gewenste kamer, gewenste aanvoer, gemeten kamer</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="vlak tip"><span class="kop">Vanzelf veilig</span>Elke CAN-ingang in de UVR heeft een timeout van 10 minuten en valt dan op Uit. Stuurt de controller niets meer, dan staat "HA verbonden" uit, regelt de controller de boiler niet meer en zijn de klus-signalen weg. De UVR doet dan weer alles zelf.</div>
+</section>

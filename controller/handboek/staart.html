@@ -1,0 +1,20 @@
+<script>
+
+document.querySelectorAll('.omslag h1,.deel h1,.qfh').forEach(el=>{
+  const cs=getComputedStyle(el), fs=parseFloat(cs.fontSize), r=el.getBoundingClientRect();
+  const t=el.textContent.trim(), w=Math.ceil(r.width)+4, h=Math.ceil(fs*1.0);
+  const id='gt'+Math.random().toString(36).slice(2,7);
+  el.innerHTML='<svg width="'+w+'" height="'+h+'" style="display:block;overflow:visible"><defs><linearGradient id="'+id+'" x1="0" x2="1"><stop offset="0" stop-color="#27D7F2"/><stop offset=".55" stop-color="#4F8CFF"/><stop offset="1" stop-color="#8E7BFF"/></linearGradient></defs><text x="0" y="'+(fs*0.86)+'" fill="url(#'+id+')" style="font:'+cs.fontWeight+' '+fs+'px WP Kop;letter-spacing:'+cs.letterSpacing+'">'+t+'</text></svg>';
+  el.style.background='none';
+});
+
+document.querySelectorAll('section:not(.omslag):not(.deel) h2, section:not(.omslag):not(.deel) h3').forEach(h=>{
+  const g=document.createElement('div');g.className='kopblok';h.parentNode.insertBefore(g,h);g.appendChild(h);
+  let n=g.nextElementSibling;
+  while(n&&n.tagName==='P'&&n.classList.contains('intro')){const m=n.nextElementSibling;g.appendChild(n);n=m}
+  if(n&&!/^H[23]$/.test(n.tagName)&&!(n.classList&&n.classList.contains('kopblok')))g.appendChild(n);
+});
+document.querySelectorAll('.led[data-c]').forEach(e=>{const c=+e.dataset.c;let h='';for(let k=3;k>=0;k--)h+='<i class="'+(((c>>k)&1)?'l':'k')+'"></i>';e.innerHTML=h});
+</script>
+</body>
+</html>
