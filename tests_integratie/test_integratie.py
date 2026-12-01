@@ -1,0 +1,448 @@
+"""Test van de integratie Warmtepomp met een nagemaakte Home Assistant.
+
+Draaien (voluptuous nodig: pip install voluptuous, of VOLUPTUOUS=/pad/naar/clone):
+    python3 tests_integratie/test_integratie.py
+Eindigt met ALLES OK.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import timedelta
+import importlib
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tempfile
+
+HIER = Path(__file__).resolve().parent
+sys.path.insert(0, str(HIER / "ha_stub"))
+sys.path.insert(0, str(HIER.parent / "custom_components"))
+if os.environ.get("VOLUPTUOUS"):
+    sys.path.insert(0, os.environ["VOLUPTUOUS"])
+
+import voluptuous as vol  # noqa: E402
+import yaml  # noqa: E402
+
+from homeassistant.config_entries import ConfigEntry  # noqa: E402
+from homeassistant.core import HomeAssistant, State  # noqa: E402
+from homeassistant.helpers import entity_registry as er, issue_registry as ir  # noqa: E402
+from homeassistant.helpers.restore_state import OPGESLAGEN  # noqa: E402
+from homeassistant.util import dt as dt_util  # noqa: E402
+
+import warmtepomp  # noqa: E402
+from warmtepomp import config_flow as cf  # noqa: E402
+from warmtepomp.const import DOMAIN  # noqa: E402
+
+NL = json.loads((HIER.parent / "custom_components/warmtepomp/translations/nl.json").read_text(encoding="utf-8"))
+EN = json.loads((HIER.parent / "custom_components/warmtepomp/translations/en.json").read_text(encoding="utf-8"))
+TELLER = [0]
+
+
+def ok(voorwaarde: bool, tekst: str) -> None:
+    TELLER[0] += 1
+    if not voorwaarde:
+        raise AssertionError(tekst)
+    print(f"  ok  {tekst}")
+
+
+# ------------------------------------------------------------------ omgeving
+def maak_hass(map_: str) -> HomeAssistant:
+    hass = HomeAssistant(map_)
+    s = hass.states.async_set
+    for kamer, t, h in (("badkamer", 18.0, 70), ("slaapkamer", 17.5, 55), ("hobbykamer", 22.0, 45),
+                        ("kinderkamer", 18.9, 50), ("woonkamer", 19.6, 49)):
+        s(f"sensor.klimaat_{kamer}_temperature", t, {"device_class": "temperature"})
+        s(f"sensor.klimaat_{kamer}_humidity", h, {"device_class": "humidity"})
+        s(f"sensor.klimaat_{kamer}_battery", 90, {"device_class": "battery"})
+    s("sensor.buiten_temperatuur_badkamerraam", 3.0, {"device_class": "temperature"})
+    s("sensor.schuur_ketelruimte_warmtepomp_esp_kamerregeling", "Woonkamer")
+    s("switch.schuur_ketelruimte_warmtepomp_esp_vakantie", "off")
+    s("input_number.woonkamer_comfort", 19.5)
+    s("input_number.woonkamer_laag", 18.5)
+    s("input_number.woonkamer_toeslag_thuis", 1.0)
+    s("input_number.woonkamer_vakantie", 15.0)
+    s("schedule.warmtepomp_comfort", "on")
+    s("person.robert", "home")
+    s("person.salina", "not_home")
+    s("binary_sensor.beweging_woonkamer", "off", {"device_class": "motion"},
+      last_changed=dt_util.NU[0] - timedelta(hours=2))
+    hass.services.async_register("esphome", "warmtepomp_esp_kamers")
+    hass.services.async_register("esphome", "warmtepomp_esp_boiler_laden")
+    hass.config_entries = NepEntries(hass)
+    return hass
+
+
+def slug(t: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "_", t.lower()).strip("_")
+
+
+class NepEntries:
+    """Zoals hass.config_entries: platforms opzetten en entiteiten toevoegen."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        self.hass = hass
+        self.entiteiten: list = []
+
+    async def async_forward_entry_setups(self, entry, platforms):
+        for p in platforms:
+            mod = importlib.import_module(f"warmtepomp.{p.value}")
+            nieuw: list = []
+            await mod.async_setup_entry(self.hass, entry, lambda ents, *a: nieuw.extend(ents))
+            for e in nieuw:
+                e.hass = self.hass
+                apparaat = (e._attr_device_info or {}).get("name", "")
+                naam = e._attr_name
+                if e._attr_translation_key:
+                    naam = NL["entity"][p.value][e._attr_translation_key]["name"]
+                assert e._attr_has_entity_name, "has_entity_name hoort aan te staan"
+                e.entity_id = f"{p.value}.{slug(apparaat + ' ' + (naam or ''))}"
+                er.async_get(self.hass).ids[(p.value, DOMAIN, e.unique_id)] = e.entity_id
+                await e.async_added_to_hass()
+                e.async_write_ha_state()
+                self.entiteiten.append(e)
+
+    async def async_unload_platforms(self, entry, platforms):
+        for e in self.entiteiten:
+            await e.async_remove()
+            self.hass.states.async_remove(e.entity_id)
+        self.entiteiten.clear()
+        return True
+
+
+async def tijd(hass: HomeAssistant, seconden: float) -> None:
+    """Laat de tijd lopen: geplande acties en de minuuttik."""
+    eind = dt_util.NU[0] + timedelta(seconds=seconden)
+    while True:
+        volgende_min = (dt_util.NU[0].replace(second=0, microsecond=0) + timedelta(minutes=1))
+        later = [x for x in hass._later if x[2]]
+        momenten = [x[0] for x in later] + [volgende_min]
+        moment = min(momenten)
+        if moment > eind:
+            dt_util.NU[0] = eind
+            return
+        dt_util.NU[0] = moment
+        for x in later:
+            if x[2] and x[0] <= moment:
+                x[2] = False
+                await x[1](moment)
+        if moment == volgende_min:
+            for actie in list(hass._intervallen):
+                await actie(moment)
+        hass._later = [x for x in hass._later if x[2]]
+
+
+def invoer_uit_schema(schema: vol.Schema, wijzig: dict | None = None) -> dict:
+    """Wat de gebruiker ziet als hij niets verandert: standaard of voorstel."""
+    uit = {}
+    for sleutel in schema.schema:
+        naam = str(sleutel)
+        voorstel = (getattr(sleutel, "description", None) or {}).get("suggested_value")
+        if sleutel.default is not vol.UNDEFINED:
+            uit[naam] = sleutel.default()
+        elif voorstel is not None:
+            uit[naam] = voorstel
+    uit.update(wijzig or {})
+    uit = {k: v for k, v in uit.items() if v is not None}
+    return schema(uit)
+
+
+def velden(schema: vol.Schema) -> set[str]:
+    return {str(k) for k in schema.schema}
+
+
+def controleer_vertaling(soort: str, stap: str, resultaat: dict) -> None:
+    for taal, t in (("nl", NL), ("en", EN)):
+        s = t[soort]["step"].get(stap)
+        ok(s is not None, f"{taal}: {soort}.{stap} heeft een tekst")
+        ontbreekt = velden(resultaat["data_schema"]) - set(s.get("data", {}))
+        ok(not ontbreekt, f"{taal}: {soort}.{stap} heeft alle veldnamen {sorted(ontbreekt) or ''}")
+        plaats = set(re.findall(r"{(\w+)}", s.get("title", "") + s.get("description", "")))
+        gegeven = set((resultaat.get("description_placeholders") or {}).keys())
+        ok(plaats <= gegeven, f"{taal}: {soort}.{stap} plaatshouders {sorted(plaats)} worden ingevuld")
+        for fout in resultaat["errors"].values():
+            ok(fout in t[soort]["error"], f"{taal}: foutmelding {fout} bestaat")
+
+
+# ------------------------------------------------------------------ tests
+async def test_wizard(hass: HomeAssistant) -> dict:
+    print("Wizard")
+    f = cf.WarmtepompConfigFlow()
+    f.hass = hass
+    r = await f.async_step_user()
+    ok(r["type"] == "form" and r["step_id"] == "user", "stap 1: controller")
+    controleer_vertaling("config", "user", r)
+    voorstel = {str(k): (getattr(k, "description", None) or {}).get("suggested_value") for k in r["data_schema"].schema}
+    ok(voorstel["kamerregeling"] == "sensor.schuur_ketelruimte_warmtepomp_esp_kamerregeling", "sensor Kamerregeling gevonden")
+    ok(voorstel["vakantie"] == "switch.schuur_ketelruimte_warmtepomp_esp_vakantie", "schakelaar Vakantie gevonden")
+    fout = await f.async_step_user({"dienst": "Warmtepomp ESP!"})
+    ok(fout["errors"] == {"dienst": "dienst_ongeldig"}, "ongeldige actienaam geweigerd")
+    controleer_vertaling("config", "user", fout)
+    r = await f.async_step_user(invoer_uit_schema(r["data_schema"], {"dienst": "esphome.warmtepomp_esp_kamers"}))
+    ok(f._data["dienst"] == "warmtepomp_esp_kamers", "esphome. voor de actienaam wordt weggehaald")
+    for nr in range(1, 7):
+        ok(r["type"] == "form" and r["step_id"] == f"groep_{nr}", f"stap groep {nr}")
+        controleer_vertaling("config", f"groep_{nr}", r)
+        inv = invoer_uit_schema(r["data_schema"])
+        if nr == 1:
+            ok(inv["temp"] == "sensor.klimaat_badkamer_temperature", "groep 1: klimaatsensor badkamer (niet de buitensensor)")
+            ok(inv["vocht"] == "sensor.klimaat_badkamer_humidity", "groep 1: vochtsensor badkamer")
+            ok("schema" not in inv, "groep 1: geen weekschema voorgesteld")
+            fout = await f.async_step_groep_1({**inv, "temp": None} if False else {k: v for k, v in inv.items() if k != "temp"})
+            ok(fout["errors"] == {"temp": "temp_nodig"}, "regelen zonder sensor geweigerd")
+            controleer_vertaling("config", "groep_1", fout)
+            fout = await f.async_step_groep_1({**inv, "laag": 21.0})
+            ok(fout["errors"] == {"laag": "laag_boven_comfort"}, "laag boven comfort geweigerd")
+        if nr == 4:
+            ok(inv["naam"] == "Kinderkamer" and inv["temp"] == "sensor.klimaat_kinderkamer_temperature", "groep 4: kinderkamer")
+            lang, _ = cf.groep_uit_invoer({**inv, "naam": "Kamer van Flinn, beneden"}, 4)
+            ok(lang["naam"] == "Kamer van Flinn, ben", "naam ingekort tot 20 tekens")
+        if nr == 5:
+            ok(inv["comfort"] == 19.5 and inv["laag"] == 18.5 and inv["toeslag"] == 1.0, "groep 5: temperaturen uit de woonkamer-helpers")
+            ok(inv["schema"] == "schedule.warmtepomp_comfort", "groep 5: weekschema van de woonkamer")
+        if nr == 6:
+            ok(inv["temp"] == "sensor.klimaat_woonkamer_temperature", "groep 6: keuken deelt de sensor van de woonkamer")
+        r = await getattr(f, f"async_step_groep_{nr}")(inv)
+    ok(r["step_id"] == "aanwezigheid", "stap aanwezigheid")
+    controleer_vertaling("config", "aanwezigheid", r)
+    inv = invoer_uit_schema(r["data_schema"])
+    ok(inv["personen"] == ["person.robert", "person.salina"], "personen voorgesteld")
+    ok(inv["bewegingen"] == ["binary_sensor.beweging_woonkamer"], "bewegingssensor woonkamer voorgesteld")
+    ok(inv["vakantie_temp"] == 15.0, "vakantietemperatuur uit de helper")
+    r = await f.async_step_aanwezigheid(inv)
+    ok(r["step_id"] == "stand", "stap stand")
+    controleer_vertaling("config", "stand", r)
+    ok(set(NL["selector"]["stand"]["options"]) == {"uit", "meekijken", "regelen"}, "keuzes van stand vertaald")
+    r = await f.async_step_stand(invoer_uit_schema(r["data_schema"]))
+    ok(r["type"] == "create_entry" and r["data"]["stand"] == "meekijken", "klaar: stand Meekijken")
+    g = r["data"]["groepen"]
+    ok(len(g) == 6 and [x["naam"] for x in g] == ["Badkamer", "Slaapkamer", "Hobbykamer", "Kinderkamer", "Woonkamer", "Keuken"],
+       "zes groepen met hun namen")
+    return r["data"]
+
+
+def laatste(hass: HomeAssistant) -> dict:
+    return hass.services.aanroepen[-1][2]
+
+
+async def test_regeling(hass: HomeAssistant, data: dict, map_: str) -> ConfigEntry:
+    print("Regeling")
+    OPGESLAGEN["climate.warmtepomp_slaapkamer"] = State("climate.warmtepomp_slaapkamer", "heat", {"handmatig": 21.5})
+    entry = ConfigEntry("e1", data)
+    ok(await warmtepomp.async_setup_entry(hass, entry), "integratie opgezet")
+    ids = sorted(e.entity_id for e in hass.config_entries.entiteiten)
+    ok("climate.warmtepomp_badkamer" in ids and "sensor.warmtepomp_badkamer_dauwpunt" in ids
+       and "sensor.warmtepomp_badkamer_doel_nu" in ids and "select.warmtepomp_kamers_stand" in ids,
+       "entiteiten: climate.warmtepomp_badkamer, sensor ..._dauwpunt, ..._doel_nu, select.warmtepomp_kamers_stand")
+    ok(sum(i.startswith("climate.") for i in ids) == 6, "zes thermostaten")
+    ok(not hass.services.aanroepen, "nog niets gestuurd voor de wachttijd")
+    await tijd(hass, 4)
+    ok(len(hass.services.aanroepen) == 1, "na 3 seconden de kamers naar de controller")
+    d = laatste(hass)
+    ok(set(d) == {"temp", "vocht", "doel", "stand", "bodem", "vocht_max", "naam"} and all(len(v) == 6 for v in d.values()),
+       "zeven lijsten van zes")
+    ok(d["temp"] == [18.0, 17.5, 22.0, 18.9, 19.6, 19.6], f"temperaturen {d['temp']}")
+    ok(d["vocht"] == [70.0, 55.0, 45.0, 50.0, 49.0, 49.0], "vocht")
+    ok(d["doel"] == [19.0, 21.5, 16.0, 19.0, 20.5, 20.5], f"doelen (slaapkamer handmatig teruggezet) {d['doel']}")
+    ok(d["stand"] == [1, 1, 1, 1, 1, 1], "alle groepen regelen")
+    ok(d["bodem"] == [15.0] * 6 and d["vocht_max"] == [85.0, 75.0, 75.0, 75.0, 75.0, 75.0], "bodem en vochtgrens")
+    ok(d["naam"][3] == "Kinderkamer", "naam groep 4")
+    st = hass.states.get("climate.warmtepomp_slaapkamer")
+    ok(st.state == "heat" and st.attributes["temperature"] == 21.5 and st.attributes["reden"] == "handmatig",
+       "slaapkamer: Handmatig 21,5 teruggezet na herstart")
+    st = hass.states.get("climate.warmtepomp_woonkamer")
+    ok(st.attributes["reden"] == "comfort (weekschema) met toeslag, iemand thuis", f"woonkamer reden: {st.attributes['reden']}")
+    ok(hass.states.get("sensor.warmtepomp_badkamer_dauwpunt").state == "12.4", "dauwpunt badkamer 12,4 (18 °C, 70 %)")
+    ok(hass.states.get("sensor.warmtepomp_woonkamer_doel_nu").state == "20.5", "doel woonkamer 20,5")
+
+    print("Elke minuut")
+    n = len(hass.services.aanroepen)
+    await tijd(hass, 120)
+    ok(len(hass.services.aanroepen) == n + 2, "twee minuten: twee keer gestuurd")
+
+    print("Weekschema, beweging, vakantie")
+    hass.states.async_set("schedule.warmtepomp_comfort", "off")
+    await tijd(hass, 4)
+    ok(laatste(hass)["doel"][4:] == [18.5, 18.5], "buiten het weekschema: laag 18,5")
+    hass.states.async_set("schedule.warmtepomp_comfort", "on")
+    hass.states.async_set("person.robert", "not_home")
+    await tijd(hass, 4)
+    ok(laatste(hass)["doel"][4] == 19.5, "niemand thuis: comfort zonder toeslag")
+    hass.states.async_set("binary_sensor.beweging_woonkamer", "on", {"device_class": "motion"})
+    await tijd(hass, 4)
+    ok(laatste(hass)["doel"][4] == 20.5, "beweging: toeslag")
+    hass.states.async_set("binary_sensor.beweging_woonkamer", "off", {"device_class": "motion"})
+    await tijd(hass, 20 * 60)
+    ok(laatste(hass)["doel"][4] == 20.5, "20 minuten na beweging: nog toeslag")
+    await tijd(hass, 11 * 60)
+    ok(laatste(hass)["doel"][4] == 19.5, "31 minuten na beweging: geen toeslag meer")
+    hass.states.async_set("switch.schuur_ketelruimte_warmtepomp_esp_vakantie", "on")
+    await tijd(hass, 4)
+    ok(laatste(hass)["doel"] == [15.0] * 6, "vakantie: overal 15")
+    hass.states.async_set("switch.schuur_ketelruimte_warmtepomp_esp_vakantie", "off")
+    hass.states.async_set("person.robert", "home")
+    await tijd(hass, 4)
+
+    print("Thermostaat bedienen")
+    hobby = next(e for e in hass.config_entries.entiteiten if e.entity_id == "climate.warmtepomp_hobbykamer")
+    await hobby.async_turn_off()
+    await tijd(hass, 4)
+    d = laatste(hass)
+    ok(d["stand"][2] == 2 and d["doel"][2] == 0.0 and d["bodem"][2] == 15.0, "hobbykamer Uit: stand 2, doel 0, bodem 15")
+    st = hass.states.get("climate.warmtepomp_hobbykamer")
+    ok(st.state == "off" and st.attributes["temperature"] is None, "thermostaat hobbykamer staat uit")
+    ok(hass.states.get("sensor.warmtepomp_hobbykamer_doel_nu").state == "15.0", "doel nu bij Uit: de bodemtemperatuur")
+    bad = next(e for e in hass.config_entries.entiteiten if e.entity_id == "climate.warmtepomp_badkamer")
+    await bad.async_set_temperature(temperature=21.0)
+    await tijd(hass, 4)
+    ok(laatste(hass)["doel"][0] == 21.0 and hass.states.get("climate.warmtepomp_badkamer").state == "heat",
+       "draaien aan de badkamer: Handmatig 21")
+    await bad.async_set_temperature(temperature=30.0)
+    ok(bad.kamer.doel == 25.0, "hoger dan 25 wordt 25 (gelijk aan de controller)")
+    await bad.async_set_hvac_mode("auto")
+    await tijd(hass, 4)
+    ok(laatste(hass)["doel"][0] == 19.0, "terug naar Automatisch: 19")
+    await hobby.async_turn_on()
+
+    print("Sensor weg")
+    hass.states.async_set("sensor.klimaat_badkamer_temperature", "unavailable", {"device_class": "temperature"})
+    await tijd(hass, 4)
+    ok(laatste(hass)["temp"][0] == -100.0 and laatste(hass)["stand"][0] == 1, "sensor weg: -100, de controller zet de klep open")
+    ok(hass.states.get("sensor.warmtepomp_badkamer_dauwpunt").state == "unknown", "dauwpunt onbekend")
+    hass.states.async_set("sensor.klimaat_badkamer_temperature", 18.2, {"device_class": "temperature"})
+    await tijd(hass, 4)
+    ok(laatste(hass)["temp"][0] == 18.2, "sensor terug")
+    for uur in range(5):
+        await tijd(hass, 3600)
+        hass.states.async_set("sensor.klimaat_badkamer_humidity", 70 + uur, {"device_class": "humidity"})
+    await tijd(hass, 3600 + 60)
+    ok(laatste(hass)["temp"][0] == 18.2, "temperatuur 6 uur gelijk maar het vocht verandert: sensor leeft")
+    await tijd(hass, 6 * 3600)
+    d = laatste(hass)
+    ok(d["temp"][0] == -100.0 and d["vocht"][0] == -1.0, "temperatuur en vocht ruim 6 uur niets: telt als weg")
+    hass.states.async_set("sensor.klimaat_badkamer_temperature", 18.2, {"device_class": "temperature"})
+    await tijd(hass, 60)
+    ok(laatste(hass)["temp"][0] == 18.2, "zelfde waarde opnieuw gemeld (last_reported): weer goed")
+    return entry
+
+
+async def test_stand_en_reparaties(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    print("Stand en reparaties")
+    sel_ = next(e for e in hass.config_entries.entiteiten if e.entity_id == "select.warmtepomp_kamers_stand")
+    ok(not ir.ISSUES, "Meekijken en controller op Woonkamer: geen waarschuwing")
+    await sel_.async_select_option("regelen")
+    await tijd(hass, 4)
+    ok((DOMAIN, "controller_op_woonkamer") in ir.ISSUES, "Regelen maar controller op Woonkamer: waarschuwing")
+    hass.states.async_set("sensor.schuur_ketelruimte_warmtepomp_esp_kamerregeling", "Per kamer, alleen tonen (geen stelmotoren)")
+    await tijd(hass, 4)
+    ok(not ir.ISSUES, "controller op Per kamer: waarschuwing weg")
+    await sel_.async_select_option("meekijken")
+    await tijd(hass, 4)
+    i = ir.ISSUES.get((DOMAIN, "controller_regelt_per_kamer"))
+    ok(i is not None and i["plaats"] == {"stand": "Meekijken"}, "Meekijken maar controller Per kamer: waarschuwing")
+    hass.states.async_set("sensor.schuur_ketelruimte_warmtepomp_esp_kamerregeling", "Woonkamer")
+    await tijd(hass, 4)
+    ok(not ir.ISSUES, "terug op Woonkamer: geen waarschuwing")
+    for issue in ("controller_niet_gevonden", "controller_op_woonkamer", "controller_regelt_per_kamer"):
+        for taal, t in (("nl", NL), ("en", EN)):
+            ok(issue in t["issues"] and {"title", "description"} <= set(t["issues"][issue]), f"{taal}: tekst voor {issue}")
+    await sel_.async_select_option("uit")
+    n = len(hass.services.aanroepen)
+    await tijd(hass, 180)
+    ok(len(hass.services.aanroepen) == n, "stand Uit: niets naar de controller")
+    ok(hass.states.get("select.warmtepomp_kamers_stand").state == "uit", "keuzelijst staat op Uit")
+    await sel_.async_select_option("meekijken")
+    hass.services.async_remove("esphome", "warmtepomp_esp_kamers")
+    await tijd(hass, 65)
+    ok((DOMAIN, "controller_niet_gevonden") in ir.ISSUES, "actie weg: waarschuwing controller niet gevonden")
+    ok(ir.ISSUES[(DOMAIN, "controller_niet_gevonden")]["plaats"] == {"actie": "esphome.warmtepomp_esp_kamers"}, "met de naam van de actie")
+    hass.services.async_register("esphome", "warmtepomp_esp_kamers")
+    hass.services.fout = RuntimeError("controller offline")
+    await tijd(hass, 65)
+    regeling = entry.runtime_data
+    ok(regeling.fout == "controller offline" and (DOMAIN, "controller_niet_gevonden") not in ir.ISSUES,
+       "fout bij sturen: geen crash, onthouden")
+    hass.services.fout = None
+    await tijd(hass, 65)
+    ok(regeling.fout is None, "daarna weer gestuurd")
+
+
+async def test_dashboard(hass: HomeAssistant, map_: str) -> None:
+    print("Dashboard")
+    await tijd(hass, 15)
+    pad = Path(map_) / "warmtepomp_kamers.yaml"
+    ok(pad.exists(), "warmtepomp_kamers.yaml geschreven")
+    d = yaml.safe_load(pad.read_text(encoding="utf-8"))
+    kaarten = d["views"][0]["cards"]
+    ok(kaarten[0]["entities"] == ["select.warmtepomp_kamers_stand",
+                                  "sensor.schuur_ketelruimte_warmtepomp_esp_kamerregeling",
+                                  "switch.schuur_ketelruimte_warmtepomp_esp_vakantie"], "bovenaan: stand, kamerregeling, vakantie")
+    stapels = [k for k in kaarten if k["type"] == "vertical-stack"]
+    ok(len(stapels) == 6 and stapels[0]["cards"][0] == {"type": "thermostat", "entity": "climate.warmtepomp_badkamer", "name": "Badkamer"},
+       "zes kamers met thermostaatkaart")
+    ok(kaarten[-1]["type"] == "history-graph" and len(kaarten[-1]["entities"]) == 5, "grafiek 48 uur, woonkamersensor één keer")
+    tijd_voor = pad.stat().st_mtime_ns
+    await warmtepomp.dashboard.async_schrijf_dashboard(hass, hass.config_entries_entry)
+    ok(pad.stat().st_mtime_ns == tijd_voor, "zelfde inhoud: niet opnieuw geschreven")
+    (HIER.parent / "dashboard" / "kamers_voorbeeld.yaml").write_text(pad.read_text(encoding="utf-8"), encoding="utf-8")
+
+
+async def test_configureren(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    print("Configureren")
+    f = cf.WarmtepompOptionsFlow()
+    f.hass = hass
+    f._entry = entry
+    r = await f.async_step_init()
+    ok(r["step_id"] == "init", "keuzelijst onderdeel")
+    controleer_vertaling("options", "init", r)
+    opties = r["data_schema"].schema[next(iter(r["data_schema"].schema))].config["options"]
+    ok(opties[4]["label"] == "Groep 4: Kinderkamer", "groep met de naam van de kamer")
+    r = await f.async_step_init({"onderdeel": "groep_3"})
+    ok(r["step_id"] == "groep_3", "groep 3 openen")
+    controleer_vertaling("options", "groep_3", r)
+    inv = invoer_uit_schema(r["data_schema"], {"comfort": 17.0, "regelen": False})
+    ok(inv["temp"] == "sensor.klimaat_hobbykamer_temperature", "huidige sensor ingevuld")
+    r = await f.async_step_groep_3(inv)
+    ok(r["type"] == "create_entry", "opgeslagen")
+    nieuw = r["data"]
+    ok(nieuw["groepen"][2]["comfort"] == 17.0 and nieuw["groepen"][2]["regelen"] is False, "groep 3 gewijzigd")
+    ok(nieuw["groepen"][1] == entry.data["groepen"][1] and nieuw["dienst"] == entry.data["dienst"], "de rest blijft")
+    for stap in ("controller", "aanwezigheid"):
+        r = await getattr(f, f"async_step_{stap}")()
+        controleer_vertaling("options", stap, r)
+        r2 = await getattr(f, f"async_step_{stap}")(invoer_uit_schema(r["data_schema"]))
+        ok(r2["type"] == "create_entry", f"{stap} opslaan zonder wijziging")
+
+    print("Herladen met de nieuwe instellingen")
+    await warmtepomp.async_unload_entry(hass, entry)
+    for weg in entry._bij_unload:
+        weg()
+    entry.options = nieuw
+    for st in hass.states.async_all("sensor"):
+        if st.entity_id.startswith("sensor.klimaat_"):
+            hass.states.async_set(st.entity_id, st.state, st.attributes)  # opnieuw gemeld
+    ok(await warmtepomp.async_setup_entry(hass, entry), "opnieuw opgezet")
+    hass.config_entries_entry = entry
+    ok(hass.states.get("climate.warmtepomp_hobbykamer") is None, "hobbykamer zonder regeling: geen thermostaat")
+    await tijd(hass, 4)
+    d = laatste(hass)
+    ok(d["stand"][2] == 0 and d["doel"][2] == 0.0 and d["temp"][2] == 22.0, "groep 3: stand 0, temperatuur nog wel mee")
+
+
+async def main() -> None:
+    with tempfile.TemporaryDirectory() as map_:
+        hass = maak_hass(map_)
+        data = await test_wizard(hass)
+        entry = await test_regeling(hass, data, map_)
+        hass.config_entries_entry = entry
+        await test_stand_en_reparaties(hass, entry)
+        await test_dashboard(hass, map_)
+        await test_configureren(hass, entry)
+    ok(NL == EN, "en.json gelijk aan nl.json (Nederlandse namen, dus Nederlandse entity_id's)")
+    print(f"\n{TELLER[0]} controles. ALLES OK")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

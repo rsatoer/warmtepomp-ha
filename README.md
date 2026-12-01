@@ -3,7 +3,20 @@
 Blueprints voor de warmtepomp (Technische Alternative UVR610 met C.M.I., aangestuurd via een controller: een ESP32 met CoE).
 Je kiest alles grafisch in Home Assistant: telefoon, speakers en sensoren.
 
-## Wat erin zit
+## Integratie Warmtepomp (nieuw, fase I1: kamers)
+
+Eén integratie die stap voor stap de blueprints, packages en helpers gaat vervangen. Fase I1 voegt per kamer een thermostaat toe met eigen weekschema, toeslag en vakantie, en stuurt de kamers naar de controller. Er wordt nog niets vervangen.
+
+Installeren via **Instellingen > Marketplace > Add from link** met `rsatoer/warmtepomp-ha`. Zie `dashboard/Kamers.md`.
+
+| Map | Wat |
+| --- | --- |
+| `custom_components/warmtepomp/` | De integratie |
+| `controller/` | De controller: ESPHome-bestanden, website, tests, handboek |
+| `tests_integratie/` | Test van de integratie met een nagemaakte Home Assistant |
+| `OVERDRACHT.md` | De stand van zaken en de afspraken |
+
+## Wat erin zit (blueprints)
 
 | Blueprint | Soort | Wat het doet |
 | --- | --- | --- |

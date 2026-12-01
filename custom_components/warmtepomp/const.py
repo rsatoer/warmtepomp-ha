@@ -1,0 +1,85 @@
+"""Vaste waarden van de integratie Warmtepomp."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+
+DOMAIN = "warmtepomp"
+
+# Zes groepen op de verdeler, dezelfde nummers als op de controller.
+GROEPEN = 6
+
+# Hoe vaak de kamers naar de controller gaan. De controller vindt de gegevens
+# na 15 minuten te oud (instelbaar op de controller).
+STUUR_INTERVAL = timedelta(seconds=60)
+# Na een wijziging even wachten, zodat meerdere wijzigingen samen gaan.
+STUUR_WACHT = 3.0
+# Een klimaatsensor waarvan temperatuur en vocht zo lang niet veranderd zijn,
+# telt als weg (Zigbee2MQTT meldt alleen veranderingen aan Home Assistant).
+SENSOR_OUD = timedelta(hours=6)
+
+# Grenzen, gelijk aan de controller (hoogste ruimtetemperatuur 25 graden).
+TEMP_MIN = 5.0
+TEMP_MAX = 25.0
+
+# Sleutels in de instellingen
+K_DIENST = "dienst"
+K_KAMERREGELING = "kamerregeling"
+K_VAKANTIE = "vakantie"
+K_GROEPEN = "groepen"
+K_PERSONEN = "personen"
+K_BEWEGINGEN = "bewegingen"
+K_BEWEGING_MIN = "beweging_minuten"
+K_VAKANTIE_TEMP = "vakantie_temp"
+K_STAND = "stand"
+
+# Per groep
+G_REGELEN = "regelen"
+G_NAAM = "naam"
+G_TEMP = "temp"
+G_VOCHT = "vocht"
+G_COMFORT = "comfort"
+G_LAAG = "laag"
+G_SCHEMA = "schema"
+G_TOESLAG = "toeslag"
+G_BODEM = "bodem"
+G_VOCHTGRENS = "vochtgrens"
+
+# Stand van het onderdeel Kamers
+STAND_UIT = "uit"
+STAND_MEEKIJKEN = "meekijken"
+STAND_REGELEN = "regelen"
+STANDEN = [STAND_UIT, STAND_MEEKIJKEN, STAND_REGELEN]
+
+# Modus van een kamer (de thermostaat)
+MODUS_AUTO = "auto"
+MODUS_HANDMATIG = "handmatig"
+MODUS_UIT = "uit"
+
+STANDAARD_DIENST = "warmtepomp_esp_kamers"
+STANDAARD_BEWEGING_MIN = 30
+STANDAARD_VAKANTIE_TEMP = 15.0
+
+# Standaard per groep: naam, comfort, laag, toeslag, bodem, vochtgrens.
+# Groep 6 (keuken) deelt de sensor van de woonkamer.
+STANDAARD_GROEPEN: list[dict] = [
+    {G_NAAM: "Badkamer", G_COMFORT: 19.0, G_LAAG: 17.0, G_TOESLAG: 0.0, G_BODEM: 15.0, G_VOCHTGRENS: 85},
+    {G_NAAM: "Slaapkamer", G_COMFORT: 18.0, G_LAAG: 16.0, G_TOESLAG: 0.0, G_BODEM: 15.0, G_VOCHTGRENS: 75},
+    {G_NAAM: "Hobbykamer", G_COMFORT: 16.0, G_LAAG: 15.0, G_TOESLAG: 0.0, G_BODEM: 15.0, G_VOCHTGRENS: 75},
+    {G_NAAM: "Kinderkamer", G_COMFORT: 19.0, G_LAAG: 17.0, G_TOESLAG: 0.0, G_BODEM: 15.0, G_VOCHTGRENS: 75},
+    {G_NAAM: "Woonkamer", G_COMFORT: 19.5, G_LAAG: 18.5, G_TOESLAG: 1.0, G_BODEM: 15.0, G_VOCHTGRENS: 75},
+    {G_NAAM: "Keuken", G_COMFORT: 19.5, G_LAAG: 18.5, G_TOESLAG: 1.0, G_BODEM: 15.0, G_VOCHTGRENS: 75},
+]
+
+# Woorden om bij de eerste keer de sensoren van een groep te vinden
+ZOEKWOORDEN: list[list[str]] = [
+    ["badkamer", "bad"],
+    ["slaapkamer"],
+    ["hobby"],
+    ["kinderkamer", "flinn"],
+    ["woonkamer"],
+    ["woonkamer", "keuken"],
+]
+
+# Het dashboardbestand in de map /config
+DASHBOARD_BESTAND = "warmtepomp_kamers.yaml"

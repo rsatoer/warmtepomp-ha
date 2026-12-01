@@ -1,0 +1,238 @@
+<!-- ============================== DEEL 4 ============================== -->
+<section class="deel">
+  <div class="groot">4</div>
+  <div class="wat">Deel 4</div>
+  <h1>Home Assistant</h1>
+  <div class="lead">Home Assistant bepaalt wat het huis nodig heeft: hoe warm de woonkamer moet zijn, wanneer de boiler het best laadt en wie een melding krijgt.</div>
+  {{DEELTOC:4}}
+</section>
+
+<section>
+  <h2 data-toc="4.1"><span class="nr">4.1</span>Wat Home Assistant doet</h2>
+  <p class="intro">Alle onderdelen staan in je GitHub-repository <b>rsatoer/warmtepomp-ha</b>. Blueprints{{ix:Blueprint}} kies je met muisklikken; packages{{ix:Package}} maken de helpers die erbij horen.</p>
+  <table>
+    <thead><tr><th style="width:31%">Onderdeel</th><th style="width:17%">Soort</th><th>Wat het doet</th></tr></thead>
+    <tbody>
+      <tr><td>Warmtepomp woonkamer</td><td>Automatisering</td><td>Rekent de gewenste woonkamertemperatuur uit en stuurt die met de gemeten temperatuur naar de controller.</td></tr>
+      <tr><td>Warmtepomp thermostaat</td><td>Automatisering</td><td>Houdt de ronde thermostaat op het dashboard gelijk met de stand en de temperaturen.</td></tr>
+      <tr><td>Warmtepomp boiler slim laden</td><td>Automatisering</td><td>Kiest elke dag het nachtvenster en de grens, en plant een laadbeurt overdag.</td></tr>
+      <tr><td>Warmtepomp meldingen</td><td>Automatisering</td><td>Kijkt naar de melding van de controller en stuurt een bericht met advies.</td></tr>
+      <tr><td>Warmtepomp: melding versturen</td><td>Script</td><td>Verstuurt het bericht naar telefoon, dashboard en (bij een storing) speakers, met stille uren.</td></tr>
+      <tr><td>warmtepomp_thermostaat.yaml</td><td>Package</td><td>De thermostaat, de stand, de handmatige temperatuur en de sensor HA vraagt nu.</td></tr>
+      <tr><td>energiecontract.yaml</td><td>Package</td><td>Het energiecontract en het dag/nacht-tarief, op één plek.</td></tr>
+      <tr><td>warmtepomp_boiler.yaml</td><td>Package</td><td>Weekend overdag laden, wacht op zon vanaf, overdag laden om, het plan.</td></tr>
+      <tr><td>Helpers (met de hand)</td><td>Helpers</td><td>Het weekschema, vier temperaturen, de testfase en drie tellers voor het dashboard.</td></tr>
+      <tr><td>Dashboard en tabblad</td><td>Dashboard</td><td>Alles op één scherm, als eigen dashboard of als tabblad.</td></tr>
+    </tbody>
+  </table>
+  <p>De lange geschiedenis van alle temperaturen staat in Home Assistant; de controller zelf onthoudt 48 uur.</p>
+
+  <h2 style="margin-top:6mm" data-toc="4.2"><span class="nr">4.2</span>De woonkamer</h2>
+  <p class="intro">De automatisering <b>Warmtepomp woonkamer</b> is het hart van de verwarming. Hoe hij rekent staat in 1.3; hier staat wat je erin kiest.</p>
+  <table>
+    <thead><tr><th style="width:34%">Keuze in de blueprint</th><th>Standaard</th></tr></thead>
+    <tbody>
+      <tr><td>Temperaturen</td><td>Woonkamer comfort, laag, toeslag thuis, vakantie, handmatig (helpers)</td></tr>
+      <tr><td>Stand</td><td>input_select.woonkamer_stand (uit het thermostaat-package)</td></tr>
+      <tr><td>Weekschema</td><td>schedule.warmtepomp_comfort</td></tr>
+      <tr><td>Wie telt als thuis</td><td>Robert en Salina</td></tr>
+      <tr><td>Bewegingssensoren, beweging telt mee</td><td>PIR woonkamer, 30 minuten</td></tr>
+      <tr><td>Temperatuur woonkamer</td><td>sensor.klimaat_woonkamer_temperature (Zigbee)</td></tr>
+      <tr><td>Controller</td><td>Gemeten en gewenste temperatuur, verwarmen toegestaan, koelvraag, vakantie</td></tr>
+    </tbody>
+  </table>
+  <div class="vlak let"><span class="kop">Niet zelf bedienen</span>Gewenste en gemeten temperatuur woonkamer en Verwarmen toegestaan op het apparaat Warmtepomp controller worden door deze automatisering gezet. Verander je ze met de hand, dan zet de automatisering ze binnen 5 minuten terug. Gebruik de thermostaat of de helpers.</div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="4.3"><span class="nr">4.3</span>De thermostaat</h2>
+  <p class="intro">Een ronde thermostaat op het dashboard, zoals de RAS, met vier standen{{ix:Thermostaat}}. Hij stuurt zelf niets aan: de automatisering Warmtepomp woonkamer blijft de temperatuur bepalen.</p>
+  <table>
+    <thead><tr><th style="width:17%">Stand</th><th style="width:43%">Wat er gebeurt</th><th>De draaiknop</th></tr></thead>
+    <tbody>
+      <tr><td>Automatisch</td><td>Het weekschema: comfort, laag en de toeslag als er iemand thuis is.</td><td>Toont wat Home Assistant vraagt. Draai je eraan, dan gaat de stand naar Handmatig met die temperatuur.</td></tr>
+      <tr><td>Handmatig{{ix:Handmatig}}</td><td>Eén vaste temperatuur, dag en nacht, zonder schema en toeslag. Tot je zelf weer Automatisch kiest.</td><td>De vaste temperatuur.</td></tr>
+      <tr><td>Koelen</td><td>Koelvraag aan, verwarmen uit. Nog niet gebruiken: de UVR koelt nog niet.</td><td>Toont wat Home Assistant vraagt.</td></tr>
+      <tr><td>Vakantie{{ix:Vakantie}}</td><td>De vakantietemperatuur. Zet ook de schakelaar Vakantie van de controller aan.</td><td>De vakantietemperatuur.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Onder de knop staat <b>HA vraagt nu</b>, met de reden (schema, thuis, laag, handmatig, vakantie).</li>
+    <li>Tik op het icoon naast de kop Woonkamer voor de instellingen: comfort, laag, toeslag en vakantietemperatuur.</li>
+    <li>"Verwarmen" of "Inactief" in de thermostaat zegt alleen of de kamer onder de gevraagde temperatuur is. Of de warmtepomp echt draait, zie je bij Compressor in het blok Nu.</li>
+    <li>De thermostaat kan niet uit: zet iemand hem op Uit, dan zet de automatisering hem terug.</li>
+    <li>Draaien via Google Home telt als draaien aan de knop: de stand gaat naar Handmatig.</li>
+    <li>Zet je Vakantie aan op de website van de controller, dan springt de stand vanzelf op Vakantie.</li>
+  </ul>
+
+  <h2 style="margin-top:6mm" data-toc="4.4"><span class="nr">4.4</span>Temperaturen en weekschema aanpassen</h2>
+  <p class="intro">Alles wat je in het dagelijks leven wilt veranderen, doe je in Home Assistant. Je hoeft daarvoor niet naar de controller of de UVR.</p>
+  <table>
+    <thead><tr><th style="width:30%">Helper</th><th style="width:15%">Begin</th><th style="width:12%">Bereik</th><th>Waarvoor</th></tr></thead>
+    <tbody>
+      <tr><td>Woonkamer comfort</td><td>19 °C</td><td>15–25</td><td>Binnen het weekschema. Ook de draaiknop in Automatisch.</td></tr>
+      <tr><td>Woonkamer laag</td><td>17 °C</td><td>15–25</td><td>Buiten het weekschema: 's nachts en als het huis leeg is.</td></tr>
+      <tr><td>Woonkamer toeslag thuis</td><td>1 °C</td><td>0–3</td><td>Bovenop comfort als er iemand thuis is of beweging was.</td></tr>
+      <tr><td>Woonkamer vakantie</td><td>16 °C</td><td>15–25</td><td>In de stand Vakantie.</td></tr>
+      <tr><td>Woonkamer handmatig</td><td>knop</td><td>15–25</td><td>In de stand Handmatig.</td></tr>
+      <tr><td>Warmtepomp comfort</td><td>schema</td><td></td><td>Het weekschema{{ix:Weekschema}}: de blokken waarin het comfortabel warm moet zijn.</td></tr>
+    </tbody>
+  </table>
+  <div class="stap"><div class="n">1</div><div><b>Even warmer of kouder:</b> draai aan de thermostaat. Terug naar het schema: stand Automatisch.</div></div>
+  <div class="stap"><div class="n">2</div><div><b>Comfort of laag blijvend anders:</b> het icoon naast Woonkamer, de schuif.</div></div>
+  <div class="stap"><div class="n">3</div><div><b>Het weekschema:</b> Instellingen, Apparaten en diensten, Helpers, <b>Warmtepomp comfort</b>. Teken of verplaats de blokken per dag. Begin een kwartier tot half uur voor het opstaan.</div></div>
+  <div class="stap"><div class="n">4</div><div><b>Wie telt als thuis, welke bewegingssensor:</b> open de automatisering Warmtepomp woonkamer.</div></div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="4.5"><span class="nr">4.5</span>Boiler slim laden</h2>
+  <p class="intro">De automatisering <b>Warmtepomp boiler slim laden</b>{{ix:Boiler slim laden}} zet elke dag het nachtvenster, de grens van de avondcheck en eventueel een laadbeurt overdag. Wat hij doet staat in 1.4; hier de keuzes en het dashboard.</p>
+  <table>
+    <thead><tr><th style="width:36%">Keuze in de blueprint</th><th class="num" style="width:14%">Standaard</th><th>Betekenis</th></tr></thead>
+    <tbody>
+      <tr><td>Avondplan om</td><td class="num">16:45</td><td>Voor de avondcheck van de controller (17:00).</td></tr>
+      <tr><td>Ochtendplan om</td><td class="num">09:30</td><td>Kijkt of er vandaag overdag geladen wordt.</td></tr>
+      <tr><td>Grens terug naar normaal om</td><td class="num">06:00</td><td>Nooit een lage grens laten hangen.</td></tr>
+      <tr><td>Nacht: zoeken vanaf, klaar voor</td><td class="num">23:00, 04:00</td><td>Het zoekvenster voor het nachtladen.</td></tr>
+      <tr><td>Overdag: zoeken vanaf, klaar voor</td><td class="num">11:00, 16:30</td><td>Het venster voor laden overdag.</td></tr>
+      <tr><td>Laadduur</td><td class="num">75 min</td><td>Hoe lang een volle laadbeurt ongeveer duurt.</td></tr>
+      <tr><td>Normale grens, wachtgrens</td><td class="num">45, 40 °C</td><td>De normale grens is gelijk aan de avondcheck op de controller.</td></tr>
+      <tr><td>Genoeg zon vanaf</td><td class="num">10 kWh</td><td>Helper Wacht op zon vanaf; 0 is nooit wachten.</td></tr>
+      <tr><td>Daltarief begint om</td><td class="num">23:00</td><td>Met dag/nacht-tarief laadt hij niet voor het daltarief.</td></tr>
+      <tr><td>Nord Pool, gebied</td><td class="num">NL</td><td>Alleen bij een dynamisch contract.</td></tr>
+      <tr><td>Zon</td><td class="num"></td><td>Forecast.Solar: opbrengst vandaag, morgen, piektijd vandaag. 20 panelen van 425 Wp op het westen, 45°.</td></tr>
+    </tbody>
+  </table>
+  <h3>Het blok Boiler op het dashboard</h3>
+  <ul>
+    <li>Boiler (S6), wordt geladen, nachtladen van en tot, zon vandaag en morgen, de knop Boiler één keer laden.</li>
+    <li>Het plan, in gewone woorden: wat hij vannacht of overdag doet en waarom. Zonder plan staat er "Nog geen plan".</li>
+    <li>Het icoon naast de kop: energiecontract, dag/nacht-tarief, weekend overdag laden, wacht op zon vanaf, avondcheck laden onder en overdag laden om.</li>
+  </ul>
+  <div class="vlak tip"><span class="kop">Testen zonder te wachten</span>Een tijd-automatisering met de hand activeren werkt niet goed. Zet in de automatisering het Avondplan 2 minuten vooruit, kijk daarna op de controller bij Instellingen naar Nachtladen van en tot, en lees het plan op het dashboard. Zet het Avondplan terug op 16:45.</div>
+
+  <h2 style="margin-top:6mm" data-toc="4.6"><span class="nr">4.6</span>Energiecontract wisselen</h2>
+  <p class="intro">Het contract{{ix:Energiecontract}} staat op één plek. Wissel je van leverancier of contract, dan pas je alleen dit aan.</p>
+  <table>
+    <thead><tr><th style="width:18%">Contract</th><th>Wat slim laden doet</th></tr></thead>
+    <tbody>
+      <tr><td>Vast</td><td>De prijs hangt niet af van het uur. 's Nachts vanaf het daltarief (met dag/nacht-tarief) of vanaf het begin van het zoekvenster.</td></tr>
+      <tr><td>Variabel</td><td>Werkt hetzelfde als vast. Dit is het huidige contract bij Essent, tot april 2027.</td></tr>
+      <tr><td>Dynamisch</td><td>Kiest het goedkoopste blok uit de uurprijzen van Nord Pool, 's nachts en overdag als er te weinig zon is.</td></tr>
+    </tbody>
+  </table>
+  <div class="stap"><div class="n">1</div><div>Dashboard, blok Boiler, het icoon naast de kop.</div></div>
+  <div class="stap"><div class="n">2</div><div>Kies bij <b>Energiecontract</b> Vast, Variabel of Dynamisch.</div></div>
+  <div class="stap"><div class="n">3</div><div>Zet <b>Dag/nacht-tarief</b> aan of uit. Meer hoeft niet.</div></div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="4.7"><span class="nr">4.7</span>Meldingen op telefoon en speakers</h2>
+  <p class="intro">De controller heeft één tekstsensor <b>Melding</b>{{ix:Melding}} met de belangrijkste melding van dat moment. De automatisering Warmtepomp meldingen kijkt daarnaar en stuurt via het script een bericht met advies.</p>
+  <table>
+    <thead><tr><th style="width:34%">Melding</th><th style="width:17%">Niveau</th><th>Waar het heen gaat</th></tr></thead>
+    <tbody>
+      <tr><td>Storing 1 tot en met 9 van de warmtepomp</td><td><span class="pil fout">storing</span></td><td>Telefoon, dashboard en uitgesproken op de speakers.</td></tr>
+      <tr><td>C.M.I. onbereikbaar, onderhoud te laat</td><td><span class="pil let">waarschuwing</span></td><td>Telefoon en dashboard.</td></tr>
+      <tr><td>Filter 1 of 2 schoonmaken</td><td><span class="pil let">waarschuwing</span></td><td>Telefoon en dashboard, als onderhoudstaak.</td></tr>
+      <tr><td>P1-meter onbereikbaar</td><td><span class="pil">dashboard</span></td><td>Alleen het dashboard.</td></tr>
+      <tr><td>Controller offline (5 minuten)</td><td><span class="pil let">waarschuwing</span></td><td>Telefoon en dashboard.</td></tr>
+      <tr><td>Opgelost, controller weer online</td><td><span class="pil ok">opgelost</span></td><td>Telefoon; de melding op het dashboard verdwijnt.</td></tr>
+    </tbody>
+  </table>
+  <p>"Home Assistant weggevallen" kan Home Assistant natuurlijk niet zelf sturen; die hoor je aan de buzzer van de controller.</p>
+  <h3>De speakers</h3>
+  <ul>
+    <li>Alleen een storing wordt uitgesproken, op de speakers in woonkamer en slaapkamer. Het hobbyhok spreekt alleen als daar beweging is. Flinns speaker nooit.</li>
+    <li>Stil van 22:00 tot 07:30. Dan komt het bericht alleen op telefoon en dashboard.</li>
+    <li>Tijdens een klus (Onderhoud bezig) blijven de speakers stil.</li>
+    <li>Staat <b>Warmtepomp testfase</b> aan, dan spreekt alleen de testspeaker.</li>
+  </ul>
+  <div class="vlak tip"><span class="kop">Nieuwe telefoon of speaker</span>Telefoon, speakers, spraakdienst, stille uren en testspeaker staan op één plek: het script <b>Warmtepomp: melding versturen</b>. Open het, kies het nieuwe apparaat en sla op. De automatisering hoef je niet aan te passen.</div>
+
+  <h2 style="margin-top:6mm" data-toc="4.8"><span class="nr">4.8</span>De verdeler in Home Assistant</h2>
+  <p class="intro">Sinds C9b staan alle instellingen van de verdeler op de website. In Home Assistant blijven de schakelaars en één sensor.</p>
+  <table>
+    <thead><tr><th style="width:42%">Entiteit</th><th>Wat</th></tr></thead>
+    <tbody>
+      <tr><td>Verdeler groep 1 bad open … groep 6 keuken open</td><td>Zes schakelaars: de wens van Home Assistant per groep. De controller voert hem uit binnen de regels van 1.5.</td></tr>
+      <tr><td>Verdeler</td><td>Tekstsensor: welke groepen echt open en dicht zijn, en welke groep in de testrun zit. Zonder stelmotoren: "Geen stelmotoren: alle groepen open".</td></tr>
+    </tbody>
+  </table>
+  <p>Nu gebruikt nog geen automatisering deze schakelaars. Later komt per kamer een regeling: een schema, een comfort- en een lage temperatuur, en een bodem tegen vocht, met de klimaatsensor van elke kamer. Wensen: de hobbykamer zelden verwarmen, de kamer van Flinn 's nachts lager, de slaapkamer dag en nacht koel.</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="4.9"><span class="nr">4.9</span>Het dashboard</h2>
+  <p class="intro">Het dashboard <b>Warmtepomp</b>{{ix:Dashboard}} (en het tabblad met dezelfde inhoud) heeft zes blokken.</p>
+  <table>
+    <thead><tr><th style="width:22%">Blok</th><th>Wat je ziet en doet</th></tr></thead>
+    <tbody>
+      <tr><td>Nu</td><td>Compressor aan of uit, verbruik nu en vandaag, starts en draaitijd vandaag, zonnepanelen en het net (P1).</td></tr>
+      <tr><td>Woonkamer</td><td>De thermostaat, HA vraagt nu, de stand, het weekschema, verwarmen toegestaan en de gemeten temperatuur. Achter het icoon: comfort, laag, toeslag, vakantietemperatuur.</td></tr>
+      <tr><td>Boiler</td><td>Boiler, wordt geladen, het nachtvenster, zon vandaag en morgen, het plan, Boiler één keer laden. Achter het icoon: contract en keuzes (4.5).</td></tr>
+      <tr><td>Meldingen en controller</td><td>De melding, C.M.I. en P1-meter bereikbaar, Onderhoud bezig, Testfase meldingen, wifi van de controller, Melding bevestigen en Controller-pagina openen (werkt alleen thuis).</td></tr>
+      <tr><td>Temperaturen</td><td>S1 tot en met S6, de woonkamer (Zigbee en RAS), gewenst volgens de RAS en het dauwpunt van de woonkamer.</td></tr>
+      <tr><td>Grafieken</td><td>Temperaturen en stroom over 24 uur, en de starts per dag over een week.</td></tr>
+    </tbody>
+  </table>
+  <p class="zacht">De starts en de draaitijd komen uit de stroommeting van de warmtepomp: boven 1000 W telt hij als draaiend. Stilstaand gebruikt hij minder dan 250 W, draaiend meer dan 1750 W.</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="4.10"><span class="nr">4.10</span>Entiteiten van de controller</h2>
+  <p class="intro">De controller is in Home Assistant het apparaat <b>Warmtepomp controller</b>{{ix:Entiteiten}}. De entiteit-ID's zijn sinds het begin gelijk gebleven en beginnen met schuur_ketelruimte_warmtepomp_esp; sommige heten nog "esp".</p>
+  <div class="twee">
+  <table>
+    <thead><tr><th>Entiteit</th><th>Soort</th></tr></thead>
+    <tbody>
+      <tr><td>Melding</td><td>tekst</td></tr>
+      <tr><td>Melding actief</td><td>aan/uit</td></tr>
+      <tr><td>Melding bevestigen</td><td>knop</td></tr>
+      <tr><td>Onderhoud bezig</td><td>aan/uit</td></tr>
+      <tr><td>Filter 1, Filter 2 schoonmaken</td><td>aan/uit</td></tr>
+      <tr><td>C.M.I. bereikbaar, P1-meter bereikbaar</td><td>diagnose</td></tr>
+      <tr><td>Compressor (UVR)</td><td>aan/uit</td></tr>
+      <tr><td>RAS-stand</td><td>tekst</td></tr>
+      <tr><td>Naar de bron (S1) … Boiler (S6)</td><td>°C</td></tr>
+      <tr><td>Verschil bron, Verschil afgifte</td><td>K</td></tr>
+      <tr><td>Verdeler</td><td>tekst</td></tr>
+      <tr><td>Verdeler groep 1–6 … open</td><td>schakelaar</td></tr>
+      <tr><td>Wifi-signaal, Uptime</td><td>diagnose</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Entiteit</th><th>Soort</th></tr></thead>
+    <tbody>
+      <tr><td>Gewenste temperatuur woonkamer</td><td>getal</td></tr>
+      <tr><td>Gemeten temperatuur woonkamer</td><td>getal</td></tr>
+      <tr><td>Verwarmen toegestaan</td><td>schakelaar</td></tr>
+      <tr><td>Koelvraag</td><td>schakelaar</td></tr>
+      <tr><td>Vakantie</td><td>schakelaar</td></tr>
+      <tr><td>Boiler regelen door ESP</td><td>schakelaar</td></tr>
+      <tr><td>Boiler één keer laden</td><td>knop</td></tr>
+      <tr><td>Boiler laadt, Boiler wordt geladen</td><td>aan/uit</td></tr>
+      <tr><td>Boiler laden: reden</td><td>tekst</td></tr>
+      <tr><td>Test buzzer, Test led, CoE testwaarde sturen, Herstarten</td><td>configuratie</td></tr>
+      <tr><td>Zonneladen, avondcheck, nachtladen</td><td>configuratie</td></tr>
+      <tr><td>Onderhoudsinterval, referentiedrukken, marge</td><td>configuratie</td></tr>
+      <tr><td>Grens verschil, klus maximaal stil, grens aanvoer, buzzer stil, laagste aanvoer koelen</td><td>configuratie</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="zacht klein">Alleen op de website (niet meer in Home Assistant): de verdeler-instellingen, bord en pinnen, looptijden, netwerk en CoE, grenzen en wachttijden.</p>
+
+  <h2 style="margin-top:6mm" data-toc="4.11"><span class="nr">4.11</span>Onderhoud aan Home Assistant</h2>
+  <h3>Een blueprint bijwerken</h3>
+  <div class="stap"><div class="n">1</div><div>Het nieuwe bestand staat in je GitHub-repository, op dezelfde plek als het oude.</div></div>
+  <div class="stap"><div class="n">2</div><div>Instellingen, Automatiseringen en scènes, Blueprints. Drie puntjes bij de blueprint, <b>Blueprint opnieuw importeren</b>.</div></div>
+  <div class="stap"><div class="n">3</div><div>Je automatiseringen gebruiken de nieuwe versie meteen; je keuzes blijven staan.</div></div>
+  <h3>Een dashboard bijwerken</h3>
+  <p>Open het dashboard, potlood, drie puntjes, <b>Raw-configuratie-editor</b>. Vervang alles door de nieuwe tekst en sla op.</p>
+  <h3>Controleren of alles werkt</h3>
+  <ul>
+    <li>Op het dashboard: HA vraagt nu verandert mee met het schema of de thermostaat.</li>
+    <li>Op de controller, Bediening: Gewenst (UVR) is gelijk aan wat Home Assistant vraagt.</li>
+    <li>Melding testen: start het script <b>Warmtepomp: melding versturen</b> met de hand, met een titel, een tekst en niveau storing. "Storing tonen" op het schema van de controller is alleen een voorbeeld op het scherm en stuurt niets.</li>
+  </ul>
+</section>

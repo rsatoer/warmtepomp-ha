@@ -1,0 +1,1553 @@
+# ===========================================================================
+# Warmtepomp-ESP (ESP32 D1 Mini) - stap H4: bediening door Home Assistant
+#
+# Wat deze versie doet:
+#   - wifi, met een eigen hotspot als het netwerk wegvalt
+#   - de website (8 pagina's) op http://<ip-van-de-esp>/
+#   - instellingen (basis en geavanceerd), bewaard na een herstart
+#   - verbindingschecks: Home Assistant, C.M.I. (via zijn webpagina), P1-meter
+#   - buzzer, led met knippercode en de bevestigknop
+#   - logboek en grafiek (laatste 48 uur)
+#   - nieuw in C3: een testwaarde via CoE naar de C.M.I. (knop op de website
+#     en in Home Assistant). Analoog 32 = de testwaarde in °C, digitaal 16
+#     wisselt bij elke klik. De UVR doet er nog niets mee (CAN-ingangen: C4).
+#   - nieuw in C5a: de negen storingen van de UVR komen via CoE van de C.M.I.
+#     binnen (digitale CoE-uitgangen 1-9 van de C.M.I. naar deze ESP).
+#   - blauwe led: korte flits elke 3 s = alles goed, knippercode bij storing
+#   - een nieuwe versie geldt meteen als goed, zodat een brownout bij het
+#     starten van de wifi een update via wifi niet meer terugdraait
+#   - nieuw in C5b: begeleide klussen filter 1 en filter 2, knop "Onderhoud
+#     gedaan" met melding als het te laat is; de C.M.I. geldt als bereikbaar
+#     zolang zijn CoE binnenkomt (de webpagina-check alleen als terugval)
+#   - nieuw in C5c: nieuwe vormgeving en schema met simulatie; onderhouds-
+#     logboek dat bewaard blijft; drukken vastleggen; CoE-test stoppen;
+#     de vaste kanalen naar de UVR (D0-D5 = digitaal 1-6, A1-A2 = analoog
+#     1-2 van node 32). De UVR gebruikt ze pas na stap C4.
+#   - nieuw in H4: Home Assistant kan zetten: verwarmen toegestaan (D1),
+#     boiler laden (D2 en D3, minimaal 20 min aan en 10 min uit), koelvraag
+#     (D4, niet tegelijk met verwarmen), vakantie (blijft bewaard), gewenste
+#     temperatuur woonkamer (A1, 15-25 °C), gemeten temperatuur woonkamer
+#     (A5, valt weg als HA hem 15 min niet ververst) en de laagste aanvoer bij
+#     koelen (A2, 16-22 °C). Valt HA weg, dan gaan na 5 minuten D0 en de
+#     verzoeken van HA uit; vakantie en (sinds C5f) verwarmen blijven staan.
+#   - H4: de C.M.I. geldt als bereikbaar zolang zijn CoE binnenkomt (hij
+#     stuurt elke 5 minuten); voorheen stond hij tussendoor op "weg".
+#   - C5b: de stand van de RAS (auto, normaal, verlaagd, standby) komt via
+#     CoE analoog 7 binnen en staat in Home Assistant als "RAS-stand". De
+#     valse melding "C.M.I. onbereikbaar" is opgelost. Website: zoeken in het
+#     logboek, het schema in een eigen venster, cv-pomp A2 in de aanvoer.
+#   - C4b: de C.M.I. stuurt S1-S6 (analoge CoE-uitgangen 1-6) en A1-A6
+#     (digitale CoE-uitgangen 10-15). De ESP toont ze live op het schema en
+#     bewaakt de doorstroming: onderhoudstaak "Filter 1/2 schoonmaken"
+#     (melding 14/15, led: dubbele heartbeat, ook in Home Assistant).
+#   - H4b: geen valse melding "C.M.I. onbereikbaar" meer (de ESP probeert
+#     eerst zelf de webpagina), een rustiger live log, de woonkamer en de
+#     boiler op de pagina Bediening, en op het schema: de verdeler met zes
+#     groepen, een afsluiter per bron en bij een storing waar je moet zoeken.
+#   - nieuw in C5d: tabblad Analyse. De browser leest de C.M.I.-logs en de
+#     CSV-exports van Home Assistant (energie, kamertemperaturen) en toont:
+#     overzicht per dag, grafiek van een dag, voor en na, pendelen tegenover
+#     de buitentemperatuur, rendement (COP-schatting), bron en boiler, kamers,
+#     inregeladvies per vloergroep, rapport (printen/PDF) en runs als CSV.
+#     De ESP bewaart alleen de inregelrondes en de doeltemperaturen.
+#   - nieuw in C5e: compressorruns op de pagina Storingen en logboek (de
+#     laatste 150, in het geheugen): duur, hoogste aanvoer, retour bij de
+#     stop en of hij stopte op zijn doel of op de grens (instelling "Grens
+#     aanvoer UVR", 41 °C).
+#   - nieuw in C5f: "Verwarmen toegestaan" blijft bewaard, ook als HA wegvalt
+#     en na een herstart; komt HA terug, dan geldt meteen de laatste stand.
+#     Logboek 300 regels. Lange tabellen in een venster met schuifbalk dat je
+#     groter sleept; logboek en runs downloaden als CSV. "Grens aanvoer UVR"
+#     staat bij Geavanceerd en is ook de grens op Analyse. Runs: "voor de grens".
+#   - nieuw in H7a: de ESP regelt de boiler. Zon: teruglevering (P1) boven
+#     2,5 kW gedurende 10 min en de boiler onder 48 °C. Avondcheck om 17:00:
+#     boiler onder 45 °C, dan 's nachts laden (02:00-03:00). HA kan altijd
+#     extra laden met "Boiler laden". D3 (CAN digitaal 4 in de UVR) = de ESP
+#     regelt de boiler; valt de ESP weg, dan laadt de UVR op functie 30. De UVR
+#     gebruikt D2/D3 pas na de TAPPS2-stap van H7.
+#   - nieuw in H7b: knop "Boiler één keer laden" (vervangt de schakelaar
+#     Boiler laden): laadt één keer vol en stopt vanzelf; puls op D6 (CAN
+#     digitaal 7 in de UVR) voor Eenmalig laden van functie 28. Na bewolking
+#     laadt zonneladen door tot de boiler vol is. Nieuw in HA: "Boiler wordt
+#     geladen" (de UVR laadt echt) en "Boiler laden: reden".
+#   - nieuw in C8: gebruiker en admin (wachtwoord in secrets.yaml:
+#     warmtepomp_admin). Klussen zetten zelf de compressor en de pomp stil
+#     (D7-D9, CAN digitaal 8-10 in de UVR). Van de UVR: analoog 8-11 (boiler laadt tot, gewenste
+#     kamer, gewenste aanvoer, gemeten kamer). Website: controller,
+#     telefoon/tablet, legenda, grafieken.
+#   - C8b: de handbediening via de C.M.I. is er weer uit (las A6 verkeerd);
+#     met de hand schakelen doe je op de C.M.I. of de UVR.
+#   - nieuw in C9: de verdeler met zes stelmotoren (GPIO16-22, zie onder).
+#     Staat uit tot "Stelmotoren" op 1 (NO) of 2 (NC) staat; tot die tijd
+#     blijven alle uitgangen laag. HA vraagt per groep open of dicht
+#     ("Verdeler groep N ... open"); de controller houdt groep 5 en 6 altijd
+#     open, minimaal 2 groepen open, dichtzetten pas 10 min na de vorige
+#     wissel, alles open als HA wegvalt, en doet elke maandag om 10:00 een
+#     testrun (elke groep 10 min de andere kant op). Ook: buzzer 's nachts stil
+#     ("Buzzer stil van/tot", gelijk = nooit stil). Website: de uitleg bij
+#     de grens van de aanvoer klopt weer (43 °C) en "Begrensd tot" verschijnt
+#     alleen nog als de controller echt een andere waarde heeft.
+#   - C9b: alle instellingen van de verdeler op de website: Stelmotoren als
+#     keuzelijst, "groepen altijd open" en de dagen van de testrun als
+#     vinkjes. Nieuw venster "Bord en pinnen" (Geavanceerd): het bord (D1 Mini,
+#     DevKit of S3), de pinnen van buzzer, led, knop en groep 1-6, en of het
+#     relaisbord aan gaat bij hoog of laag. De controller stuurt die pinnen
+#     zelf; ze staan dus niet meer hieronder als output of binary_sensor.
+#     In HA blijven de schakelaars "Verdeler groep ..." en de sensor Verdeler.
+#   - C10: regelen per kamer. Nieuwe actie "kamers" (in HA:
+#     esphome.warmtepomp_esp_kamers) met per groep 1-6: temperatuur, vocht,
+#     doel, stand (0 geen kamer, 1 regelen, 2 uit), bodem, vochtgrens en
+#     naam. De integratie stuurt die; testen kan ook met de hand in HA
+#     (Ontwikkelaarshulpmiddelen, Acties). Op de website, Geavanceerd,
+#     Regeling per kamer: Woonkamer (zoals C9b) of Per kamer, de marges, de
+#     maximale starts per uur, wanneer de gegevens als weg gelden en hoe lang
+#     vocht te hoog mag zijn. Zonder stelmotoren laat hij alleen zien wat hij
+#     zou doen; de UVR blijft dan op de woonkamer. Nieuwe sensor
+#     "Kamerregeling". Minimale tijd per stand standaard 30 min.
+#     Hoogste ruimtetemperatuur: standaard overal 25 °C.
+#
+# Sinds C7b (15 november) gebruikt de UVR deze signalen: zolang "HA verbonden"
+# (D0) aan is, regelt hij de woonkamer met de Zigbee-meting en de gewenste
+# temperatuur van HA, en beslist "verwarmen toegestaan" (D1). Valt D0 10 minuten
+# weg, dan regelt de UVR weer met de RAS.
+#
+# Bestanden die bij elkaar horen (allemaal in de map /config/esphome/):
+#   warmtepomp-esp.yaml  dit bestand
+#   warmtepomp.h         logica achter website, buzzer, led en logboek
+#   warmtepomp_web.h     de website zelf (gegenereerd, niet met de hand wijzigen)
+# Nodig in /config/esphome/secrets.yaml: wifi_ssid, wifi_password,
+#   fallback_password, warmtepomp_api_key, ota_password, web_password en
+#   warmtepomp_admin (het admin-wachtwoord van de website).
+#
+# Aansluitingen (standaard; te wijzigen op de website, Bord en pinnen):
+#   GPIO23  actieve buzzer (3,3 V), pin hoog = geluid
+#   GPIO2   blauwe led op de D1 Mini zelf (heartbeat en knippercode)
+#   GPIO27  bevestigknop naar 3,3 V, met 10 kohm pulldown naar GND
+#   C9, de stelmotoren (stroom op de stelmotor via een MOSFET bij 24 V of een
+#   relais bij 230 V; nooit rechtstreeks op de pin). Relaisbord aan bij laag:
+#   instellen in hetzelfde venster.
+#   GPIO16 groep 1 bad          GPIO19 groep 4 kinderkamer
+#   GPIO17 groep 2 slaapkamer   GPIO21 groep 5 woonkamer
+#   GPIO18 groep 3 hobby        GPIO22 groep 6 keuken
+#   NO-stelmotor (stroomloos open): stroom = dicht. NC (stroomloos dicht):
+#   stroom = open. Een NC-stelmotor op het rustcontact van een relais werkt
+#   als NO.
+# ===========================================================================
+
+substitutions:
+  naam: warmtepomp-esp
+  versie: "C10 2026-12-01"
+  # C8: wachtwoord van de admin uit secrets.yaml (geen " of \ of $)
+  admin_ww: !secret warmtepomp_admin
+
+esphome:
+  name: ${naam}
+  friendly_name: Warmtepomp controller
+  includes:
+    - warmtepomp_web.h
+    - warmtepomp.h
+  on_boot:
+    # Hoge prioriteit: vóór de webserver, zodat '/' de eigen website wordt.
+    - priority: 600
+      then:
+        - lambda: |-
+            wpesp::markeer_versie_goed();
+            wpesp::registreer_web();
+    - priority: -100
+      then:
+        - lambda: |-
+            wpesp::core.set_versie("${versie}");
+            wpesp::core.set_admin_wachtwoord("${admin_ww}");
+            // C9b: buzzer, led, knop en groepen stuurt de controller zelf (pinnen instelbaar)
+            // Basis
+            wpesp::core.add_number("zon_start_kw", id(zon_start_kw), 2.5);
+            wpesp::core.add_number("zon_start_min", id(zon_start_min), 10);
+            wpesp::core.add_number("zon_stop_kw", id(zon_stop_kw), 1.0);
+            wpesp::core.add_number("zon_onder", id(zon_onder), 48);
+            wpesp::core.add_number("avond_tijd", id(avond_tijd), 17);
+            wpesp::core.add_number("avond_grens", id(avond_grens), 45);
+            wpesp::core.add_number("nacht_van", id(nacht_van), 2);
+            wpesp::core.add_number("nacht_tot", id(nacht_tot), 3);
+            wpesp::core.add_number("ond_interval", id(ond_interval), 12);
+            wpesp::core.add_number("ref_bron", id(ref_bron), 1.6);
+            wpesp::core.add_number("ref_wp", id(ref_wp), 1.8);
+            wpesp::core.add_number("ref_afgifte", id(ref_afgifte), 1.8);
+            wpesp::core.add_number("ref_boiler", id(ref_boiler), 2.0);
+            wpesp::core.add_number("druk_marge", id(druk_marge), 0.3);
+            wpesp::core.add_number("dt_bron_max", id(dt_bron_max), 8);
+            wpesp::core.add_number("dt_afg_max", id(dt_afg_max), 9);
+            wpesp::core.add_number("klus_max_min", id(klus_max_min), 120);
+            // Geavanceerd
+            wpesp::core.add_number("grens_aanvoer", id(grens_aanvoer), 43);
+            // C9: verdeler en buzzer
+            wpesp::core.add_number("stel_soort", id(stel_soort), 0);
+            wpesp::core.add_number("stel_altijd", id(stel_altijd), 56);
+            wpesp::core.add_number("stel_min_open", id(stel_min_open), 2);
+            wpesp::core.add_number("stel_min_tijd", id(stel_min_tijd), 30);
+            // C10: regelen per kamer
+            wpesp::core.add_number("regeling", id(regeling), 0);
+            wpesp::core.add_number("kamer_marge_onder", id(kamer_marge_onder), 0.2);
+            wpesp::core.add_number("kamer_marge_boven", id(kamer_marge_boven), 0.2);
+            wpesp::core.add_number("max_starts", id(max_starts), 3);
+            wpesp::core.add_number("kamer_weg_min", id(kamer_weg_min), 15);
+            wpesp::core.add_number("vocht_duur", id(vocht_duur), 30);
+            wpesp::core.add_number("testrun_dagen", id(testrun_dagen), 1);
+            wpesp::core.add_number("testrun_uur", id(testrun_uur), 10);
+            wpesp::core.add_number("stil_van", id(stil_van), 0);
+            wpesp::core.add_number("stil_tot", id(stil_tot), 0);
+            // C9b: bord en pinnen
+            wpesp::core.add_number("bord", id(bord), 0);
+            wpesp::core.add_number("relais_laag", id(relais_laag), 0);
+            wpesp::core.add_number("pin_buzzer", id(pin_buzzer), 23);
+            wpesp::core.add_number("pin_led", id(pin_led), 2);
+            wpesp::core.add_number("pin_knop", id(pin_knop), 27);
+            wpesp::core.add_number("pin_g1", id(pin_g1), 16);
+            wpesp::core.add_number("pin_g2", id(pin_g2), 17);
+            wpesp::core.add_number("pin_g3", id(pin_g3), 18);
+            wpesp::core.add_number("pin_g4", id(pin_g4), 19);
+            wpesp::core.add_number("pin_g5", id(pin_g5), 21);
+            wpesp::core.add_number("pin_g6", id(pin_g6), 22);
+            wpesp::core.add_number("vw_min_aan", id(vw_min_aan), 15);
+            wpesp::core.add_number("vw_min_uit", id(vw_min_uit), 10);
+            wpesp::core.add_number("vat_min_aan", id(vat_min_aan), 20);
+            wpesp::core.add_number("vat_min_uit", id(vat_min_uit), 10);
+            wpesp::core.add_text("ip_cmi", id(ip_cmi), "192.168.1.153");
+            wpesp::core.add_text("ip_p1", id(ip_p1), "192.168.1.136");
+            wpesp::core.add_number("coe_node", id(coe_node), 32);
+            wpesp::core.add_number("coe_poort", id(coe_poort), 5441);
+            wpesp::core.add_number("ruimte_min", id(ruimte_min), 15);
+            wpesp::core.add_number("ruimte_max", id(ruimte_max), 25);
+            wpesp::core.add_number("koel_min", id(koel_min), 18);
+            wpesp::core.add_number("ruimte_gewenst", id(ruimte_gewenst), 20);
+            wpesp::core.add_number("wacht_ha", id(wacht_ha), 5);
+            wpesp::core.add_number("wacht_cmi", id(wacht_cmi), 10);
+            wpesp::core.add_number("dat_ond", id(dat_ond), 0);
+            wpesp::core.add_number("dat_f1", id(dat_f1), 0);
+            wpesp::core.add_number("dat_f2", id(dat_f2), 0);
+            // H4: de hoogste ruimtetemperatuur gaat eenmalig van 24 naar 25 °C.
+            if (!id(h4_grens_gezet)) {
+              if (id(ruimte_max).state < 25) {
+                auto call = id(ruimte_max).make_call();
+                call.set_value(25);
+                call.perform();
+              }
+              id(h4_grens_gezet) = true;
+            }
+
+globals:
+  - id: h4_grens_gezet
+    type: bool
+    restore_value: true
+    initial_value: "false"
+
+esp32:
+  board: wemos_d1_mini32
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      # ESPHome 2026.11 telt 19 sockets; de CoE-zender gebruikt er 1 extra
+      # (UDP). 22 = 20 nodig plus 2 reserve.
+      CONFIG_LWIP_MAX_SOCKETS: "22"
+
+logger:
+  level: INFO
+  logs:
+    # "took a long time"-waarschuwingen (komen van de P1-aanvraag) niet tonen
+    component: ERROR
+
+# ---------------------------------------------------------------------------
+# Wifi met een vast IP-adres: 192.168.1.192. De C.M.I. stuurt zijn CoE naar
+# dit adres (doeladres van de CoE-uitgangen). Wijzig je het adres, zet dan ook
+# het nieuwe adres in de C.M.I. Gateway en DNS = de router (192.168.1.1).
+# ---------------------------------------------------------------------------
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  manual_ip:
+    static_ip: 192.168.1.192
+    gateway: 192.168.1.1
+    subnet: 255.255.255.0
+    dns1: 192.168.1.1
+  # Niet herstarten zonder wifi: de ESP moet blijven werken.
+  reboot_timeout: 0s
+  # Meteen na verbinden de C.M.I. en de P1-meter controleren, zodat de
+  # website niet een minuut lang "geen antwoord" toont.
+  on_connect:
+    - script.execute: cmi_check
+    - script.execute: p1_check
+  ap:
+    ssid: "Warmtepomp Fallback Hotspot"
+    password: !secret fallback_password
+    ap_timeout: 1min
+
+captive_portal:
+
+api:
+  encryption:
+    key: !secret warmtepomp_api_key
+  # Niet herstarten zonder Home Assistant.
+  reboot_timeout: 0s
+  # C10: de integratie stuurt hiermee de kamers (zes waarden per lijst,
+  # groep 1 tot en met 6). Onbekend: temperatuur -100, vocht -1, doel,
+  # bodem en vochtgrens 0. Naam mag leeg (dan de naam van de groep).
+  actions:
+    - action: kamers
+      variables:
+        temp: float[]
+        vocht: float[]
+        doel: float[]
+        stand: int[]
+        bodem: float[]
+        vocht_max: float[]
+        naam: string[]
+      then:
+        - lambda: 'wpesp::core.zet_kamers(temp, vocht, doel, stand, bodem, vocht_max, naam);'
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+web_server:
+  port: 80
+  version: 3
+  local: true
+  auth:
+    type: digest
+    username: "admin"
+    password: !secret web_password
+
+time:
+  - platform: sntp
+    id: tijd
+    timezone: Europe/Amsterdam
+  # C9: reserve als de internettijd niet lukt (bijvoorbeeld geen DNS)
+  - platform: homeassistant
+    id: tijd_ha
+    timezone: Europe/Amsterdam
+
+# Verzoeken wachten op antwoord; een korte time-out houdt de ESP vlot als
+# de P1-meter of de C.M.I. even niet antwoordt.
+http_request:
+  timeout: 1500ms
+  verify_ssl: false
+
+# ---------------------------------------------------------------------------
+# Uitgangen
+# ---------------------------------------------------------------------------
+# C9b: buzzer, led en de stelmotoren stuurt de controller zelf (pinnen in te
+# stellen op de website). Deze lege uitgang houdt alleen het onderdeel
+# "output" in de build; hij doet niets.
+output:
+  - platform: template
+    id: leeg
+    type: binary
+    write_action:
+      - lambda: 'return;'
+
+# ---------------------------------------------------------------------------
+# Bevestigknop: drukken = melding bevestigen en buzzer stil.
+# De storing zelf blijft staan; de led blijft de code knipperen.
+# ---------------------------------------------------------------------------
+binary_sensor:
+  # H7b: laadt de UVR de boiler nu echt (compressor en 3-wegklep A6 aan)?
+  # ("Boiler laadt" hieronder is het signaal D2 van de ESP naar de UVR.)
+  - platform: template
+    name: "Boiler wordt geladen"
+    icon: "mdi:water-boiler"
+    device_class: running
+    lambda: 'return wpesp::core.boiler_laadt_echt();'
+
+  - platform: template
+    name: "C.M.I. bereikbaar"
+    device_class: connectivity
+    entity_category: diagnostic
+    lambda: 'return wpesp::core.cmi_bereikbaar();'
+
+  - platform: template
+    name: "P1-meter bereikbaar"
+    device_class: connectivity
+    entity_category: diagnostic
+    lambda: 'return wpesp::core.p1_bereikbaar();'
+
+  - platform: template
+    name: "Melding actief"
+    device_class: problem
+    lambda: 'return wpesp::core.melding_actief();'
+  - platform: template
+    name: "Onderhoud bezig"
+    icon: "mdi:wrench"
+    lambda: 'return wpesp::core.klus_bezig();'
+  # C4b: onderhoudstaken uit de doorstroming
+  - platform: template
+    name: "Filter 1 schoonmaken"
+    icon: "mdi:filter-cog-outline"
+    device_class: problem
+    lambda: 'return wpesp::core.taak_filter(1);'
+  - platform: template
+    name: "Filter 2 schoonmaken"
+    icon: "mdi:filter-cog-outline"
+    device_class: problem
+    lambda: 'return wpesp::core.taak_filter(2);'
+  - platform: template
+    name: "Compressor (UVR)"
+    icon: "mdi:heat-pump"
+    device_class: running
+    lambda: 'return wpesp::core.uvr_a(3);'
+  # H4: laadt de boiler echt (na de minimale aan- en uittijd)?
+  - platform: template
+    name: "Boiler laadt"
+    icon: "mdi:water-boiler"
+    device_class: running
+    lambda: 'return wpesp::core.boiler_laadt();'
+
+# ---------------------------------------------------------------------------
+# H4: bediening door Home Assistant. De ESP begrenst en stuurt via CoE.
+# ---------------------------------------------------------------------------
+switch:
+  - platform: template
+    name: "Verwarmen toegestaan"
+    icon: "mdi:radiator"
+    # Niets doen bij het opstarten: de ESP onthoudt de stand zelf (C5f).
+    restore_mode: DISABLED
+    lambda: 'return wpesp::core.vraagt_verwarmen();'
+    turn_on_action:
+      - lambda: 'wpesp::core.vraag_verwarmen(true);'
+    turn_off_action:
+      - lambda: 'wpesp::core.vraag_verwarmen(false);'
+  - platform: template
+    name: "Koelvraag"
+    icon: "mdi:snowflake"
+    lambda: 'return wpesp::core.vraagt_koelen();'
+    turn_on_action:
+      - lambda: 'wpesp::core.vraag_koelen(true);'
+    turn_off_action:
+      - lambda: 'wpesp::core.vraag_koelen(false);'
+  # C9: HA vraagt per groep open (aan) of dicht (uit). Wat er echt gebeurt,
+  # staat in de sensor "Verdeler" (altijd open, minimaal open, wachttijd).
+  - platform: template
+    name: "Verdeler groep 1 bad open"
+    icon: "mdi:valve"
+    restore_mode: DISABLED
+    lambda: 'return wpesp::core.vraagt_groep(0);'
+    turn_on_action:
+      - lambda: 'wpesp::core.vraag_groep(0, true);'
+    turn_off_action:
+      - lambda: 'wpesp::core.vraag_groep(0, false);'
+  - platform: template
+    name: "Verdeler groep 2 slaapkamer open"
+    icon: "mdi:valve"
+    restore_mode: DISABLED
+    lambda: 'return wpesp::core.vraagt_groep(1);'
+    turn_on_action:
+      - lambda: 'wpesp::core.vraag_groep(1, true);'
+    turn_off_action:
+      - lambda: 'wpesp::core.vraag_groep(1, false);'
+  - platform: template
+    name: "Verdeler groep 3 hobby open"
+    icon: "mdi:valve"
+    restore_mode: DISABLED
+    lambda: 'return wpesp::core.vraagt_groep(2);'
+    turn_on_action:
+      - lambda: 'wpesp::core.vraag_groep(2, true);'
+    turn_off_action:
+      - lambda: 'wpesp::core.vraag_groep(2, false);'
+  - platform: template
+    name: "Verdeler groep 4 kinderkamer open"
+    icon: "mdi:valve"
+    restore_mode: DISABLED
+    lambda: 'return wpesp::core.vraagt_groep(3);'
+    turn_on_action:
+      - lambda: 'wpesp::core.vraag_groep(3, true);'
+    turn_off_action:
+      - lambda: 'wpesp::core.vraag_groep(3, false);'
+  - platform: template
+    name: "Verdeler groep 5 woonkamer open"
+    icon: "mdi:valve"
+    restore_mode: DISABLED
+    lambda: 'return wpesp::core.vraagt_groep(4);'
+    turn_on_action:
+      - lambda: 'wpesp::core.vraag_groep(4, true);'
+    turn_off_action:
+      - lambda: 'wpesp::core.vraag_groep(4, false);'
+  - platform: template
+    name: "Verdeler groep 6 keuken open"
+    icon: "mdi:valve"
+    restore_mode: DISABLED
+    lambda: 'return wpesp::core.vraagt_groep(5);'
+    turn_on_action:
+      - lambda: 'wpesp::core.vraag_groep(5, true);'
+    turn_off_action:
+      - lambda: 'wpesp::core.vraag_groep(5, false);'
+  - platform: template
+    name: "Vakantie"
+    id: sw_vakantie
+    icon: "mdi:airplane"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  # H7: de ESP regelt de boiler (zon, avondcheck, nacht). Uit = de UVR laadt
+  # op zijn eigen tijdprogramma (functie 30).
+  - platform: template
+    name: "Boiler regelen door ESP"
+    id: sw_boiler_regie
+    icon: "mdi:water-boiler-auto"
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+
+text_sensor:
+  # C10: welke regeling werkt: woonkamer, per kamer (alleen tonen), of per kamer met de kamer die de UVR volgt
+  - platform: template
+    name: "Kamerregeling"
+    icon: "mdi:home-thermometer-outline"
+    update_interval: 10s
+    lambda: |-
+      static std::string vorige;
+      static bool eerste = true;
+      std::string t = wpesp::core.kamerregeling_tekst();
+      if (!eerste && t == vorige) return {};
+      eerste = false;
+      vorige = t;
+      return t;
+  # C9: welke groepen echt open en dicht zijn
+  - platform: template
+    name: "Verdeler"
+    icon: "mdi:valve"
+    update_interval: 10s
+    lambda: |-
+      static std::string vorige;
+      static bool eerste = true;
+      std::string t = wpesp::core.verdeler_tekst();
+      if (!eerste && t == vorige) return {};
+      eerste = false;
+      vorige = t;
+      return t;
+  # H7b: waarom de ESP laden vraagt: met de hand, Home Assistant, zon, nacht, geen
+  - platform: template
+    name: "Boiler laden: reden"
+    icon: "mdi:help-circle-outline"
+    update_interval: 10s
+    lambda: |-
+      static std::string vorige;
+      static bool eerste = true;
+      std::string t = wpesp::core.boiler_reden();
+      if (!eerste && t == vorige) return {};
+      eerste = false;
+      vorige = t;
+      return t;
+  - platform: template
+    name: "Melding"
+    icon: "mdi:alert-circle-outline"
+    update_interval: 5s
+    # Alleen doorgeven als de tekst verandert: houdt het live log rustig.
+    lambda: |-
+      static std::string vorige;
+      static bool eerste = true;
+      std::string tekst = wpesp::core.melding_tekst();
+      if (!eerste && tekst == vorige) return {};
+      eerste = false;
+      vorige = tekst;
+      return tekst;
+  # C5b: de stand van de RAS in de woonkamer (via de C.M.I., CoE analoog 7)
+  - platform: template
+    name: "RAS-stand"
+    icon: "mdi:thermostat"
+    update_interval: 5s
+    lambda: |-
+      static std::string vorige;
+      static bool eerste = true;
+      std::string tekst = wpesp::core.ras_tekst();
+      if (!eerste && tekst == vorige) return {};
+      eerste = false;
+      vorige = tekst;
+      return tekst;
+  - platform: wifi_info
+    ip_address:
+      name: "IP-adres"
+      entity_category: diagnostic
+
+sensor:
+  - platform: wifi_signal
+    name: "Wifi-signaal"
+    update_interval: 60s
+    entity_category: diagnostic
+  - platform: uptime
+    name: "Uptime"
+    entity_category: diagnostic
+  # C4b: temperaturen van de UVR, via de C.M.I. (CoE). Sneller dan de
+  # C.M.I.-integratie in HA: de C.M.I. stuurt bij elke verandering.
+  - platform: template
+    name: "Naar de bron (S1)"
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    update_interval: 30s
+    lambda: 'return wpesp::core.uvr_s(1);'
+    filters:
+      - or:
+          - delta: 0.1
+          - heartbeat: 10min
+  - platform: template
+    name: "Van de bron (S2)"
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    update_interval: 30s
+    lambda: 'return wpesp::core.uvr_s(2);'
+    filters:
+      - or:
+          - delta: 0.1
+          - heartbeat: 10min
+  - platform: template
+    name: "Retour (S3)"
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    update_interval: 30s
+    lambda: 'return wpesp::core.uvr_s(3);'
+    filters:
+      - or:
+          - delta: 0.1
+          - heartbeat: 10min
+  - platform: template
+    name: "Aanvoer (S4)"
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    update_interval: 30s
+    lambda: 'return wpesp::core.uvr_s(4);'
+    filters:
+      - or:
+          - delta: 0.1
+          - heartbeat: 10min
+  - platform: template
+    name: "Buiten (S5)"
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    update_interval: 30s
+    lambda: 'return wpesp::core.uvr_s(5);'
+    filters:
+      - or:
+          - delta: 0.1
+          - heartbeat: 10min
+  - platform: template
+    name: "Boiler (S6)"
+    device_class: temperature
+    state_class: measurement
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    update_interval: 30s
+    lambda: 'return wpesp::core.uvr_s(6);'
+    filters:
+      - or:
+          - delta: 0.1
+          - heartbeat: 10min
+  # C4b: verschil over bron en afgifte, gemeten na 20 minuten draaien.
+  - platform: template
+    name: "Verschil bron"
+    icon: "mdi:thermometer-lines"
+    state_class: measurement
+    unit_of_measurement: K
+    accuracy_decimals: 1
+    update_interval: 60s
+    lambda: 'return wpesp::core.dt_bron();'
+    filters:
+      - or:
+          - delta: 0.1
+          - heartbeat: 30min
+  - platform: template
+    name: "Verschil afgifte"
+    icon: "mdi:thermometer-lines"
+    state_class: measurement
+    unit_of_measurement: K
+    accuracy_decimals: 1
+    update_interval: 60s
+    lambda: 'return wpesp::core.dt_afgifte();'
+    filters:
+      - or:
+          - delta: 0.1
+          - heartbeat: 30min
+
+button:
+  # H7b: laadt de boiler één keer vol (tot 52 °C); stopt vanzelf.
+  - platform: template
+    name: "Boiler één keer laden"
+    icon: "mdi:water-boiler"
+    on_press:
+      - lambda: 'wpesp::core.boiler_een();'
+  - platform: template
+    name: "Melding bevestigen"
+    icon: "mdi:bell-check"
+    on_press:
+      - lambda: 'wpesp::core.ack();'
+  - platform: template
+    name: "Test buzzer"
+    icon: "mdi:volume-high"
+    entity_category: config
+    on_press:
+      - lambda: 'wpesp::core.test_buzzer();'
+  - platform: template
+    name: "Test led"
+    icon: "mdi:led-on"
+    entity_category: config
+    on_press:
+      - lambda: 'wpesp::core.test_led();'
+  - platform: template
+    name: "CoE testwaarde sturen"
+    icon: "mdi:swap-horizontal"
+    entity_category: config
+    on_press:
+      - lambda: 'wpesp::core.coe_test(NAN);'
+  - platform: restart
+    name: "Herstarten"
+    entity_category: config
+
+# ---------------------------------------------------------------------------
+# Instellingen. Basis: ook in Home Assistant zichtbaar (onder Configuratie).
+# Geavanceerd: alleen op de website (internal), met een waarschuwing.
+# ---------------------------------------------------------------------------
+number:
+  # --- H4: bediening door Home Assistant ---
+  - platform: template
+    name: "Gewenste temperatuur woonkamer"
+    id: ruimte_gewenst
+    icon: "mdi:thermostat"
+    optimistic: true
+    restore_value: true
+    initial_value: 20
+    min_value: 15
+    max_value: 25
+    step: 0.1
+    unit_of_measurement: "°C"
+    mode: box
+  # HA schrijft hier de Zigbee-meting in; na 15 min zonder nieuwe waarde
+  # stopt de ESP met versturen en toont hij "onbekend".
+  - platform: template
+    name: "Gemeten temperatuur woonkamer"
+    icon: "mdi:home-thermometer"
+    update_interval: 10s
+    # Alleen doorgeven als de waarde verandert.
+    lambda: |-
+      static float vorige = 0;
+      static bool eerste = true;
+      float w = wpesp::core.gemeten_toon();
+      bool gelijk = (std::isnan(w) && std::isnan(vorige)) || w == vorige;
+      if (!eerste && gelijk) return {};
+      eerste = false;
+      vorige = w;
+      return w;
+    set_action:
+      - lambda: 'wpesp::core.zet_gemeten(x);'
+    min_value: 5
+    max_value: 35
+    step: 0.1
+    unit_of_measurement: "°C"
+    mode: box
+
+  # --- basis: boiler laden door de ESP (H7) ---
+  - platform: template
+    name: "Zonneladen start bij teruglevering"
+    id: zon_start_kw
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 2.5
+    min_value: 0.5
+    max_value: 8
+    step: 0.1
+    unit_of_measurement: kW
+    mode: box
+  - platform: template
+    name: "Zonneladen start na"
+    id: zon_start_min
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 10
+    min_value: 1
+    max_value: 60
+    step: 1
+    unit_of_measurement: min
+    mode: box
+  - platform: template
+    name: "Zonneladen stop onder"
+    id: zon_stop_kw
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 1.0
+    min_value: 0
+    max_value: 8
+    step: 0.1
+    unit_of_measurement: kW
+    mode: box
+  - platform: template
+    name: "Zonneladen alleen als boiler onder"
+    id: zon_onder
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 48
+    min_value: 30
+    max_value: 51
+    step: 0.5
+    unit_of_measurement: "°C"
+    mode: box
+  - platform: template
+    name: "Avondcheck om"
+    id: avond_tijd
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 17
+    min_value: 12
+    max_value: 23.5
+    step: 0.25
+    unit_of_measurement: "uur"
+    mode: box
+  - platform: template
+    name: "Avondcheck: 's nachts laden onder"
+    id: avond_grens
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 45
+    min_value: 30
+    max_value: 51
+    step: 0.5
+    unit_of_measurement: "°C"
+    mode: box
+  - platform: template
+    name: "Nachtladen van"
+    id: nacht_van
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 2
+    min_value: 0
+    max_value: 23.75
+    step: 0.25
+    unit_of_measurement: "uur"
+    mode: box
+  - platform: template
+    name: "Nachtladen tot"
+    id: nacht_tot
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 3
+    min_value: 0
+    max_value: 23.75
+    step: 0.25
+    unit_of_measurement: "uur"
+    mode: box
+  # --- basis: onderhoud ---
+  - platform: template
+    name: "Onderhoudsinterval"
+    id: ond_interval
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 12
+    min_value: 1
+    max_value: 36
+    step: 1
+    unit_of_measurement: mnd
+    mode: box
+  - platform: template
+    name: "Referentiedruk bron"
+    id: ref_bron
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 1.6
+    min_value: 0
+    max_value: 4
+    step: 0.1
+    unit_of_measurement: bar
+    mode: box
+  - platform: template
+    name: "Referentiedruk warmtepomp"
+    id: ref_wp
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 1.8
+    min_value: 0
+    max_value: 4
+    step: 0.1
+    unit_of_measurement: bar
+    mode: box
+  - platform: template
+    name: "Referentiedruk afgifte"
+    id: ref_afgifte
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 1.8
+    min_value: 0
+    max_value: 4
+    step: 0.1
+    unit_of_measurement: bar
+    mode: box
+  - platform: template
+    name: "Referentiedruk boiler"
+    id: ref_boiler
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 2.0
+    min_value: 0
+    max_value: 4
+    step: 0.1
+    unit_of_measurement: bar
+    mode: box
+  - platform: template
+    name: "Waarschuwingsmarge druk"
+    id: druk_marge
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0.3
+    min_value: 0.1
+    max_value: 1
+    step: 0.1
+    unit_of_measurement: bar
+    mode: box
+  # C4b: doorstroming. Nulmeting bij de oplevering (2023): bron 5,0 K,
+  # afgifte 5,7 K. Boven deze grens volgt de onderhoudstaak.
+  - platform: template
+    name: "Grens verschil bron"
+    id: dt_bron_max
+    icon: "mdi:thermometer-lines"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 8
+    min_value: 4
+    max_value: 14
+    step: 0.5
+    unit_of_measurement: K
+    mode: box
+  - platform: template
+    name: "Grens verschil afgifte"
+    id: dt_afg_max
+    icon: "mdi:thermometer-lines"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 9
+    min_value: 4
+    max_value: 30
+    step: 0.5
+    unit_of_measurement: K
+    mode: box
+
+  # C8: hoe lang een klus de warmtepomp mag stilzetten.
+  - platform: template
+    name: "Klus: warmtepomp maximaal stil"
+    id: klus_max_min
+    icon: "mdi:timer-sand"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 120
+    min_value: 15
+    max_value: 480
+    step: 5
+    unit_of_measurement: min
+    mode: box
+
+  # C5e: grens van de aanvoer in de UVR (functie 24, Maximale temp. opwekker).
+  # Alleen om een run als "stop op de grens" te herkennen; verandert niets aan de UVR.
+  - platform: template
+    name: "Grens aanvoer UVR"
+    id: grens_aanvoer
+    icon: "mdi:thermometer-high"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 43
+    min_value: 35
+    max_value: 60
+    step: 0.5
+    unit_of_measurement: "°C"
+    mode: box
+
+  # C9: verdeler met stelmotoren
+  - platform: template
+    name: "Stelmotoren (0 geen, 1 NO, 2 NC)"
+    id: stel_soort
+    internal: true
+    icon: "mdi:valve"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 2
+    step: 1
+    mode: box
+  # Code: de cijfers van de groepen (56 = groep 5 en 6). Instellen op de website.
+  - platform: template
+    name: "Verdeler: groepen altijd open"
+    id: stel_altijd
+    internal: true
+    icon: "mdi:valve-open"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 56
+    min_value: 0
+    max_value: 654321
+    step: 1
+    mode: box
+  - platform: template
+    name: "Verdeler: minimaal open groepen"
+    id: stel_min_open
+    internal: true
+    icon: "mdi:valve-open"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 2
+    min_value: 1
+    max_value: 6
+    step: 1
+    mode: box
+  - platform: template
+    name: "Verdeler: minimale tijd per stand"
+    id: stel_min_tijd
+    internal: true
+    icon: "mdi:timer-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 30
+    min_value: 0
+    max_value: 120
+    step: 1
+    unit_of_measurement: min
+    mode: box
+  # Code: bit 0 = maandag ... bit 6 = zondag (1 = alleen maandag). Instellen op de website.
+  - platform: template
+    name: "Verdeler: testrun dagen"
+    id: testrun_dagen
+    internal: true
+    icon: "mdi:calendar-refresh"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 1
+    min_value: 0
+    max_value: 127
+    step: 1
+    mode: box
+  - platform: template
+    name: "Verdeler: testrun om"
+    id: testrun_uur
+    internal: true
+    icon: "mdi:clock-outline"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 10
+    min_value: 0
+    max_value: 23.75
+    step: 0.25
+    unit_of_measurement: "uur"
+    mode: box
+  - platform: template
+    name: "Buzzer stil van"
+    id: stil_van
+    icon: "mdi:volume-off"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 23.75
+    step: 0.25
+    unit_of_measurement: "uur"
+    mode: box
+  - platform: template
+    name: "Buzzer stil tot"
+    id: stil_tot
+    icon: "mdi:volume-off"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 23.75
+    step: 0.25
+    unit_of_measurement: "uur"
+    mode: box
+
+  # C9b: bord en pinnen (instellen op de website, venster Bord en pinnen)
+  - platform: template
+    name: "Bord (0 D1 Mini, 1 DevKit, 2 S3)"
+    id: bord
+    internal: true
+    icon: "mdi:developer-board"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 2
+    step: 1
+    mode: box
+  - platform: template
+    name: "Relaisbord aan bij laag"
+    id: relais_laag
+    internal: true
+    icon: "mdi:electric-switch"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 1
+    step: 1
+    mode: box
+  - platform: template
+    name: "Pin buzzer"
+    id: pin_buzzer
+    internal: true
+    icon: "mdi:pin"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 23
+    min_value: 0
+    max_value: 48
+    step: 1
+    mode: box
+  - platform: template
+    name: "Pin led"
+    id: pin_led
+    internal: true
+    icon: "mdi:pin"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 2
+    min_value: 0
+    max_value: 48
+    step: 1
+    mode: box
+  - platform: template
+    name: "Pin knop"
+    id: pin_knop
+    internal: true
+    icon: "mdi:pin"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 27
+    min_value: 0
+    max_value: 48
+    step: 1
+    mode: box
+  - platform: template
+    name: "Pin groep 1"
+    id: pin_g1
+    internal: true
+    icon: "mdi:pin"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 16
+    min_value: 0
+    max_value: 48
+    step: 1
+    mode: box
+  - platform: template
+    name: "Pin groep 2"
+    id: pin_g2
+    internal: true
+    icon: "mdi:pin"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 17
+    min_value: 0
+    max_value: 48
+    step: 1
+    mode: box
+  - platform: template
+    name: "Pin groep 3"
+    id: pin_g3
+    internal: true
+    icon: "mdi:pin"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 18
+    min_value: 0
+    max_value: 48
+    step: 1
+    mode: box
+  - platform: template
+    name: "Pin groep 4"
+    id: pin_g4
+    internal: true
+    icon: "mdi:pin"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 19
+    min_value: 0
+    max_value: 48
+    step: 1
+    mode: box
+  - platform: template
+    name: "Pin groep 5"
+    id: pin_g5
+    internal: true
+    icon: "mdi:pin"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 21
+    min_value: 0
+    max_value: 48
+    step: 1
+    mode: box
+  - platform: template
+    name: "Pin groep 6"
+    id: pin_g6
+    internal: true
+    icon: "mdi:pin"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 22
+    min_value: 0
+    max_value: 48
+    step: 1
+    mode: box
+
+  # C10: regelen per kamer (instellen op de website, Geavanceerd)
+  - platform: template
+    name: "Regeling (0 woonkamer, 1 per kamer)"
+    id: regeling
+    internal: true
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 1
+    step: 1
+    mode: box
+  - platform: template
+    name: "Kamer: marge onder het doel"
+    id: kamer_marge_onder
+    internal: true
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0.2
+    min_value: 0
+    max_value: 2
+    step: 0.1
+    unit_of_measurement: "K"
+    mode: box
+  - platform: template
+    name: "Kamer: marge boven het doel"
+    id: kamer_marge_boven
+    internal: true
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0.2
+    min_value: 0
+    max_value: 2
+    step: 0.1
+    unit_of_measurement: "K"
+    mode: box
+  - platform: template
+    name: "Kamer: maximaal starts per uur"
+    id: max_starts
+    internal: true
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 3
+    min_value: 0
+    max_value: 10
+    step: 1
+    mode: box
+  - platform: template
+    name: "Kamer: gegevens weg na"
+    id: kamer_weg_min
+    internal: true
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 15
+    min_value: 5
+    max_value: 120
+    step: 1
+    unit_of_measurement: min
+    mode: box
+  - platform: template
+    name: "Kamer: vocht te hoog na"
+    id: vocht_duur
+    internal: true
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 30
+    min_value: 5
+    max_value: 240
+    step: 5
+    unit_of_measurement: min
+    mode: box
+
+  # --- geavanceerd: looptijden compressor ---
+  - platform: template
+    id: vw_min_aan
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 15
+    min_value: 5
+    max_value: 60
+    step: 1
+  - platform: template
+    id: vw_min_uit
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 10
+    min_value: 5
+    max_value: 60
+    step: 1
+  - platform: template
+    id: vat_min_aan
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 20
+    min_value: 5
+    max_value: 90
+    step: 1
+  - platform: template
+    id: vat_min_uit
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 10
+    min_value: 5
+    max_value: 60
+    step: 1
+  # --- geavanceerd: CoE ---
+  - platform: template
+    id: coe_node
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 32
+    min_value: 0
+    max_value: 62
+    step: 1
+  - platform: template
+    id: coe_poort
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 5441
+    min_value: 1
+    max_value: 65535
+    step: 1
+  # --- geavanceerd: grenzen ---
+  - platform: template
+    id: ruimte_min
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 15
+    min_value: 5
+    max_value: 20
+    step: 0.5
+  - platform: template
+    id: ruimte_max
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 25
+    min_value: 18
+    max_value: 28
+    step: 0.5
+  # Ook in Home Assistant (H4), voor het koelen met dauwpunt (H8)
+  - platform: template
+    name: "Laagste aanvoer bij koelen"
+    id: koel_min
+    icon: "mdi:snowflake-thermometer"
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 18
+    min_value: 16
+    max_value: 22
+    step: 0.5
+    unit_of_measurement: "°C"
+    mode: box
+  # --- geavanceerd: wachttijden ---
+  - platform: template
+    id: wacht_ha
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 5
+    min_value: 1
+    max_value: 60
+    step: 1
+  - platform: template
+    id: wacht_cmi
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 10
+    min_value: 2
+    max_value: 60
+    step: 1
+  # Onderhoudsdatums (dagnummer sinds 1970, 0 = nooit)
+  - platform: template
+    id: dat_ond
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 100000
+    step: 1
+  - platform: template
+    id: dat_f1
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 100000
+    step: 1
+  - platform: template
+    id: dat_f2
+    internal: true
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+    min_value: 0
+    max_value: 100000
+    step: 1
+
+text:
+  - platform: template
+    id: ip_cmi
+    internal: true
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "192.168.1.153"
+    max_length: 15
+  - platform: template
+    id: ip_p1
+    internal: true
+    mode: text
+    optimistic: true
+    restore_value: true
+    initial_value: "192.168.1.136"
+    max_length: 15
+
+# ---------------------------------------------------------------------------
+# Ritme
+# ---------------------------------------------------------------------------
+interval:
+  # Buzzer, led, wachtrij van de website en meldingen
+  - interval: 100ms
+    then:
+      - lambda: |-
+          auto t = id(tijd).now();
+          if (!t.is_valid()) t = id(tijd_ha).now();
+          wpesp::core.zet_vakantie(id(sw_vakantie).state);
+          wpesp::core.zet_boiler_regie(id(sw_boiler_regie).state);
+          wpesp::core.zet_klok(t.is_valid() ? t.hour * 60 + t.minute : -1);
+          wpesp::core.zet_weekdag_esphome(t.is_valid() ? t.day_of_week : 0);
+          wpesp::core.tick(t.is_valid() ? (uint32_t) t.timestamp : 0);
+
+  # Grafiek: elke 5 minuten een punt (48 uur in het geheugen)
+  - interval: 5min
+    then:
+      - lambda: 'wpesp::core.sample();'
+
+  # P1-meter: elke 10 s (bij een storing eens per minuut)
+  - interval: 10s
+    then:
+      - script.execute: p1_check
+
+  # C.M.I.: elke minuut
+  - interval: 60s
+    then:
+      - script.execute: cmi_check
+
+# ---------------------------------------------------------------------------
+# Controles (ook direct na het verbinden met wifi)
+# ---------------------------------------------------------------------------
+script:
+  # P1-meter: lokale API van de HomeWizard
+  - id: p1_check
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return wifi::global_wifi_component->is_connected() && !id(ip_p1).state.empty()
+                     && wpesp::core.p1_nu_vragen();
+          then:
+            - http_request.get:
+                url: !lambda 'return "http://" + id(ip_p1).state + "/api/v1/data";'
+                capture_response: true
+                max_response_buffer_size: 2kB
+                on_response:
+                  then:
+                    - lambda: |-
+                        if (response->status_code != 200) { wpesp::core.p1_fout(); return; }
+                        bool ok = json::parse_json(body, [](JsonObject root) -> bool {
+                          if (!root["active_power_w"].is<float>()) return false;
+                          wpesp::core.p1_ok(root["active_power_w"].as<float>());
+                          return true;
+                        });
+                        if (!ok) wpesp::core.p1_fout();
+                on_error:
+                  then:
+                    - lambda: 'wpesp::core.p1_fout();'
+
+  # C.M.I.: zolang zijn CoE binnenkomt is hij bereikbaar. Komt er 11 minuten
+  # niets, dan kijken we of zijn webpagina antwoordt ("inloggen vereist"
+  # telt ook als bereikbaar).
+  - id: cmi_check
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return wifi::global_wifi_component->is_connected() && !id(ip_cmi).state.empty()
+                     && wpesp::core.cmi_web_nodig();
+          then:
+            - http_request.get:
+                url: !lambda 'return "http://" + id(ip_cmi).state + "/";'
+                on_response:
+                  then:
+                    - lambda: |-
+                        if (response->status_code > 0) wpesp::core.cmi_ok();
+                        else wpesp::core.cmi_fout();
+                on_error:
+                  then:
+                    - lambda: 'wpesp::core.cmi_fout();'

@@ -1,0 +1,191 @@
+<!-- ============================== DEEL 5 ============================== -->
+<section class="deel">
+  <div class="groot">5</div>
+  <div class="wat">Deel 5</div>
+  <h1 style="font-size:45pt">Onderhoud en storingen</h1>
+  <div class="lead">Wat je wanneer nakijkt, hoe een klus gaat, wat elke storing betekent en wat je eerst doet als er iets niet klopt.</div>
+  {{DEELTOC:5}}
+</section>
+
+<section>
+  <h2 data-toc="5.1"><span class="nr">5.1</span>Wat wanneer</h2>
+  <p class="intro">Een overzicht van het onderhoud. Het meeste doet de controller zelf of meldt hij op tijd.</p>
+  <table>
+    <thead><tr><th style="width:20%">Hoe vaak</th><th style="width:40%">Wat</th><th>Hoe</th></tr></thead>
+    <tbody>
+      <tr><td>Elke week</td><td>Even kijken naar de starts per dag en de runs op de grens.</td><td>Dashboard, Grafieken; website, Storingen en logboek.</td></tr>
+      <tr><td>Elke week, vanzelf</td><td>Testrun van de stelmotoren (als ze er zijn).</td><td>Maandag 10:00, staat in het logboek.</td></tr>
+      <tr><td>Elke maand</td><td>De vier drukken aflezen en vastleggen.</td><td>Website, Onderhoud, Drukken controleren (5.3).</td></tr>
+      <tr><td>Bij melding 14 of 15</td><td>Filter 1 of 2 schoonmaken.</td><td>Website, Onderhoud, de klus (5.2). Geen haast.</td></tr>
+      <tr><td>Elk jaar</td><td>Onderhoud: filters, glycol en drukken, ontluchten.</td><td>Daarna Onderhoud gedaan met een opmerking. Na 12 maanden volgt melding 13.</td></tr>
+      <tr><td>Elke stookseizoen</td><td>Kijken of de kamers goed verdeeld warm worden.</td><td>Website, Analyse, Groepen inregelen (3.9).</td></tr>
+      <tr><td>Na elke wijziging</td><td>Een backup van de controller, de UVR of Home Assistant.</td><td>Zie 2.10.</td></tr>
+    </tbody>
+  </table>
+  <div class="vlak tip"><span class="kop">Noteer bij een storing</span>Datum en tijd, het nummer, wat de buzzer en de led deden, de temperaturen op het schema en de drukken. Download het logboek en de runs als CSV. Daarmee is de oorzaak later te vinden.</div>
+
+  <h2 style="margin-top:6mm" data-toc="5.2"><span class="nr">5.2</span>Een filter schoonmaken</h2>
+  <p class="intro">Kies bij Klussen <b>Filter 1 schoonmaken</b>{{ix:Filter 1;Klus}} (bron, bij pomp A1, tussen twee ISO-T-kranen) of <b>Filter 2 schoonmaken</b>{{ix:Filter 2}} (afgifte, bij pomp A2, een Y-filter met een kraan erboven en eronder). De klus leidt je in vier stappen; bij elke stap vink je af wat je gedaan hebt.</p>
+  <div class="stap"><div class="n">1</div><div><b>Stilzetten.</b> De controller zet eerst de compressor uit (D7) en 2 minuten later de pomp (D8 voor filter 1, D9 voor filter 2). Op het touchscreen staat de melding Klus compressor uit. Je ziet op de pagina wanneer beide stil staan. A1 kan nog 1:50 nalopen. De buzzer blijft stil tot de klus klaar is.</div></div>
+  <div class="stap"><div class="n">2</div><div><b>Kranen dicht.</b> Draai de kranen aan beide kanten van het filter dicht.</div></div>
+  <div class="stap"><div class="n">3</div><div><b>Filter schoonmaken.</b> Bak of doek eronder: er komt glycol (filter 1) of water (filter 2) uit. Zeef schoonspoelen, afdichting nakijken, dicht. Glycol opvangen, niet door de gootsteen.</div></div>
+  <div class="stap"><div class="n">4</div><div><b>Nalopen en uitvoeren.</b> Kranen open, ontluchten als dat nodig is, de druk aflezen en invullen. Met <b>Uitvoeren</b> gaat de pomp meteen weer aan en mag de compressor een minuut later. Daarna let de controller 15 minuten op storingen en zet de uitslag in het onderhoudslogboek.</div></div>
+  <div class="vlak let"><span class="kop">Veiligheid</span>Draai altijd eerst de kranen dicht en open dan pas het filter. Valt de controller midden in een klus weg, dan geeft de UVR na 10 minuten compressor en pomp weer vrij; met dichte kranen kan de pomp dan niets wegpompen. Na 120 minuten breekt de controller een klus zelf af. Afbreken kan altijd met <b>Klus afbreken</b>.</div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="5.3"><span class="nr">5.3</span>Drukken controleren</h2>
+  <p class="intro">Lees de vier manometers af en vul in wat je ziet; een veld mag leeg blijven. Ligt een druk meer dan de marge (0,3 bar) onder de referentie, dan staat er "te laag" en moet er bijgevuld worden{{ix:Drukken}}.</p>
+  <table>
+    <thead><tr><th>Circuit</th><th class="num">Referentie</th><th class="num">Te laag onder</th><th>Bijvullen met</th></tr></thead>
+    <tbody>
+      <tr><td>Bron (glycol)</td><td class="num">1,6 bar</td><td class="num">1,3 bar</td><td>Glycol, beschermt tot −8 °C. Laten doen bij het onderhoud.</td></tr>
+      <tr><td>Warmtepomp</td><td class="num">1,8 bar</td><td class="num">1,5 bar</td><td>Water.</td></tr>
+      <tr><td>Afgifte (vloer)</td><td class="num">1,8 bar</td><td class="num">1,5 bar</td><td>Water.</td></tr>
+      <tr><td>Boiler</td><td class="num">2,0 bar</td><td class="num">1,7 bar</td><td>Water.</td></tr>
+    </tbody>
+  </table>
+  <p>Een druk die langzaam zakt wijst op een lek of lucht die eruit is. Zet de lijn in het onderhoudslogboek naast elkaar om dat te zien.</p>
+
+  <h2 style="margin-top:6mm" data-toc="5.4"><span class="nr">5.4</span>Storingen van de warmtepomp</h2>
+  <p class="intro">Deze negen storingen{{ix:Storing}} komen uit de UVR. De UVR zet bij elk ervan de compressor dominant uit. De buzzer piept een minuut, 1 seconde aan en 1 uit, en daarna elk uur opnieuw tot je bevestigt.</p>
+  <table>
+    <thead><tr><th style="width:5%">Nr</th><th style="width:22%">Storing</th><th style="width:21%">Grens in de UVR</th><th style="width:13%">Led</th><th>Kijk eerst naar</th></tr></thead>
+    <tbody>
+      <tr><td><span class="code">1</span></td><td>Hoge druk</td><td>S2 onder −25 °C terwijl de compressor draait</td><td><span class="led" data-c="1"></span></td><td>Doorstroming afgifte: kraan dicht, filter 2 vuil, lucht, cv-pomp, groepen dicht. Druk afgifte.</td></tr>
+      <tr><td><span class="code">2</span></td><td>Lage druk</td><td>S3 onder −30 °C terwijl de compressor draait</td><td><span class="led" data-c="2"></span></td><td>Doorstroming bron: filter 1 vuil, lucht, bronpomp, een kraan dicht. Of de bron is te koud.</td></tr>
+      <tr><td><span class="code">3</span></td><td>Temperatuurverschil secundair te hoog</td><td>S4 − S3 meer dan 45 K</td><td><span class="led" data-c="3"></span></td><td>Te weinig doorstroming afgifte: filter 2, lucht, cv-pomp of groepen dicht.</td></tr>
+      <tr><td><span class="code">4</span></td><td>Aanvoer secundair te hoog</td><td>S4 boven 62 °C</td><td><span class="led" data-c="4"></span></td><td>Te weinig doorstroming afgifte, of een te hoge wens.</td></tr>
+      <tr><td><span class="code">5</span></td><td>Retour secundair te hoog</td><td>S3 boven 57 °C</td><td><span class="led" data-c="5"></span></td><td>Te weinig doorstroming afgifte, of een te hoge wens.</td></tr>
+      <tr><td><span class="code">6</span></td><td>Temperatuurverschil primair te groot</td><td>S2 − S1 meer dan 14 K</td><td><span class="led" data-c="6"></span></td><td>Te weinig doorstroming bron: filter 1, lucht, bronpomp.</td></tr>
+      <tr><td><span class="code">7</span></td><td>Primaire uitgang te laag</td><td>S1 onder −6 °C</td><td><span class="led" data-c="7"></span></td><td>Bron te koud of te weinig doorstroming; kans op bevriezing. Glycol laten controleren.</td></tr>
+      <tr><td><span class="code">8</span></td><td>Temperatuurverschil bij koelen te hoog</td><td>S3 − S4 meer dan 15 K</td><td><span class="led" data-c="8"></span></td><td>Te weinig doorstroming bij koelen.</td></tr>
+      <tr><td><span class="code">9</span></td><td>Secundaire uitgang bij koelen te laag</td><td>S4 onder 5 °C</td><td><span class="led" data-c="9"></span></td><td>Kans op bevriezing van de warmtewisselaar; koelen uit, doorstroming nakijken.</td></tr>
+    </tbody>
+  </table>
+  <p class="klein zacht">Storing 1 en 2 zijn waarschijnlijk drukschakelaars in serie met S2 en S3: de UVR ziet een open schakelaar als een heel lage temperatuur. Op de website, Schema: kies onderaan "Storing tonen" en het nummer; de tekening wijst de plekken aan.</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="5.5"><span class="nr">5.5</span>Meldingen van de controller</h2>
+  <table>
+    <thead><tr><th style="width:5%">Nr</th><th style="width:23%">Melding</th><th style="width:30%">Wanneer</th><th style="width:15%">Led</th><th>Buzzer</th></tr></thead>
+    <tbody>
+      <tr><td><span class="code">10</span></td><td>C.M.I. onbereikbaar</td><td>10 minuten geen antwoord (instelbaar)</td><td><span class="led" data-c="10"></span></td><td>3 korte piepjes</td></tr>
+      <tr><td><span class="code">11</span></td><td>Home Assistant weggevallen</td><td>5 minuten geen verbinding (instelbaar)</td><td><span class="led" data-c="11"></span></td><td>2 korte piepjes</td></tr>
+      <tr><td><span class="code">12</span></td><td>P1-meter onbereikbaar</td><td>2 minuten geen meting</td><td><span class="led" data-c="12"></span></td><td>geen</td></tr>
+      <tr><td><span class="code">13</span></td><td>Onderhoud te laat</td><td>Langer dan het onderhoudsinterval (12 maanden) geleden</td><td><span class="led" data-c="13"></span></td><td>geen</td></tr>
+      <tr><td><span class="code">14</span></td><td>Filter 1 schoonmaken</td><td>S2 − S1 na 20 min draaien 15 min boven 8 K</td><td>dubbele hartslag</td><td>geen</td></tr>
+      <tr><td><span class="code">15</span></td><td>Filter 2 schoonmaken</td><td>S4 − S3 na 20 min draaien 15 min boven 9 K</td><td>dubbele hartslag</td><td>geen</td></tr>
+    </tbody>
+  </table>
+  <p>Zijn er meerdere meldingen tegelijk, dan toont de led het laagste nummer: storingen van de warmtepomp gaan voor. Op de website staan ze allemaal.</p>
+
+  <h2 style="margin-top:6mm" data-toc="5.6"><span class="nr">5.6</span>Buzzer en led lezen</h2>
+  <div class="schets">
+  <svg viewBox="0 0 700 250" width="100%">
+    <g font-size="10.5" fill="#EAF0FB">
+      <text x="10" y="20" font-weight="700" font-size="12">Buzzer, de eerste 2 seconden van elke herhaling</text>
+      <text x="10" y="50">Storing 1–9</text><rect x="170" y="38" width="200" height="16" rx="3" fill="#FFB224"/><text x="580" y="50" fill="#8E9BB8">1 s aan, 1 s uit, 1 minuut</text>
+      <text x="10" y="80">C.M.I. weg (10)</text><rect x="170" y="68" width="24" height="16" rx="3" fill="#FFB224"/><rect x="220" y="68" width="24" height="16" rx="3" fill="#FFB224"/><rect x="270" y="68" width="24" height="16" rx="3" fill="#FFB224"/><text x="580" y="80" fill="#8E9BB8">3 korte piepjes</text>
+      <text x="10" y="110">Home Assistant weg (11)</text><rect x="170" y="98" width="24" height="16" rx="3" fill="#FFB224"/><rect x="220" y="98" width="24" height="16" rx="3" fill="#FFB224"/><text x="580" y="110" fill="#8E9BB8">2 korte piepjes</text>
+      <line x1="170" y1="122" x2="570" y2="122" stroke="rgba(140,165,255,.3)"/><text x="170" y="134" fill="#8E9BB8" font-size="9">0 s</text><text x="370" y="134" fill="#8E9BB8" font-size="9" text-anchor="middle">1 s</text><text x="570" y="134" fill="#8E9BB8" font-size="9" text-anchor="end">2 s</text>
+      <text x="10" y="166" font-weight="700" font-size="12">Led</text>
+      <text x="10" y="194">Alles goed</text><rect x="170" y="184" width="10" height="12" rx="3" fill="#4F8CFF"/><text x="580" y="194" fill="#8E9BB8">elke 3 s een korte flits</text>
+      <text x="10" y="216">Onderhoudstaak</text><rect x="170" y="206" width="10" height="12" rx="3" fill="#4F8CFF"/><rect x="195" y="206" width="10" height="12" rx="3" fill="#4F8CFF"/><text x="580" y="216" fill="#8E9BB8">twee flitsen, elke 3 s</text>
+      <text x="10" y="238">Melding 11 = 1011</text><rect x="170" y="228" width="80" height="12" rx="3" fill="#4F8CFF"/><rect x="290" y="228" width="20" height="12" rx="3" fill="#4F8CFF"/><rect x="350" y="228" width="80" height="12" rx="3" fill="#4F8CFF"/><rect x="470" y="228" width="80" height="12" rx="3" fill="#4F8CFF"/><text x="580" y="238" fill="#8E9BB8">lang kort lang lang</text>
+    </g>
+  </svg>
+  </div>
+  <div class="twee">
+    <div class="vlak"><span class="kop">De knippercode</span>De led knippert het nummer in vier tekens: kort (0,2 s) is 0, lang (0,8 s) is 1, met 0,4 s ertussen, dan 2,5 s pauze. Lees het nummer liever op de website; dat is makkelijker dan tellen.</div>
+    <div class="vlak"><span class="kop">Bevestigen</span>Met Bevestigen (website, Home Assistant of de knop op de controller) stopt de buzzer. De led blijft knipperen en de melding blijft staan tot de oorzaak weg is. Tijdens een klus en in de stille uren blijft de buzzer stil.</div>
+  </div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="5.7"><span class="nr">5.7</span>Problemen oplossen</h2>
+  <p class="intro">Wat je merkt, en waar je kijkt. Werk van boven naar beneden.</p>
+  <table>
+    <thead><tr><th style="width:30%">Wat je merkt</th><th>Kijk en doe</th></tr></thead>
+    <tbody>
+      <tr><td>Het huis wordt niet warm</td><td>Bediening: wat is Gewenst (UVR) en Gemeten (UVR)? Staat Verwarmen toegestaan op ja? Is er een storing? Draaien de compressor en A2 (Schema)? Staan de groepen open (Bediening, Verdeler)? Is het erg koud buiten, kijk dan of de runs op de grens van 43 °C stoppen.</td></tr>
+      <tr><td>Het huis wordt te warm</td><td>Klopt het weekschema en de comforttemperatuur? Staat de thermostaat op Handmatig met een hoge waarde? Is de toeslag hoog?</td></tr>
+      <tr><td>De woonkamer volgt de RAS in plaats van Home Assistant</td><td>Lampje Home Assistant op de controller rood? Dan is Home Assistant weg. Staat de automatisering Warmtepomp woonkamer aan?</td></tr>
+      <tr><td>De compressor gaat vaak aan en uit</td><td>Storingen en logboek, Compressorruns: veel runs op de grens? Dan kan de vloer de warmte niet kwijt: groepen dicht, of de stooklijn te hoog. Analyse, Pendelen en buiten.</td></tr>
+      <tr><td>De boiler wordt niet warm</td><td>Bediening, Boiler: wat zeggen Nu laden en de avondcheck? Druk op Boiler één keer laden. Laadt de UVR dan niet (De UVR laadt nu: nee), kijk op het touchscreen bij functie 28 en naar storingen.</td></tr>
+      <tr><td>Zonneladen start niet</td><td>Lampje P1-meter groen? Is de teruglevering echt 10 minuten boven 2,5 kW? Is de boiler al boven 48 °C? Na een laadbeurt wacht zonneladen een uur.</td></tr>
+      <tr><td>Er wordt 's nachts niet geladen</td><td>Avondcheck: was de boiler boven de grens (45, of 40 als er zon verwacht werd)? Dat is goed. Plan op het dashboard nakijken.</td></tr>
+      <tr><td>Bij een waarde staat "(van HA)"</td><td>De C.M.I. stuurt waarde 8 tot en met 11 even niet. Wacht 5 minuten; anders de CoE-uitgangen op de C.M.I. nakijken.</td></tr>
+      <tr><td>Schema zonder LIVE</td><td>De C.M.I. stuurt niets. Lampje C.M.I. en melding 10 nakijken.</td></tr>
+      <tr><td>Een groep blijft dicht of open</td><td>Bediening, Verdeler: de reden. Staat Stelmotoren op de goede soort? Klopt Hoog of Laag bij het relaisbord? Klikt het relais (Bord en pinnen: de goede pin)? Een stelmotor doet er 4 minuten over.</td></tr>
+      <tr><td>Buzzer of knop doet niets</td><td>Instellingen, Testen. Logboek: staat de regel Pinnen goed? Geweigerde pin? In de stille uren is de buzzer bewust stil.</td></tr>
+      <tr><td>Instellingen grijs</td><td>Log in als admin. Na een herstart van de controller opnieuw.</td></tr>
+      <tr><td>Inloggen lukt niet</td><td>Na 5 keer fout een minuut wachten. Wachtwoord staat in secrets.yaml, warmtepomp_admin.</td></tr>
+      <tr><td>Klus: "Signaal is gestuurd, wacht op de UVR"</td><td>Normaal in de eerste seconden. Blijft het staan: zet de pomp met de hand uit op de C.M.I. en na de klus weer op Auto.</td></tr>
+      <tr><td>Melding Filter schoonmaken komt steeds terug</td><td>Lucht in het circuit, een kraan half dicht, of een pomp die zwakker wordt. Druk aflezen.</td></tr>
+      <tr><td>Geen melding op de telefoon</td><td>Draaien Warmtepomp meldingen en het script? Klopt de telefoon in het script? 's Nachts spreken de speakers niet.</td></tr>
+      <tr><td>Na een update twee controllers in ESPHome</td><td>Het bestand had een andere naam dan warmtepomp-esp.yaml. Verwijder de nieuwe kaart en zet de bestanden onder de goede naam.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================== QUICKFIX ============================== -->
+<section class="qf hfst">
+  <div class="qfkop"><div><div class="qfwat">Bij de warmtepomp</div><h2 class="qfh" data-toc="Q" data-toc-titel="Quickfix storingen">Quickfix storingen</h2></div><div class="qfadres">Controller: <b>http://192.168.1.192</b><br>C.M.I.: <b>http://192.168.1.153</b></div></div>
+  <p class="intro" style="margin-bottom:3mm">De warmtepomp beschermt zichzelf: bij een storing stopt de UVR de compressor. Niets hiervan is direct gevaarlijk. Werk van boven naar beneden en schrijf op wat je ziet{{ix:Quickfix}}.</p>
+  <h3 style="margin-top:2mm">1. Wat hoor of zie je?</h3>
+  <table>
+    <thead><tr><th style="width:27%">Signaal</th><th style="width:27%">Betekenis</th><th>Eerst doen</th></tr></thead>
+    <tbody>
+      <tr><td>Buzzer: 1 s aan, 1 s uit, een minuut lang</td><td>Storing 1 tot en met 9 van de warmtepomp</td><td>Open de controller, Storingen en logboek: welk nummer? Zie tabel 2. Bevestigen op de website of met de knop.</td></tr>
+      <tr><td>Buzzer: 3 korte piepjes</td><td>C.M.I. onbereikbaar (10)</td><td>Heeft de C.M.I. lampjes en netwerk? Stekker 10 seconden eruit en weer in.</td></tr>
+      <tr><td>Buzzer: 2 korte piepjes</td><td>Home Assistant weggevallen (11)</td><td>Draait Home Assistant? Intussen regelt de UVR op de RAS en staan alle groepen open; niets aan doen.</td></tr>
+      <tr><td>Led: elke 3 s een flits</td><td>Alles goed</td><td>Niets.</td></tr>
+      <tr><td>Led: twee flitsen</td><td>Onderhoudstaak filter 1 of 2</td><td>Maak het filter schoon met de klus op de pagina Onderhoud. Geen haast.</td></tr>
+      <tr><td>Led: kort en lang in reeksen</td><td>Een meldingsnummer, kort = 0, lang = 1</td><td>Lees het nummer op de controller-pagina.</td></tr>
+      <tr><td>Led uit, geen pagina</td><td>Controller zonder stroom of vastgelopen</td><td>Voeding nakijken; stekker eruit en weer in. De warmtepomp draait na 10 minuten zelf door.</td></tr>
+    </tbody>
+  </table>
+  <h3>2. Storingen van de warmtepomp</h3>
+  <table>
+    <thead><tr><th style="width:5%">Nr</th><th style="width:30%">Storing</th><th>Eerst nakijken, in deze volgorde</th></tr></thead>
+    <tbody>
+      <tr><td><span class="code">1</span></td><td>Hoge druk</td><td>Kranen bij filter 2 open? Filter 2 vuil? Draait cv-pomp A2? Groepen op de verdeler open? Druk afgifte (1,8 bar)?</td></tr>
+      <tr><td><span class="code">2</span></td><td>Lage druk</td><td>Kranen bij filter 1 open? Filter 1 vuil? Draait bronpomp A1? Afsluiters van de vier bronnen open? Druk bron (1,6 bar)?</td></tr>
+      <tr><td><span class="code">3</span></td><td>Temperatuurverschil secundair te hoog</td><td>Filter 2, lucht, cv-pomp A2, groepen op de verdeler open.</td></tr>
+      <tr><td><span class="code">4</span></td><td>Aanvoer secundair te hoog</td><td>Doorstroming afgifte (als bij 3). Staat de 3-wegklep A6 goed?</td></tr>
+      <tr><td><span class="code">5</span></td><td>Retour secundair te hoog</td><td>Doorstroming afgifte (als bij 3). Een te hoge gewenste temperatuur?</td></tr>
+      <tr><td><span class="code">6</span></td><td>Temperatuurverschil primair te groot</td><td>Filter 1, lucht, bronpomp A1.</td></tr>
+      <tr><td><span class="code">7</span></td><td>Primaire uitgang te laag</td><td>Doorstroming bron (als bij 6). Bron te koud: glycol laten controleren (tot −8 °C).</td></tr>
+      <tr><td><span class="code">8</span></td><td>Temperatuurverschil bij koelen te hoog</td><td>Doorstroming afgifte tijdens koelen.</td></tr>
+      <tr><td><span class="code">9</span></td><td>Secundaire uitgang bij koelen te laag</td><td>Koelen uit (thermostaat niet op Koelen). Doorstroming afgifte.</td></tr>
+    </tbody>
+  </table>
+  <p class="klein zacht">Op de controller, Schema: kies onderaan "Storing tonen" en het nummer. De tekening wijst de plekken aan waar je zoekt.</p>
+</section>
+
+<section class="qf hfst">
+  <h3 style="margin-top:0">3. Andere problemen</h3>
+  <table>
+    <thead><tr><th style="width:30%">Wat je merkt</th><th>Kijk en doe</th></tr></thead>
+    <tbody>
+      <tr><td>Het huis wordt niet warm</td><td>Controller, Bediening: Gewenst (UVR) en Gemeten (UVR)? Verwarmen toegestaan ja? Storing? Draaien compressor en A2? Groepen open?</td></tr>
+      <tr><td>Het huis wordt te warm</td><td>Weekschema, comfort, thermostaat op Handmatig, toeslag.</td></tr>
+      <tr><td>De woonkamer volgt de RAS</td><td>Lampje Home Assistant rood? Automatisering Warmtepomp woonkamer aan?</td></tr>
+      <tr><td>De boiler wordt niet warm</td><td>Bediening, Boiler. Boiler één keer laden. Laadt de UVR niet: touchscreen, functie 28, storingen.</td></tr>
+      <tr><td>Zonneladen start niet</td><td>P1-meter groen? 10 minuten boven 2,5 kW? Boiler onder 48 °C? Een uur na een laadbeurt?</td></tr>
+      <tr><td>Groepen blijven dicht</td><td>Bediening, Verdeler: reden, soort, hoog of laag. Zonder stelmotoren hoort alles open.</td></tr>
+      <tr><td>"(van HA)" in plaats van "(UVR)"</td><td>5 minuten wachten; anders CoE-uitgangen op de C.M.I.</td></tr>
+      <tr><td>Instellingen grijs</td><td>Inloggen als admin, rechtsboven.</td></tr>
+      <tr><td>Klus wacht op de UVR</td><td>Pomp met de hand uit op de C.M.I., na de klus terug op Auto.</td></tr>
+      <tr><td>Klus vergeten</td><td>Na 120 minuten breekt hij af. Kranen open, filter dicht?</td></tr>
+      <tr><td>Geen melding op de telefoon</td><td>Automatisering en script aan? Telefoon in het script? Stille uren 22:00–07:30.</td></tr>
+    </tbody>
+  </table>
+  <div class="twee" style="margin-top:2mm">
+    <div class="vlak let"><span class="kop">Altijd mag</span>De controller of Home Assistant herstarten. De warmtepomp merkt daar niets van; na 10 minuten zonder controller regelt de UVR alles zelf.</div>
+    <div class="vlak let"><span class="kop">Liever niet zonder overleg</span>Instellingen op het touchscreen of in TAPPS2 veranderen, of uitgangen langer op Hand laten staan. Zet ze na een test terug op Auto.</div>
+  </div>
+  <div class="vlak tip"><span class="kop">Noteer bij een storing</span>Datum en tijd, het nummer, wat de buzzer en de led deden, de temperaturen op het schema en de drukken. Download het logboek als CSV.</div>
+</section>

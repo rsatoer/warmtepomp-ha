@@ -1,0 +1,13 @@
+const { chromium } = require('playwright');const fs=require('fs');
+const W=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{const b=await chromium.launch();const f=[];const p=await b.newPage({viewport:{width:1280,height:900}});
+p.on('pageerror',e=>f.push(String(e)));p.on('console',m=>{if(m.type()==='error')f.push(m.text())});
+const js=fs.readFileSync(process.argv[3]);
+await p.route('**/api/status',r=>r.fulfill({contentType:'application/json',body:js}));
+await p.route('**/api/kamerhist*',r=>r.fulfill({contentType:'application/json',body:fs.readFileSync('out_kamerhist_c10.json')}));
+await p.goto('http://127.0.0.1:'+process.argv[2]+'/#bediening');await W(2500);
+console.log('regeling:',await p.$eval('#kam-regeling',e=>e.innerText));
+console.log('zones:',(await p.$eval('#zones',e=>e.innerText)).replace(/\n/g,' | '));
+await p.goto('http://127.0.0.1:'+process.argv[2]+'/#grafieken');await W(2000);
+console.log('knoppen:',await p.$$eval('#g-kamer-keuze button',e=>e.map(x=>x.innerText).join(' / ')));
+console.log('fouten:',f.length?f.join('\n'):'geen');await b.close()})();

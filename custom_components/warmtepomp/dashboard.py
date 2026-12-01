@@ -1,0 +1,144 @@
+"""Het dashboard Kamers als YAML-bestand.
+
+De integratie schrijft /config/warmtepomp_kamers.yaml en houdt het bij als je
+kamers wijzigt. Met vijf regels in configuration.yaml wordt dat een dashboard
+in de zijbalk (zie dashboard/Kamers.md). Het bestand wordt alleen
+overschreven als de inhoud verandert.
+"""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+
+from .const import DASHBOARD_BESTAND, DOMAIN, G_TEMP, G_VOCHT, K_KAMERREGELING, K_VAKANTIE
+
+_LOGGER = logging.getLogger(__name__)
+
+KOP = (
+    "# Dashboard Kamers, gemaakt door de integratie Warmtepomp.\n"
+    "# Dit bestand wordt overschreven als je kamers wijzigt: pas het hier niet aan.\n"
+    "# Wil je een eigen versie, kopieer de inhoud dan naar een ander dashboard.\n"
+)
+
+
+def maak_dashboard(algemeen: list[str], kamers: list[dict[str, Any]]) -> dict[str, Any]:
+    """Bouw de dashboardconfiguratie.
+
+    algemeen: entiteiten bovenaan (stand, kamerregeling, vakantie).
+    kamers: per kamer naam, thermostaat, temp, vocht, dauwpunt en doel
+    (een entity_id of None).
+    """
+    kaarten: list[dict[str, Any]] = []
+    if algemeen:
+        kaarten.append({"type": "entities", "title": "Regeling per kamer", "entities": algemeen})
+    for k in kamers:
+        rijen = []
+        for sleutel, naam in (
+            ("temp", "Temperatuur"),
+            ("vocht", "Luchtvochtigheid"),
+            ("dauwpunt", "Dauwpunt"),
+            ("doel", "Doel nu"),
+        ):
+            if k.get(sleutel):
+                rijen.append({"entity": k[sleutel], "name": naam})
+        stapel: list[dict[str, Any]] = []
+        if k.get("thermostaat"):
+            stapel.append({"type": "thermostat", "entity": k["thermostaat"], "name": k["naam"]})
+        if rijen:
+            kaart: dict[str, Any] = {"type": "entities", "entities": rijen}
+            if not k.get("thermostaat"):
+                kaart["title"] = k["naam"]
+            stapel.append(kaart)
+        if len(stapel) == 1:
+            kaarten.append(stapel[0])
+        elif stapel:
+            kaarten.append({"type": "vertical-stack", "cards": stapel})
+    temps: list[dict[str, str]] = []
+    gezien: set[str] = set()
+    for k in kamers:
+        t = k.get("temp")
+        if t and t not in gezien:
+            gezien.add(t)
+            temps.append({"entity": t, "name": k["naam"]})
+    if temps:
+        kaarten.append(
+            {
+                "type": "history-graph",
+                "title": "Temperatuur per kamer (48 uur)",
+                "hours_to_show": 48,
+                "entities": temps,
+            }
+        )
+    return {
+        "title": "Kamers",
+        "views": [
+            {"title": "Kamers", "path": "kamers", "icon": "mdi:home-thermometer", "cards": kaarten}
+        ],
+    }
+
+
+def naar_yaml(config: dict[str, Any]) -> str:
+    return KOP + yaml.safe_dump(config, allow_unicode=True, sort_keys=False, width=120)
+
+
+def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], list[dict[str, Any]]]:
+    reg = er.async_get(hass)
+    regeling = entry.runtime_data
+    eid = entry.entry_id
+
+    def zoek(platform: str, uid: str) -> str | None:
+        return reg.async_get_entity_id(platform, DOMAIN, uid)
+
+    algemeen = [
+        e
+        for e in (
+            zoek("select", f"{eid}_stand_kamers"),
+            regeling.cfg.get(K_KAMERREGELING),
+            regeling.cfg.get(K_VAKANTIE),
+        )
+        if e
+    ]
+    kamers = []
+    for k in regeling.kamers:
+        rij = {
+            "naam": k.naam,
+            "thermostaat": zoek("climate", f"{eid}_g{k.nr}_thermostaat"),
+            "temp": k.cfg.get(G_TEMP),
+            "vocht": k.cfg.get(G_VOCHT),
+            "dauwpunt": zoek("sensor", f"{eid}_g{k.nr}_dauwpunt"),
+            "doel": zoek("sensor", f"{eid}_g{k.nr}_doel"),
+        }
+        if rij["thermostaat"] or rij["temp"]:
+            kamers.append(rij)
+    return algemeen, kamers
+
+
+def _schrijf(pad: Path, tekst: str) -> bool:
+    try:
+        if pad.exists() and pad.read_text(encoding="utf-8") == tekst:
+            return False
+    except OSError:
+        pass
+    pad.write_text(tekst, encoding="utf-8")
+    return True
+
+
+async def async_schrijf_dashboard(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    algemeen, kamers = _entiteiten(hass, entry)
+    tekst = naar_yaml(maak_dashboard(algemeen, kamers))
+    pad = Path(hass.config.path(DASHBOARD_BESTAND))
+    try:
+        gewijzigd = await hass.async_add_executor_job(_schrijf, pad, tekst)
+    except OSError as err:
+        _LOGGER.warning("Dashboardbestand %s schrijven lukt niet: %s", pad, err)
+        return
+    if gewijzigd:
+        _LOGGER.info("Dashboardbestand %s bijgewerkt", pad)

@@ -1,0 +1,15 @@
+{
+  "domain": "warmtepomp",
+  "name": "Warmtepomp",
+  "after_dependencies": ["esphome", "person", "schedule"],
+  "codeowners": ["@rsatoer"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/rsatoer/warmtepomp-ha",
+  "integration_type": "hub",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/rsatoer/warmtepomp-ha/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

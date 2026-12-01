@@ -1,0 +1,1769 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070B16">
+<title>Warmtepomp</title>
+<style>
+/* Barlow Semi Condensed SemiBold, (c) The Barlow Project Authors, SIL Open Font License 1.1 */
+@font-face{font-family:"WP Kop";src:url(data:font/woff;base64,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) format("woff");font-weight:500 800;font-style:normal;font-display:swap}
+:root{
+  color-scheme:dark;
+  --paper:#070B16;--panel:#0C1324;--ink:#EAF0FB;--sub:#8E9BB8;--line:rgba(140,165,255,.17);--pipe:#1B2642;
+  --cy:#27D7F2;--bl:#4F8CFF;--vi:#8E7BFF;
+  --aanvoer:#FF4D6D;--retour:#4F8CFF;--bron:#1FE0B0;--lauw:#FFA94D;--let:#FFB224;--letbg:rgba(255,178,36,.09);--ok:#3EE08F;--fout:#FF4D6D;
+  --kop:"WP Kop","Bahnschrift","DIN Condensed","Roboto Condensed","sans-serif-condensed","Arial Narrow",sans-serif;
+  --tekst:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:14px;--kopbg:rgba(7,11,22,.84);--koptekst:#EAF0FB;--schema:#0A1020;
+  --grad:linear-gradient(90deg,var(--cy),var(--bl) 55%,var(--vi));
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.55 var(--tekst);
+  background:
+    radial-gradient(900px 480px at 8% -8%,rgba(39,215,242,.11),transparent 62%),
+    radial-gradient(820px 520px at 102% 2%,rgba(142,123,255,.12),transparent 60%),
+    linear-gradient(rgba(140,165,255,.035) 1px,transparent 1px) 0 0/44px 44px,
+    linear-gradient(90deg,rgba(140,165,255,.035) 1px,transparent 1px) 0 0/44px 44px,
+    var(--paper)}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--cy)}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* kop en menu */
+.kopbalk{max-width:1160px;margin:0 auto;padding:18px 18px 12px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.merk{font-family:var(--kop);font-stretch:75%;font-weight:700;font-size:28px;letter-spacing:.07em;line-height:1;text-transform:uppercase}
+.merk b{font-weight:700;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.merk small{font-family:var(--tekst);font-stretch:normal;font-weight:400;font-size:13px;color:var(--sub);margin-left:12px;letter-spacing:0;text-transform:none}
+.lampjes{display:flex;gap:8px;font-size:13px;flex-wrap:wrap}
+.lampje{display:inline-flex;align-items:center;gap:8px;padding:4px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(140,165,255,.05)}
+.stip{width:8px;height:8px;border-radius:50%;background:#5C6885;flex:none}
+.stip.ok{background:var(--ok);box-shadow:0 0 0 3px rgba(62,224,143,.14),0 0 10px rgba(62,224,143,.75)}
+.stip.fout{background:var(--fout);box-shadow:0 0 0 3px rgba(255,77,109,.16),0 0 10px rgba(255,77,109,.8)}
+.stip.let{background:var(--let);box-shadow:0 0 0 3px rgba(255,178,36,.14),0 0 10px rgba(255,178,36,.7)}
+nav{position:sticky;top:0;z-index:5;background:var(--kopbg);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+nav ul{max-width:1160px;margin:0 auto;padding:0 10px;list-style:none;display:flex;overflow-x:auto;scrollbar-width:none}
+nav ul::-webkit-scrollbar{display:none}
+nav a{display:block;padding:13px 11px 12px;color:var(--sub);text-decoration:none;white-space:nowrap;font-weight:700;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;background:var(--grad) bottom/0 2px no-repeat}
+nav a:hover{color:var(--ink)}
+nav a[aria-current=page]{color:var(--ink);background-size:100% 2px}
+nav .tel{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;border-radius:9px;background:var(--let);color:#1a1205;font:700 12px/18px var(--tekst);letter-spacing:0;text-align:center}
+
+main{max-width:1160px;margin:0 auto;padding:30px 18px 56px}
+h1{font-family:var(--kop);font-stretch:75%;font-weight:700;font-size:clamp(38px,6vw,58px);line-height:.98;letter-spacing:.035em;text-transform:uppercase;margin:0 0 10px;display:inline-block;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1+.intro{display:block}
+h2{font-family:var(--kop);font-weight:700;font-size:22px;line-height:1.2;letter-spacing:.02em;margin:36px 0 12px}
+h3{font-size:15px;margin:18px 0 6px}
+.intro{color:var(--sub);max-width:66ch;margin:0 0 22px;font-size:16px}
+p{max-width:72ch}
+.vlak,.tabel,.grafiek{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.014)),var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.vlak{padding:18px}
+.raster{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.zacht{color:var(--sub)}
+.klein{font-size:13px}
+.pil{display:inline-block;padding:2px 11px;border-radius:999px;border:1px solid var(--cy);color:var(--cy);background:rgba(39,215,242,.08);font-weight:700;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+.pil.sim{border-color:var(--let);color:var(--let);background:var(--letbg)}
+.pil.grijs{border-color:var(--line);color:var(--sub);background:transparent}
+
+/* melding */
+.melding{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--letbg);border:1px solid rgba(255,178,36,.45);border-left:5px solid var(--let);padding:13px 16px;border-radius:var(--r);margin:0 0 20px}
+.melding b{font-family:var(--kop);font-size:19px;font-weight:700;letter-spacing:.02em}
+.melding .code{font-weight:700;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--let)}
+.melding .ruimte{flex:1}
+
+/* knoppen */
+.knop{appearance:none;border:1px solid var(--ink);background:var(--ink);color:#070B16;border-radius:10px;padding:8px 16px;cursor:pointer;font-weight:700;font-size:14px;transition:transform .12s,box-shadow .12s,border-color .12s}
+.knop:hover:not(:disabled){box-shadow:0 0 0 3px rgba(39,215,242,.22)}
+.knop:active:not(:disabled){transform:translateY(1px)}
+.knop.licht{background:rgba(140,165,255,.06);color:var(--ink);border-color:var(--line)}
+.knop.licht:hover:not(:disabled){border-color:var(--cy)}
+.knop.gevaar{background:transparent;color:var(--fout);border-color:rgba(255,77,109,.6)}
+.knop.gevaar.zeker{background:var(--fout);color:#fff;border-color:var(--fout)}
+.knop:disabled{opacity:.4;cursor:not-allowed}
+.knoppen{display:flex;flex-wrap:wrap;gap:8px}
+.keuze{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:rgba(7,11,22,.6)}
+.keuze button{white-space:nowrap;appearance:none;border:0;background:transparent;color:var(--sub);padding:6px 13px;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px}
+.keuze button:hover{color:var(--ink)}
+.keuze button[aria-pressed=true]{background:var(--grad);color:#06101F}
+
+/* schema */
+.schema{background:var(--schema);border:1px solid var(--line);border-radius:18px;padding:10px 10px 6px;position:relative;overflow:hidden}
+.schema::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(600px 300px at 46% 42%,rgba(79,140,255,.10),transparent 70%)}
+.schema .doek{overflow-x:auto;position:relative}
+.schema .veeg{display:none;position:relative;margin:2px 6px 8px;font-size:12.5px;color:var(--sub)}
+@media (max-width:780px){.schema .veeg{display:block}}
+.schema svg{display:block;width:100%;min-width:760px;height:auto}
+.schema .onder{position:relative;display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;align-items:center;padding:8px 8px 8px;font-size:13px;color:var(--sub)}
+.schema .onder .links{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+svg .kast{fill:url(#v-kast);stroke:rgba(140,165,255,.28);stroke-width:1.2}
+svg .lbl{font-family:var(--kop);font-size:21px;font-weight:700;letter-spacing:.03em;fill:var(--ink)}
+svg .sub{font-family:var(--tekst);font-size:12.5px;fill:var(--sub)}
+svg .mini{font-family:var(--tekst);font-size:11.5px;fill:var(--sub)}
+svg .seg{color:var(--pipe)}
+svg .buis{fill:none;stroke:var(--pipe);stroke-width:9;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s}
+svg .halo{fill:none;stroke:var(--schema);stroke-width:21}
+svg .stroom{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 22;opacity:0;transition:opacity .5s}
+svg .seg.aan .buis{stroke:currentColor}
+svg .seg.aan{filter:drop-shadow(0 0 7px currentColor)}
+svg .seg.aan .stroom{opacity:.95}
+svg .warm{color:var(--aanvoer)} svg .koud{color:var(--retour)} svg .bronk{color:var(--bron)} svg .lauw{color:var(--lauw)}
+svg .chip rect{fill:rgba(7,11,22,.92);stroke:rgba(140,165,255,.3);stroke-width:1}
+svg .chip .cn{font-family:var(--tekst);font-size:11.5px;font-weight:700;fill:var(--sub);letter-spacing:.04em}
+svg .chip .cv{font-family:var(--kop);font-size:16px;font-weight:700;fill:var(--ink)}
+svg .pomp>circle{fill:#0A1020;stroke:rgba(190,205,255,.55);stroke-width:1.6;transition:stroke .4s}
+svg .pomp .wiek{fill:rgba(190,205,255,.5);transform-box:fill-box;transform-origin:center;transition:fill .4s}
+svg .pomp.aan>circle{stroke:var(--cy);filter:drop-shadow(0 0 6px var(--cy))}
+svg .pomp.aan .wiek{fill:var(--cy)}
+svg .kraan path{fill:#0A1020;stroke:rgba(190,205,255,.6);stroke-width:1.5;stroke-linejoin:round;transition:fill .3s,stroke .3s}
+svg .kraan .hendel{fill:none;stroke-linecap:round}
+svg .kraan.dicht path{fill:var(--fout);stroke:var(--fout)}
+svg .kraan.dicht{filter:drop-shadow(0 0 6px var(--fout))}
+svg .filter rect{fill:#0A1020;stroke:rgba(190,205,255,.6);stroke-width:1.5}
+svg .filter path{fill:none;stroke:rgba(190,205,255,.5);stroke-width:1.2;stroke-linecap:round}
+svg .klep circle{fill:#0A1020;stroke:rgba(190,205,255,.6);stroke-width:1.6}
+svg .klep .w{fill:none;stroke:rgba(190,205,255,.2);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .4s}
+svg .klep.naar-boiler .w-boiler,svg .klep.naar-vloer .w-vloer{stroke:var(--cy)}
+svg .klep.naar-boiler circle,svg .klep.naar-vloer circle{stroke:var(--cy)}
+svg .comp-ring{fill:#0A1020;stroke:rgba(190,205,255,.4);stroke-width:2;transition:stroke .4s}
+svg .rotor{fill:rgba(190,205,255,.35);transform-box:fill-box;transform-origin:center;transition:fill .4s}
+svg .comp.aan .comp-ring{stroke:var(--vi);filter:drop-shadow(0 0 10px var(--vi))}
+svg .comp.aan .rotor{fill:var(--vi)}
+svg .wissel{fill:var(--pipe);transition:fill .5s}
+svg .wissel.aan{fill:currentColor;filter:drop-shadow(0 0 8px currentColor)}
+svg .bronbuis{fill:rgba(31,224,176,.08);stroke:rgba(31,224,176,.45);stroke-width:1.2;transition:fill .5s}
+svg .aan .bronbuis{fill:rgba(31,224,176,.3)}
+svg .water{fill:none;stroke:var(--bron);stroke-width:1.4;opacity:.35}
+svg .vloerlus path{fill:none;stroke:var(--pipe);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .5s}
+svg .vloerlus.aan path{stroke:url(#v-vloer-w)}
+svg .vloerlus.aan{filter:drop-shadow(0 0 5px rgba(255,77,109,.5))}
+svg .vloerlus.aan.koel path{stroke:url(#v-vloer-k)}
+svg .vloerlus.aan.koel{filter:drop-shadow(0 0 5px rgba(79,140,255,.5))}
+svg .tank{fill:rgba(140,165,255,.07);stroke:rgba(190,205,255,.4);stroke-width:1.3}
+svg .tankvul{fill:url(#v-tank);opacity:.38;transition:opacity .5s}
+svg .tankvul.aan{opacity:.95;filter:drop-shadow(0 0 8px rgba(255,77,109,.55))}
+svg .kraan .vlinder{fill:#E0506A;stroke:#E0506A;stroke-width:2}
+svg .zon circle{fill:var(--let)}
+svg .zon path{fill:none;stroke:var(--let);stroke-width:1.6;stroke-linecap:round}
+svg .dop{stroke:none;opacity:.55;transition:opacity .5s}
+svg .dop.w{fill:var(--aanvoer)} svg .dop.k{fill:var(--retour)}
+svg .aan .dop{opacity:1}
+svg .vloerlus path.dicht{stroke:var(--pipe)!important;opacity:.5}
+svg .stelm{cursor:pointer}
+svg .stelm rect{fill:#121a2e;stroke:#5C6885;stroke-width:1.6;transition:stroke .4s}
+svg .stelm circle{fill:#3a4560;transition:fill .4s}
+svg .stelm.st-open rect{stroke:var(--ok)}
+svg .stelm.st-aan circle{fill:var(--let);filter:drop-shadow(0 0 3px rgba(255,178,36,.9))}
+.schema:not(.met-stelm) svg .stelm{opacity:.4}
+dialog.kaart.pinvenster{max-width:min(900px,calc(100vw - 32px))}
+.pin-twee{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 22px;align-items:start}
+.pin-twee h3{margin-top:4px}
+.pin-veld{display:grid;grid-template-columns:minmax(8em,1fr) minmax(0,12em);gap:4px 10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.pin-veld.breed{grid-template-columns:1fr}
+.pin-veld label{font-size:14px}
+.pin-veld select{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(7,11,22,.95);color:var(--ink);font:15px var(--tekst);max-width:100%;min-width:0}
+.pin-veld select.fout{border-color:var(--fout);box-shadow:0 0 0 3px rgba(255,77,109,.18)}
+.pin-veld select:disabled{opacity:.7}
+.pin-fout{color:var(--fout);font-size:13px;margin:6px 0 0}
+.pin-fout:empty{display:none}
+.bordtekening{overflow-x:auto;padding-bottom:4px}
+.bord{display:grid;gap:3px 5px;padding:10px;border-radius:12px;background:#0b2620;border:1px solid #1f4d42;width:max-content;margin:0 auto}
+.bord-lijf{border-radius:6px;background:repeating-linear-gradient(180deg,#123a31 0 6px,#0f3129 6px 12px);border:1px solid #1f4d42}
+.bord .pin{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:26px;padding:2px 5px;border-radius:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font:700 11.5px var(--tekst);line-height:1.15;color:var(--ink)}
+.bord .pin .rol{font-weight:600;font-size:10.5px}
+.bord .pin.grijs{opacity:.38;font-weight:500}
+.bord .pin.rol-g{background:rgba(62,224,143,.16);border-color:var(--ok)}
+.bord .pin.rol-b{background:rgba(255,178,36,.16);border-color:var(--let)}
+.bord .pin.rol-l{background:rgba(39,215,242,.16);border-color:var(--cy)}
+.bord .pin.rol-k{background:rgba(155,140,255,.18);border-color:#9B8CFF}
+#zones .pinlab{display:block;font-size:12.5px;opacity:.75;margin-top:2px}
+#zones .kamw{display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+#zones .kamlet{display:block;color:var(--let);margin-top:2px}
+svg .kamert{font:700 10.5px var(--tekst);fill:var(--sub);text-anchor:middle;pointer-events:none}
+svg .kamert.vraagt{fill:var(--aanvoer)}
+svg .kamert.weg{fill:var(--let)}
+@media (max-width:720px){.pin-twee{grid-template-columns:1fr}}
+@media (max-width:640px){dialog.kaart.pinvenster{max-width:100vw}}
+svg .foutplek rect{fill:rgba(255,77,109,.10);stroke:var(--fout);stroke-width:2;stroke-dasharray:6 4}
+svg .foutplek circle{fill:var(--fout);stroke:#070B16;stroke-width:1.5}
+svg .foutplek text{font:700 12.5px var(--tekst);fill:#fff;text-anchor:middle}
+svg .foutplek.taak rect{fill:rgba(255,178,36,.10);stroke:var(--let)}
+svg .foutplek.taak circle{fill:var(--let)}
+svg .foutplek.taak text{fill:#1a1205}
+.foutlijst.taak{border-color:rgba(255,178,36,.5);border-left-color:var(--let);background:var(--letbg)}
+.foutlijst.taak li i{background:var(--let);color:#1a1205}
+.foutlijst{position:relative;margin:6px 8px 10px;padding:12px 16px;border:1px solid rgba(255,77,109,.5);border-left:5px solid var(--fout);border-radius:12px;background:rgba(255,77,109,.07);font-size:14px}
+.foutlijst .kop{font-family:var(--kop);font-size:19px;font-weight:700;letter-spacing:.02em}
+.foutlijst ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.foutlijst li{display:flex;gap:10px;align-items:baseline}
+.foutlijst li i{flex:none;display:inline-block;width:21px;height:21px;border-radius:50%;background:var(--fout);color:#fff;font:700 12.5px/21px var(--tekst);text-align:center}
+.schema .kies{appearance:none;border:1px solid var(--line);border-radius:12px;background:rgba(7,11,22,.6);color:var(--sub);padding:9px 13px;font:700 13px var(--tekst);cursor:pointer;max-width:100%}
+.schema .kies.actief{border-color:var(--fout);color:var(--ink)}
+.schema .rechts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+svg .modus{font-family:var(--tekst);font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;fill:var(--sub)}
+svg .comp.aan~.modus,svg .modus.aan{fill:var(--cy)}
+@media (prefers-reduced-motion:no-preference){
+  svg .seg.aan .stroom{animation:stroom .9s linear infinite}
+  svg .pomp.aan .wiek{animation:draai 1.1s linear infinite}
+  svg .comp.aan .rotor{animation:draai 1.6s linear infinite}
+  svg .foutplek rect{animation:foutpuls 1.4s ease-in-out infinite}
+  @keyframes foutpuls{50%{fill:rgba(255,77,109,.26)}}
+  svg .foutplek.taak rect{animation:none}
+  @keyframes stroom{to{stroke-dashoffset:-24}}
+  @keyframes draai{to{transform:rotate(360deg)}}
+}
+
+/* verbindingen en waarden */
+.lijst{list-style:none;margin:0;padding:0}
+.lijst li{display:flex;gap:11px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.lijst li:first-child{border-top:0}
+.lijst .stip{transform:translateY(-1px)}
+.lijst .naam{font-weight:700;min-width:9.5em}
+.lijst .uitleg{color:var(--sub);font-size:14px}
+.waarden{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:16px 18px}
+.waarde .getal{font-family:var(--kop);font-stretch:85%;font-weight:700;font-size:36px;line-height:1.05;letter-spacing:.01em}
+.waarde .getal small{font-size:16px;color:var(--sub);margin-left:4px;font-weight:400}
+.waarde .wat{font-size:13px;color:var(--sub);margin-top:2px}
+.waarde .getal.leeg{color:rgba(140,165,255,.3)}
+.p1-terug{color:var(--bron);text-shadow:0 0 18px rgba(31,224,176,.45)}
+.balken{display:inline-flex;gap:3px;align-items:flex-end;height:18px;margin-right:9px;vertical-align:-2px}
+.balken i{width:5px;border-radius:2px;background:rgba(140,165,255,.22)}
+.balken i:nth-child(1){height:6px}.balken i:nth-child(2){height:10px}.balken i:nth-child(3){height:14px}.balken i:nth-child(4){height:18px}
+.balken i.aan{background:var(--cy);box-shadow:0 0 8px rgba(39,215,242,.6)}
+
+/* tabellen */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-top:1px solid var(--line)}
+th{font-weight:700;color:var(--sub);border-top:0;font-size:13px}
+.tabel{overflow-x:auto}
+.code-patroon{display:inline-flex;gap:4px;align-items:center}
+.code-patroon i{display:inline-block;height:6px;border-radius:3px;background:var(--cy)}
+.code-patroon i.k{width:6px}.code-patroon i.l{width:20px}
+.code-patroon i.hb{background:var(--let)}
+.aanuit{font-weight:700}
+.aanuit.aan{color:var(--ok)}
+.aanuit.uit{color:var(--sub)}
+
+/* instellingen */
+.groep{margin:0 0 18px}
+.veld{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.veld:first-of-type{border-top:0}
+.veld label{font-weight:700}
+.veld .uitleg{grid-column:1/-1;color:var(--sub);font-size:13px;margin-top:-2px}
+.invoer{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.invoer input,input.tekst{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(7,11,22,.75)}
+.invoer input{width:7.5em;text-align:right}
+.invoer select{padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:rgba(7,11,22,.95);max-width:100%}
+.invoer select:focus{border-color:var(--cy);outline:0;box-shadow:0 0 0 3px rgba(39,215,242,.18)}
+.vinkjes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px}
+.vink{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:14px}
+.vink input{accent-color:var(--cy);width:16px;height:16px;margin:0}
+.vink:has(input:checked){border-color:var(--cy);background:rgba(39,215,242,.08)}
+body:not(.admin) #p-instellingen .vinkjes{pointer-events:none;opacity:.55}
+.invoer input.ip{width:10em;text-align:left}
+input.tekst{width:100%;max-width:30em}
+.invoer input:focus,input.tekst:focus{border-color:var(--cy);outline:0;box-shadow:0 0 0 3px rgba(39,215,242,.18)}
+.invoer .eenheid{color:var(--sub);font-size:13px;min-width:2.4em}
+.invoer .bewaard{font-size:12px;color:var(--ok);min-width:5em}
+.invoer .bewaard.fout{color:var(--fout)}
+.invoer .bewaard.gewijzigd{color:var(--let)}
+.invoer input.gewijzigd{border-color:var(--let);box-shadow:0 0 0 1px var(--let)}
+.opslaanbalk{position:sticky;bottom:0;z-index:4;max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:13px 18px;background:rgba(12,19,36,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--line);border-bottom:0;border-radius:var(--r) var(--r) 0 0}
+.opslaanbalk span{flex:1;min-width:12em}
+details.gevaarlijk{border:1px solid rgba(255,178,36,.45);border-radius:var(--r);background:var(--panel);margin-top:26px}
+details.gevaarlijk>summary{cursor:pointer;padding:15px 18px;font-family:var(--kop);font-size:20px;font-weight:700;letter-spacing:.02em;list-style:none}
+details.gevaarlijk>summary::-webkit-details-marker{display:none}
+details.gevaarlijk>summary::before{content:"+";display:inline-block;width:1.1em;color:var(--let)}
+details.gevaarlijk[open]>summary::before{content:"\2212"}
+details.gevaarlijk .binnen{padding:0 18px 18px}
+.waarschuwing{background:var(--letbg);border-left:4px solid var(--let);padding:10px 13px;border-radius:8px;font-size:14px;margin:0 0 14px}
+.gevolg{font-size:13px;color:var(--let);margin:-4px 0 10px}
+.coetest{border-top:1px solid var(--line);margin-top:14px}
+.meld-fout{color:var(--fout)}
+.meld-ok{color:var(--ok)}
+
+/* logboek */
+.zoek{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 12px}
+.zoek input{flex:1 1 260px;max-width:420px;border:1px solid var(--line);border-radius:12px;background:rgba(7,11,22,.6);color:var(--ink);padding:9px 13px;font:500 15px var(--tekst)}
+.zoek input::placeholder{color:var(--sub)}
+body.venster>header,body.venster>nav,body.venster>footer,body.venster #melding-balk,body.venster #p-schema>*:not(.schema){display:none}
+body.venster main{max-width:none;padding:6px}
+body.venster .schema svg{min-width:0;max-height:calc(100vh - 66px)}
+body.venster .schema .veeg{display:none}
+body.venster .schema .rechts{display:none}
+body.venster .schema .onder{padding:4px 8px}
+body.venster .schema{border-radius:12px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.filter{border:1px solid var(--line);background:rgba(140,165,255,.05);color:var(--sub);border-radius:999px;padding:4px 13px;font-size:13px;font-weight:700;cursor:pointer}
+.filter:hover{color:var(--ink)}
+.filter[aria-pressed=true]{background:var(--grad);color:#06101F;border-color:transparent}
+.log td:first-child{white-space:nowrap;color:var(--sub)}
+.log td:nth-child(2){white-space:nowrap}
+.kopregel{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;justify-content:space-between;margin:36px 0 12px}
+.kopregel h2{margin:0}
+
+/* grafiek */
+.grafiek{position:relative;padding:14px}
+.grafiek canvas{display:block;width:100%;height:240px}
+.grafiek .leeg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--sub)}
+
+/* onderhoud */
+.klus{border-left:4px solid var(--bron)}
+.klus h2{margin-top:0}
+.klus .stapnr{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--bron);margin:0 0 6px}
+.klus .vink{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer}
+.klus .vink input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--bron)}
+.klus .knoppen{margin-top:16px}
+.klus .uitslag-ok{color:var(--ok);font-weight:700}
+.klus .uitslag-fout{color:var(--fout);font-weight:700}
+.klus.let{border-left-color:var(--let)}
+#klus-actief:not(:empty){margin-bottom:16px}
+#klussen{align-items:start}
+.ond-stand p{margin:0 0 12px}
+.ond-stand .rij{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ond-stand .rij input{flex:1;min-width:14em}
+.advies{margin:12px 0 0;padding:0;list-style:none}
+.advies li{padding:9px 12px;border-left:3px solid var(--let);background:var(--letbg);border-radius:6px;margin-top:8px;font-size:14px}
+.advies li.goed{border-left-color:var(--ok);background:rgba(62,224,143,.08)}
+.laag{color:var(--let);font-weight:700}
+
+/* analyse */
+.an-drop.boven{border-color:var(--cy);box-shadow:0 0 0 3px rgba(39,215,242,.18)}
+.an-lijst{list-style:none;margin:12px 0 0;padding:0;font-size:14px}
+.an-lijst li{padding:6px 0;border-top:1px solid var(--line)}
+.an-waar summary{cursor:pointer;color:var(--cy);font-size:13px;margin-top:8px}
+.an-waar ul{margin:8px 0 0;padding-left:18px;color:var(--sub)}
+.an-inst{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end}
+.an-inst label,.an-label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:700;color:var(--sub)}
+.an-inst input.tekst{width:auto;color-scheme:dark}
+input.an-klein{width:5em}
+.an-kies{width:auto}
+.an-grafiek{padding:10px}
+.an-grafiek svg{display:block;width:100%;height:auto}
+.an-rooster{stroke:var(--line);stroke-width:1}
+.an-as{font:12px var(--tekst);fill:var(--sub)}
+.an-grens{stroke:var(--fout);stroke-width:1.2;stroke-dasharray:6 5}
+.an-l-aanvoer,.an-l-retour,.an-l-buiten{fill:none;stroke-width:1.8;stroke-linejoin:round}
+.an-l-aanvoer{stroke:var(--aanvoer)}.an-l-retour{stroke:var(--retour)}.an-l-buiten{stroke:var(--sub);stroke-dasharray:4 3}
+.an-r{fill:var(--cy)}.an-r-grens{fill:var(--let)}.an-r-boiler{fill:var(--vi)}
+.an-legenda{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--sub);margin:10px 0 0}
+.an-legenda i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.an-k-aanvoer{background:var(--aanvoer)}.an-k-retour{background:var(--retour)}.an-k-buiten{background:var(--sub)}
+.an-k-r{background:var(--cy);height:10px!important}.an-k-grens{background:var(--let);height:10px!important}.an-k-boiler{background:var(--vi);height:10px!important}
+.an-balk{display:block;height:10px;border-radius:5px;background:var(--grad);min-width:2px}
+.an-totaal td{font-weight:700;border-top:2px solid var(--line)}
+.an-op{color:var(--ok);font-weight:700;white-space:nowrap}
+.an-neer{color:var(--let);font-weight:700;white-space:nowrap}
+.an-inregel td{vertical-align:middle}
+.an-printkop{display:none}
+@media print{
+  :root{--paper:#fff;--panel:#fff;--ink:#111;--sub:#555;--line:#ccc;--grad:#888;--cy:#0a7d93;--let:#b36b00;--vi:#6a55d8}
+  @page{margin:14mm}
+  html,body{background:#fff!important;color:#111}
+  header,nav,footer,#melding-balk,.pagina:not(#p-analyse),.an-drop,.an-knoppen,.an-geenprint,#an-rondes-wis,.intro{display:none!important}
+  select{border:0;background:none;appearance:none;-webkit-appearance:none;font-weight:700;color:#111}
+  #p-analyse{display:block!important}
+  main{padding:0;max-width:none}
+  h1{background:none;-webkit-text-fill-color:#111;color:#111}
+  .an-printkop{display:block;font-size:13px;color:#333;margin:0 0 10px}
+  .vlak,.tabel{background:#fff;border-color:#ccc;box-shadow:none}
+  .tabel{overflow:visible}
+  .tabel.lang{height:auto!important;overflow:visible!important;resize:none!important}
+  .sleep-uitleg,.alleen-scherm{display:none!important}
+  table{font-size:11px}th,td{padding:5px 7px}
+  input{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;color:#111}
+  h2{break-after:avoid;margin-top:22px}
+  tr,.an-grafiek{break-inside:avoid}
+}
+.tabel.lang{height:26rem;min-height:9rem;overflow-x:auto;overflow-y:scroll;resize:vertical;scrollbar-width:auto;scrollbar-color:#5b6b8c #0d1424}
+.tabel.lang::-webkit-scrollbar{width:12px;height:12px}
+.tabel.lang::-webkit-scrollbar-track{background:#0d1424}
+.tabel.lang::-webkit-scrollbar-thumb{background:#5b6b8c;border-radius:6px;border:2px solid #0d1424}
+.tabel.lang::-webkit-scrollbar-thumb:hover{background:#7d8db0}
+.tabel.lang.kort{height:auto;resize:none;overflow-y:auto}
+.tabel.lang thead th{position:sticky;top:0;z-index:1;background:#101829}
+.sleep-uitleg{margin:4px 0 0}
+.run-grens{color:var(--let);font-weight:700}
+.run-doel{color:var(--ok);font-weight:700}
+.run-boiler{color:var(--vi);font-weight:700}
+@media (max-width:560px){.tabel.lang{height:20rem}}
+#p-instellingen>*{max-width:840px}
+footer{max-width:1160px;margin:0 auto;padding:0 18px 34px;color:var(--sub);font-size:13px}
+@media (max-width:560px){
+  .lampje{padding:3px 9px}
+  .veld{grid-template-columns:1fr}
+  .waarde .getal{font-size:30px}
+  main{padding-top:22px}
+}
+
+/* ===================== C8 ===================== */
+/* navigatie: meerdere regels in plaats van zijwaarts schuiven */
+nav ul{flex-wrap:wrap;overflow:visible;justify-content:flex-start}
+@media (max-width:900px){nav ul{padding:4px 6px}nav a{padding:9px 9px 8px;font-size:12px;letter-spacing:.06em}}
+/* schema past altijd in de breedte */
+.schema svg{min-width:0}
+.schema .veeg{display:none!important}
+.schema .doek{overflow:visible}
+[data-info]{cursor:pointer}
+[data-info]:hover{filter:brightness(1.25)}
+.vloerw{fill:var(--ink);font:700 15px var(--tekst)}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;padding:4px 8px 8px;font-size:12.5px;color:var(--sub)}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.legenda i{display:inline-block;width:18px;height:5px;border-radius:3px}
+.legenda svg{width:16px;height:16px;flex:none}
+/* admin */
+.adm{padding:4px 12px;font-size:12.5px}
+body.admin .adm{border-color:var(--let);color:var(--let)}
+.adm-slot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border-left:4px solid var(--let);margin-bottom:14px}
+.adm-slot p{margin:0}
+body.admin .adm-slot{display:none}
+body:not(.admin) .alleen-admin{display:none!important}
+body:not(.admin) #p-instellingen [data-k]{pointer-events:none;opacity:.55}
+body:not(.admin) #opslaanbalk{display:none!important}
+dialog.kaart{border:1px solid var(--line);border-radius:16px;background:#0f1729;color:var(--ink);padding:18px 18px 16px;max-width:min(440px,calc(100vw - 32px));width:100%}
+dialog.kaart::backdrop{background:rgba(3,6,14,.6)}
+dialog.kaart h2{margin:0 0 6px;font-size:20px}
+dialog.kaart .sluit{position:absolute;top:10px;right:10px}
+dialog.kaart .waarden{margin:10px 0}
+dialog.kaart input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(7,11,22,.6);color:var(--ink);font-size:16px}
+@media (max-width:640px){dialog.kaart{margin:auto 0 0;max-width:100vw;border-radius:16px 16px 0 0}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{appearance:none;border:0;border-left:1px solid var(--line);background:transparent;color:var(--sub);padding:7px 12px;font:700 13px var(--tekst);cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#070B16}
+.seg button:disabled{opacity:.45;cursor:wait}
+/* grafieken */
+.g-keuze{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+.g-keuze button,.g-legenda.knopjes button{appearance:none;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--sub);padding:6px 13px;font:700 13px var(--tekst);cursor:pointer}
+.g-keuze button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.g-legenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 0;font-size:13px;color:var(--sub)}
+.g-legenda span,.g-legenda button{display:inline-flex;align-items:center;gap:7px}
+.g-legenda i{display:inline-block;width:16px;height:4px;border-radius:2px}
+.g-legenda i.balk{height:8px;background:rgba(155,140,255,.55)}
+.g-legenda i.balk.b{background:rgba(255,178,36,.7)}
+.g-legenda i.balk.k{background:rgba(62,224,143,.55)}
+.g-legenda i.stippel{background:repeating-linear-gradient(90deg,#A9B4CC 0 5px,transparent 5px 9px)}
+.g-legenda.knopjes{margin:0 0 8px}
+.g-legenda.knopjes button[aria-pressed=false]{opacity:.45;text-decoration:line-through}
+.g-legenda.knopjes b{color:var(--ink);font-variant-numeric:tabular-nums}
+.grafiek{position:relative;touch-action:pan-y}
+.g-tip{position:absolute;top:8px;pointer-events:none;background:rgba(10,15,28,.94);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.45;white-space:nowrap;z-index:2}
+.g-tip b{color:var(--ink)}
+.g-tip i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+/* tabellen op een smal scherm: elke regel een kaartje */
+@media (max-width:640px){
+  .tabel:not(.breed) table,.tabel:not(.breed) tbody,.tabel:not(.breed) tr,.tabel:not(.breed) td{display:block;width:100%;box-sizing:border-box}
+  .tabel:not(.breed) thead{display:none}
+  .tabel:not(.breed) tr{border-top:1px solid var(--line);padding:8px 0}
+  .tabel:not(.breed) td{border-top:0;padding:3px 10px;display:flex;gap:12px}
+  .tabel:not(.breed) td[data-label]::before{content:attr(data-label);flex:0 0 38%;color:var(--sub);font-size:12.5px;font-weight:700}
+  .tabel:not(.breed) td[colspan]{display:block}
+  .tabel{overflow-x:visible}
+  .tabel.lang{overflow-x:hidden}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="kopbalk">
+    <div class="merk">Warmte<b>pomp</b><small>controller</small></div>
+    <div class="lampjes" aria-live="polite">
+      <span class="lampje"><span class="stip" id="l-ha"></span>Home Assistant</span>
+      <span class="lampje"><span class="stip" id="l-cmi"></span>C.M.I.</span>
+      <span class="lampje"><span class="stip" id="l-p1"></span>P1-meter</span>
+      <button class="knop licht adm" type="button" id="adm-knop" aria-haspopup="dialog">Inloggen</button>
+    </div>
+  </div>
+</header>
+<nav aria-label="Pagina's">
+  <ul>
+    <li><a href="#overzicht">Overzicht</a></li>
+    <li><a href="#schema">Schema</a></li>
+    <li><a href="#bediening">Bediening</a></li>
+    <li><a href="#grafieken">Grafieken</a></li>
+    <li><a href="#storingen">Storingen en logboek<span class="tel" id="tel-meld" hidden></span></a></li>
+    <li><a href="#onderhoud">Onderhoud</a></li>
+    <li><a href="#analyse">Analyse</a></li>
+    <li><a href="#instellingen">Instellingen</a></li>
+  </ul>
+</nav>
+
+<main>
+<div id="melding-balk"></div>
+
+<!-- ============================================================ Overzicht -->
+<section class="pagina" id="p-overzicht">
+  <h1>Overzicht</h1>
+  <p class="intro" id="regie-tekst">Home Assistant regelt de woonkamer. Valt Home Assistant of de controller weg, dan regelt de UVR zelf.</p>
+  <div class="schema" data-schema></div>
+  <h2>Verbindingen en metingen</h2>
+  <div class="raster">
+    <div class="vlak">
+      <ul class="lijst" id="verbindingen"></ul>
+    </div>
+    <div class="vlak">
+      <div class="waarden">
+        <div class="waarde"><div class="getal num" id="w-p1">—</div><div class="wat" id="w-p1-wat">P1-meter</div></div>
+        <div class="waarde"><div class="getal num" id="w-buiten">—</div><div class="wat">Buiten (S5)</div></div>
+        <div class="waarde"><div class="getal num" id="w-boiler">—</div><div class="wat">Boiler (S6)</div></div>
+        <div class="waarde"><div class="getal num" id="w-aanvoer">—</div><div class="wat">Aanvoer (S4)</div></div>
+        <div class="waarde"><div class="getal" id="w-ras">—</div><div class="wat">Stand van de RAS</div></div>
+      </div>
+      <p class="klein zacht" style="margin:14px 0 0">Van de UVR, via de C.M.I. Een streepje: 20 minuten niets ontvangen.</p>
+    </div>
+  </div>
+  <h2>Deze controller</h2>
+  <div class="vlak">
+    <div class="waarden">
+      <div class="waarde"><div class="getal num" id="e-ip" style="font-size:22px">—</div><div class="wat">IP-adres</div></div>
+      <div class="waarde"><div class="getal" id="e-wifi" style="font-size:22px">—</div><div class="wat" id="e-ssid">Wifi</div></div>
+      <div class="waarde"><div class="getal num" id="e-up" style="font-size:22px">—</div><div class="wat">Draait sinds herstart</div></div>
+      <div class="waarde"><div class="getal" id="e-versie" style="font-size:22px">—</div><div class="wat">Versie</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Schema -->
+<section class="pagina" id="p-schema" hidden>
+  <h1>Schema</h1>
+  <p class="intro">Tik op een pomp, klep, filter of de boiler voor uitleg.</p>
+  <p class="alleen-pagina"><a class="knop licht" href="#venster" id="schema-venster">Open in eigen venster</a></p>
+  <div class="schema" data-schema data-groot></div>
+  <h2>Uitgangen en sensoren</h2>
+  <div class="tabel">
+    <table>
+      <thead><tr><th>Wat</th><th>Betekenis</th><th>Nu</th></tr></thead>
+      <tbody id="schema-tabel"></tbody>
+    </table>
+  </div>
+  <h2>Signalen naar de UVR</h2>
+  <p class="klein zacht">Bij elke wijziging en elke minuut, via CoE.</p>
+  <div class="tabel">
+    <table>
+      <thead><tr><th>Kanaal</th><th>Signaal</th><th>Nu</th><th>Uitgang van knoop 32</th></tr></thead>
+      <tbody id="kanaal-tabel"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ Bediening -->
+<section class="pagina" id="p-bediening" hidden>
+  <h1>Bediening</h1>
+  <p class="intro">Woonkamer en boiler. Met de hand schakelen doe je op de C.M.I. of de UVR.</p>
+  <div class="raster">
+    <div class="vlak">
+      <h2 style="margin-top:0">Woonkamer</h2>
+      <div class="waarden">
+        <div class="waarde"><div class="getal num" id="b-gemeten">—</div><div class="wat" id="b-gemeten-wat">Gemeten</div></div>
+        <div class="waarde"><div class="getal num" id="b-gewenst">—</div><div class="wat" id="b-gewenst-wat">Gewenst</div></div>
+        <div class="waarde"><div class="getal num" id="b-aanv-gew">—</div><div class="wat">Aanvoer gewenst (UVR)</div></div>
+      </div>
+      <p class="klein" id="b-woon-uit" style="margin:12px 0 0"></p>
+      <p class="klein zacht">Aanpassen doe je in Home Assistant. De draaiknop van de RAS telt alleen als Home Assistant weg is.</p>
+    </div>
+    <div class="vlak">
+      <h2 style="margin-top:0">Verdeler en kamers</h2>
+      <p class="klein" id="kam-regeling" style="margin:0 0 6px"></p>
+      <ul class="lijst" id="zones"></ul>
+      <p class="klein zacht" id="verd-uitleg"></p>
+    </div>
+    <div class="vlak">
+      <h2 style="margin-top:0">Boiler</h2>
+      <div class="waarden">
+        <div class="waarde"><div class="getal num" id="b-s6">—</div><div class="wat">Boiler (S6)</div></div>
+        <div class="waarde"><div class="getal num" id="b-laadtot">52<small>°C</small></div><div class="wat">Laadt tot (UVR)</div></div>
+      </div>
+      <div class="knoppen" style="margin-top:14px">
+        <button class="knop" type="button" data-actie="boiler_een" id="b-een">Boiler één keer laden</button>
+      </div>
+      <ul class="lijst" id="b-boiler-lijst" style="margin-top:12px"></ul>
+      <p class="klein" id="b-boiler-uit" style="margin:12px 0 0"></p>
+      <p class="klein zacht">Laden op zon en, na de avondcheck, 's nachts. De knop laadt één keer vol en stopt vanzelf.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ Grafieken -->
+<section class="pagina" id="p-grafieken" hidden>
+  <h1>Grafieken</h1>
+  <p class="intro">Elke 5 minuten een punt, tot 48 uur terug. Na een herstart begint het opnieuw; de lange geschiedenis staat in Home Assistant.</p>
+  <div class="g-keuze" role="group" aria-label="Periode"><button type="button" data-per="6">6 uur</button><button type="button" data-per="12">12 uur</button><button type="button" data-per="24">24 uur</button><button type="button" data-per="48">48 uur</button><span class="klein zacht" id="g-sinds"></span></div>
+  <h2>Stroom bij de meter</h2>
+  <div class="grafiek"><canvas id="g-p1" height="240"></canvas><div class="g-tip" id="g-p1-tip" hidden></div><div class="leeg" id="g-p1-leeg">Nog geen meetpunten. Het eerste punt komt 5 minuten na de herstart.</div></div>
+  <div class="g-legenda"><span><i style="background:var(--aanvoer)"></i>van het net</span><span><i style="background:var(--bron)"></i>teruglevering</span><span><i class="balk"></i>compressor</span><span><i class="balk b"></i>boiler laden</span></div>
+  <h2>Temperaturen</h2>
+  <div class="g-legenda knopjes" id="g-temp-leg" role="group" aria-label="Lijnen aan en uit"></div>
+  <div class="grafiek"><canvas id="g-temp" height="240"></canvas><div class="g-tip" id="g-temp-tip" hidden></div><div class="leeg" id="g-temp-leeg">Nog geen temperaturen om te tonen. Ze komen zodra de C.M.I. ze stuurt.</div></div>
+  <h2>Kamers</h2>
+  <div class="g-keuze" id="g-kamer-keuze" role="group" aria-label="Kamer"></div>
+  <div class="grafiek"><canvas id="g-kamer" height="240"></canvas><div class="g-tip" id="g-kamer-tip" hidden></div><div class="leeg" id="g-kamer-leeg">Nog geen gegevens van deze kamer. Ze komen zodra Home Assistant ze stuurt.</div></div>
+  <div class="g-legenda"><span><i style="background:#FF4D6D"></i>temperatuur</span><span><i class="stippel"></i>doel</span><span><i class="balk k"></i>klep open<span id="g-kamer-zou"></span></span></div>
+</section>
+
+<!-- ============================================================ Storingen -->
+<section class="pagina" id="p-storingen" hidden>
+  <h1>Storingen en logboek</h1>
+  <p class="intro">Bevestigen zet de buzzer stil. De led blijft knipperen tot de storing weg is.</p>
+  <div id="actief"></div>
+  <div class="kopregel"><h2>Compressorruns</h2><button class="knop licht alleen-scherm" type="button" id="runs-download" disabled>Downloaden (CSV)</button></div>
+  <p class="klein zacht" style="max-width:76ch"><b>Voor de grens</b>: gestopt omdat de UVR genoeg had, zo hoort het. <b>Op de grens</b>: de aanvoer raakte <span id="runs-grens">41</span> °C; dan start hij snel weer.</p>
+  <div class="vlak"><div class="waarden" id="runs-samen"></div></div>
+  <div class="tabel lang" style="margin-top:12px"><table><thead><tr><th>Start</th><th>Duur</th><th>Hoogste aanvoer</th><th>Retour bij stop</th><th>Stop</th></tr></thead><tbody id="runs-tabel"></tbody></table></div>
+  
+  <p class="klein zacht">De laatste 150 runs, opnieuw na een herstart. Voor de lange termijn: de C.M.I.-log en Analyse.</p>
+  <div class="kopregel"><h2>Logboek</h2><button class="knop licht alleen-scherm" type="button" id="log-download" disabled>Downloaden (CSV)</button></div>
+  <div class="zoek"><input type="search" id="log-zoek" placeholder="Zoek in het logboek, bijvoorbeeld boiler" aria-label="Zoek in het logboek" autocomplete="off"><span class="klein zacht" id="log-aantal"></span></div>
+  <div class="filters" id="log-filters" role="group" aria-label="Filter op soort"></div>
+  <div class="tabel lang"><table class="log"><thead><tr><th>Tijd</th><th>Soort</th><th>Wat</th></tr></thead><tbody id="log-tabel"></tbody></table></div>
+  
+  <p class="klein zacht">De laatste 300 regels, opnieuw na een herstart. Sleep de rechteronderhoek om het venster groter te maken.</p>
+  <h2>Storingen van de warmtepomp</h2>
+  <p class="klein zacht">De grenzen staan in de UVR.</p>
+  <div class="tabel">
+    <table>
+      <thead><tr><th>Code</th><th>Storing</th><th>Grens in de UVR</th><th>Eerste controle</th></tr></thead>
+      <tbody id="storing-tabel"></tbody>
+    </table>
+  </div>
+  <h2>Meldingen van de controller</h2>
+  <div class="tabel">
+    <table>
+      <thead><tr><th>Code</th><th>Melding</th><th>Wanneer</th><th>Buzzer</th></tr></thead>
+      <tbody id="esp-tabel"></tbody>
+    </table>
+  </div>
+  <h2>Knippercode van de led</h2>
+  <p>Flitst de blauwe led elke 3 seconden even kort, dan is alles in orde. Bij een melding knippert hij de code in vier tellen: kort is 0, lang is 1, daarna een pauze. Code 10 is dus lang, kort, lang, kort. Vanaf code 14 (onderhoudstaken en kamermeldingen) knippert hij in plaats daarvan een dubbele heartbeat, op een RGB-led in oranje; welke het is, staat bovenaan deze pagina.</p>
+</section>
+
+<!-- ============================================================ Onderhoud -->
+<section class="pagina" id="p-onderhoud" hidden>
+  <h1>Onderhoud</h1>
+  <p class="intro">Een klus leidt je stap voor stap. De controller zet de warmtepomp en de pomp stil, daarna weer aan, en let 15 minuten op storingen.</p>
+  <div id="klus-actief"></div>
+  <div class="vlak ond-stand">
+    <p id="ond-tekst"></p>
+    <div class="rij">
+      <input class="tekst" id="ond-notitie" maxlength="48" autocomplete="off" placeholder="Opmerking, bijvoorbeeld: glycol bijgevuld" aria-label="Opmerking bij het onderhoud">
+      <button class="knop licht" type="button" id="ond-gedaan">Onderhoud gedaan</button>
+    </div>
+    <p class="klein zacht" id="ond-uit" aria-live="polite" style="margin:10px 0 0">Legt vandaag vast als datum van het laatste onderhoud, met je opmerking.</p>
+  </div>
+  <h2>Klussen</h2>
+  <div class="raster" id="klussen"></div>
+  <div class="kopregel"><h2>Onderhoudslogboek</h2><button class="knop licht" type="button" id="ond-download" disabled>Downloaden</button></div>
+  <div class="tabel lang">
+    <table>
+      <thead><tr><th>Datum</th><th>Wat</th><th>Uitslag</th><th>Drukken</th><th>Opmerking</th></tr></thead>
+      <tbody id="ond-tabel"><tr><td colspan="5" class="zacht">Nog geen onderhoud vastgelegd.</td></tr></tbody>
+    </table>
+  </div>
+  
+  <p class="klein zacht">De laatste 30 regels. Ze blijven bewaard na een herstart en na een update.</p>
+  <h2>Referentiedrukken</h2>
+  <p class="klein zacht">De druk direct na het vullen. Is een afgelezen druk meer dan de marge lager, dan krijg je bij het vastleggen advies. De waarden pas je aan bij Instellingen.</p>
+  <div class="vlak"><div class="waarden" id="drukken"></div></div>
+</section>
+
+<!-- ============================================================ Analyse -->
+<section class="pagina" id="p-analyse" hidden>
+  <h1>Analyse</h1>
+  <p class="intro">Lees logbestanden van de C.M.I. en exports van Home Assistant in. Je browser rekent; de bestanden blijven op dit apparaat.</p>
+  <p class="an-printkop" id="an-rapport-kop"></p>
+  <div class="vlak an-drop" id="an-drop">
+    <div class="knoppen"><button class="knop" type="button" id="an-kies">Bestanden kiezen</button><button class="knop licht" type="button" id="an-wis" disabled>Alles leegmaken</button></div>
+    <input type="file" id="an-bestand" multiple accept=".log,.csv,text/csv" hidden>
+    <p class="klein zacht" style="margin:10px 0 0">Of sleep ze hierheen. Meerdere tegelijk mag, ook meerdere dagen.</p>
+    <ul class="an-lijst" id="an-lijst"></ul>
+    <p class="klein meld-fout" id="an-fout" aria-live="polite"></p>
+    <details class="an-waar"><summary>Waar vind ik deze bestanden?</summary>
+      <ul class="klein">
+        <li><b>C.M.I.-log:</b> in de C.M.I. bij de datalogging, één bestand per dag (<span class="num">data_2026_11_14_….log</span>). Pas na middernacht staat de dag compleet.</li>
+        <li><b>Energie warmtepomp:</b> in Home Assistant bij Geschiedenis, kies de entiteiten van de energiemeter van de warmtepomp en de periode, dan de drie puntjes en Gegevens downloaden.</li>
+        <li><b>Kamertemperaturen:</b> net zo, met de temperatuursensoren van de kamers (<span class="num">sensor.klimaat_…_temperature</span>).</li>
+      </ul></details>
+  </div>
+  <div id="an-uit" hidden>
+    <h2>Instellingen van de analyse</h2>
+    <div class="vlak an-inst">
+      <label>Van <input type="date" id="an-van" class="tekst"></label>
+      <label>Tot en met <input type="date" id="an-tot" class="tekst"></label>
+      <label>Vergelijk voor en na <input type="datetime-local" id="an-moment" class="tekst"></label>
+      <label>Grens aanvoer <span class="invoer"><input id="an-grens" class="num an-klein" inputmode="decimal" value="41" autocomplete="off"><span class="eenheid">°C</span></span></label>
+      <div class="an-geenprint"><span class="an-label">Kamertemperaturen</span><div class="keuze" id="an-nacht"><button type="button" data-nacht="0" aria-pressed="true">Hele dag</button><button type="button" data-nacht="1" aria-pressed="false">Alleen 's nachts (0–6 u)</button></div></div>
+    </div>
+    <p class="klein zacht" data-mist="cmi">Voor het overzicht per dag, de grafiek, het rendement en bron en boiler is een C.M.I.-log nodig.</p>
+
+    <div data-nodig="cmi">
+      <h2>Overzicht per dag</h2>
+      <div class="tabel lang"><table><thead><tr><th>Dag</th><th>Starts vloer</th><th>Gedraaid</th><th>Gem. run</th><th>Langste</th><th>Stop op grens</th><th>Hoogste retour</th><th>Aanvoer − retour</th><th>Bron</th><th>Boiler</th><th>Buiten</th></tr></thead><tbody id="an-dagen"></tbody></table></div>
+      <p class="klein zacht">Een run stopt op de grens als de aanvoer (S4) tot op 1,5 graad van <span id="an-grens-uitleg">41</span> °C kwam. De grens begint met de instelling Grens aanvoer UVR (Geavanceerd). Tot 15 november 16:35 was de grens in de UVR 39 °C: zet hem op 39 voor oudere logs. Aanvoer − retour en bron: de mediaan aan het eind van de runs van 4 minuten of langer. Boilerruns tellen niet mee bij de starts.</p>
+    </div>
+    <div data-nodig="stroom">
+      <h2>Uit de stroommeting</h2>
+      <div class="tabel lang"><table><thead><tr><th>Dag</th><th>Starts vloer</th><th>Boiler</th><th>Gedraaid</th><th>Gem. run</th><th>Verbruik</th></tr></thead><tbody id="an-stroom"></tbody></table></div>
+      <p class="klein zacht">Boven 1.000 W draait de compressor, boven 3.000 W laadt hij de boiler. De meter meet eens per 2 minuten, dus heel korte runs kunnen ontbreken.</p>
+    </div>
+    <div data-nodig="cmi">
+      <div class="kopregel"><h2>Eén dag in detail</h2><select id="an-dag" class="tekst an-kies"></select></div>
+      <div class="vlak an-grafiek" id="an-grafiek"></div>
+      <p class="an-legenda klein"><span><i class="an-k-aanvoer"></i>Aanvoer (S4)</span><span><i class="an-k-retour"></i>Retour (S3)</span><span><i class="an-k-buiten"></i>Buiten (S5)</span><span><i class="an-k-r"></i>Run vloer</span><span><i class="an-k-grens"></i>Run, stop op de grens</span><span><i class="an-k-boiler"></i>Run boiler</span></p>
+      <p class="klein" id="an-dag-tekst"></p>
+    </div>
+    <h2>Voor en na</h2>
+    <div class="tabel"><table><thead id="an-voorna-kop"></thead><tbody id="an-voorna"></tbody></table></div>
+    <div data-nodig="cmi">
+      <h2>Pendelen en buitentemperatuur</h2>
+      <div class="tabel"><table><thead><tr><th>Buiten</th><th>Uren</th><th>Starts per uur</th><th style="width:40%"></th><th>Gem. run</th></tr></thead><tbody id="an-buiten"></tbody></table></div>
+      <p class="klein zacht">Per uur de gemiddelde buitentemperatuur, afgerond op hele graden. Pendelt hij meer als het kouder is, dan lopen de balken naar boven toe op.</p>
+      <h2>Rendement (schatting)</h2>
+      <div class="tabel"><table><thead><tr><th>Dag</th><th>Warmte naar de vloer</th><th>Stroom tijdens die runs</th><th>COP</th><th>Stroom hele dag</th><th>Buiten</th></tr></thead><tbody id="an-cop"></tbody></table></div>
+      <p class="klein zacht"><span id="an-flow-tekst"></span> Warmte = doorstroming × (aanvoer − retour) × 4,186. De doorstroming wordt niet gemeten maar afgelezen, dus reken op ongeveer 20 % onzekerheid. Boilerruns tellen niet mee.</p>
+      <p class="klein zacht" id="an-cop-mist" hidden>Voor de COP is ook de stroommeting uit Home Assistant over dezelfde dagen nodig.</p>
+      <h2>Bron</h2>
+      <div class="tabel"><table><thead><tr><th>Dag</th><th>Laagste naar bron (S1)</th><th>Laagste van bron (S2)</th><th>Ruimte tot −6 °C</th><th>Verschil bron</th></tr></thead><tbody id="an-bron"></tbody></table></div>
+      <p class="klein zacht">Bij −6 °C naar de bron geeft de UVR een storing; de glycol beschermt tot −8 °C. Minder dan 3 graden ruimte staat in oranje.</p>
+      <h2>Boiler</h2>
+      <div class="tabel lang"><table><thead><tr><th>Laadbeurt</th><th>Duur</th><th>Boiler boven (S6)</th><th>Hoogste aanvoer</th></tr></thead><tbody id="an-boiler"></tbody></table></div>
+      <div class="tabel" style="margin-top:12px"><table><thead><tr><th>Dag</th><th>Laadbeurten</th><th>Hoogste S6</th><th>Afgekoeld tussen de laadbeurten</th></tr></thead><tbody id="an-boiler-zak"></tbody></table></div>
+      <p class="klein zacht">Afgekoeld: hoeveel graden S6 die dag in totaal zakte terwijl de compressor uit stond, door tapwater en stilstandsverlies.</p>
+    </div>
+    <div data-nodig="kamers">
+      <h2>Kamers</h2>
+      <div class="tabel lang"><table><thead id="an-kamers-kop"></thead><tbody id="an-kamers"></tbody></table></div>
+      <p class="klein laag" id="an-kamers-stil"></p>
+    </div>
+    <p class="klein zacht" data-mist="kamers">Voor de kamers en het inregeladvies is de export van de kamertemperaturen nodig.</p>
+  </div>
+
+  <h2>Groepen inregelen</h2>
+  <p class="klein zacht" style="max-width:76ch">Per graad te warm 25 % minder, per graad te koud 25 % meer, per ronde hoogstens 30 %, per groep 0,3 tot 2,5 l/min. Groepen 5 en 6 delen de sensor van de woonkamer. Een kamer zonder meting houdt zijn stand. Zet de flowmeters op het advies, sla de ronde op en kijk na een paar dagen opnieuw; een vloer is traag.</p>
+  <div class="tabel"><table class="an-inregel"><thead><tr><th>Groep</th><th>Sensor</th><th>Gemeten</th><th>Doel</th><th>Afwijking</th><th>Nu</th><th>Advies</th></tr></thead><tbody id="an-inregel"></tbody></table></div>
+  <p class="klein" id="an-inregel-tekst"></p>
+  <div class="knoppen an-knoppen"><button class="knop" type="button" id="an-ronde" disabled>Ronde opslaan</button><button class="knop licht" type="button" id="an-doel-opslaan">Doelen opslaan</button></div>
+  <p class="klein" id="an-inregel-uit" aria-live="polite"></p>
+  <h3>Opgeslagen rondes</h3>
+  <div class="tabel"><table><thead><tr><th>Datum</th><th>1 Bad</th><th>2 Slaapkamer</th><th>3 Hobby</th><th>4 Kinderkamer</th><th>5 Woonkamer</th><th>6 Keuken</th></tr></thead><tbody id="an-rondes"></tbody></table></div>
+  <div class="knoppen an-knoppen" style="margin-top:12px"><button class="knop gevaar" type="button" id="an-rondes-wis" disabled>Rondes wissen</button></div>
+
+  <h2 class="an-geenprint">Rapport</h2>
+  <div class="knoppen an-knoppen"><button class="knop" type="button" id="an-print">Printen of opslaan als PDF</button><button class="knop licht" type="button" id="an-csv">Runs als CSV</button></div>
+  <p class="klein zacht an-geenprint">Bij printen kies je als printer "Opslaan als PDF" voor een PDF. Het rapport bevat alles op deze pagina, zonder de knoppen.</p>
+</section>
+
+<!-- ============================================================ Instellingen -->
+<section class="pagina" id="p-instellingen" hidden>
+  <h1>Instellingen</h1>
+  <p class="intro">Pas een waarde aan en klik op <b>Wijzigingen opslaan</b>. Alleen de admin kan wijzigen.</p>
+  <div class="vlak adm-slot" id="inst-slot"><p>Instellingen wijzigen kan alleen als admin.</p><button class="knop" type="button" data-login>Inloggen</button></div>
+  <div id="basis"></div>
+  <h2>Testen</h2>
+  <div class="vlak">
+    <div class="knoppen">
+      <button class="knop licht" data-actie="test_buzzer">Buzzer testen</button>
+      <button class="knop licht" data-actie="test_led">Led testen</button>
+    </div>
+    <p class="klein zacht">De buzzer piept 2 seconden, de led knippert 4 seconden snel.</p>
+    <div class="coetest">
+      <div class="veld">
+        <label for="coe-test-w">Testwaarde naar de C.M.I.</label>
+        <span class="invoer"><input id="coe-test-w" class="num" inputmode="decimal" autocomplete="off" value="12,3"><span class="eenheid">°C</span><button class="knop licht" type="button" id="coe-test-knop">Versturen</button><button class="knop licht" type="button" id="coe-stop-knop" disabled>Test stoppen</button></span>
+        <span class="uitleg" id="coe-test-uitleg">Gaat via CoE naar de C.M.I. als analoog 32 van node 32. Digitaal 16 wisselt bij elke klik tussen aan en uit. Daarna stuurt de controller beide elke minuut opnieuw, tot je de test stopt of de controller herstart.</span>
+      </div>
+      <p class="klein" id="coe-test-uit" aria-live="polite"></p>
+    </div>
+  </div>
+  <details class="gevaarlijk" id="geavanceerd">
+    <summary>Geavanceerde instellingen</summary>
+    <div class="binnen">
+      <p class="waarschuwing">Deze instellingen bepalen hoe de controller de warmtepomp aanstuurt en hoe hij verbinding maakt. Een verkeerde waarde kan de warmtepomp laten pendelen of de verbinding verbreken. Verander alleen iets als je weet wat het doet.</p>
+      <div id="geav"></div>
+      <h3>Bord en pinnen</h3>
+      <p class="gevolg" id="pin-samenvatting">Welk bord, en waar buzzer, led, knop en de stelmotoren op zitten.</p>
+      <div class="knoppen"><button class="knop licht" type="button" id="pin-open">Bord en pinnen…</button></div>
+      <h3>Opslaan, wissen en herstellen</h3>
+      <p class="gevolg">De rode knoppen: klik twee keer om te bevestigen. Dat is niet terug te draaien.</p>
+      <div class="knoppen">
+        <button class="knop" type="button" data-opslaan disabled>Wijzigingen opslaan</button>
+        <button class="knop gevaar" data-actie="log_wissen" data-zeker>Logboek wissen</button>
+        <button class="knop gevaar" disabled title="Vanaf stap C5">Tellers op nul</button>
+        <button class="knop gevaar" data-actie="standaard" data-zeker>Standaardinstellingen herstellen</button>
+        <button class="knop gevaar" data-actie="herstart" data-zeker>Controller herstarten</button>
+      </div>
+      <h3>Meer</h3>
+      <p class="klein">De <a href="/?esphome=1">standaardpagina van ESPHome</a> toont alle entiteiten en het live logboek. Een ander wifi-netwerk kies je via de hotspot <i>Warmtepomp Fallback Hotspot</i>: verbind ermee en ga naar <span class="num">http://192.168.4.1/wifi</span>.</p>
+    </div>
+  </details>
+</section>
+</main>
+<div class="opslaanbalk" id="opslaanbalk" hidden><span id="opslaan-tekst"></span><button class="knop" type="button" data-opslaan>Wijzigingen opslaan</button><button class="knop licht" type="button" id="opslaan-terug">Terugzetten</button></div>
+<footer id="voet">Gegevens worden elke 2 seconden ververst.</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="v-kast" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131D36"/><stop offset="1" stop-color="#0B1223"/></linearGradient>
+    <linearGradient id="v-tank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF4D6D"/><stop offset=".55" stop-color="#B05BD0"/><stop offset="1" stop-color="#4F8CFF"/></linearGradient>
+    <linearGradient id="v-vloer-w" gradientUnits="userSpaceOnUse" x1="0" y1="427" x2="0" y2="557"><stop offset="0" stop-color="#FF4D6D"/><stop offset="1" stop-color="#4F8CFF"/></linearGradient>
+    <linearGradient id="v-vloer-k" gradientUnits="userSpaceOnUse" x1="0" y1="427" x2="0" y2="557"><stop offset="0" stop-color="#4F8CFF"/><stop offset="1" stop-color="#FFA94D"/></linearGradient>
+  </defs>
+</svg>
+<template id="schema-svg">
+<svg viewBox="0 0 1200 618" role="img" aria-label="Schema van de installatie: bron, warmtepomp, boiler en vloerverwarming">
+  <!-- bron: vier kleine bronnen naast elkaar, samen op één aanvoer en één retour -->
+  <rect class="kast" x="24" y="118" width="250" height="396" rx="18"/>
+  <text class="lbl" x="46" y="156">Bron</text>
+  <text class="sub" x="46" y="177">4 bronnen in 1, glycol</text>
+  <text class="sub" x="46" y="194">elk met een eigen</text>
+  <text class="sub" x="46" y="211">afsluiter</text>
+  <path class="water" d="M44 468 q13 -8 26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0"/>
+  <path class="water" d="M44 484 q13 -8 26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0"/>
+  <path class="water" d="M44 500 q13 -8 26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0 t26 0"/>
+  <g class="seg bronk" data-seg="bron">
+    <path class="buis" d="M520 424 H74"/><path class="stroom" d="M520 424 H74"/>
+    <path class="buis" d="M74 424 V252"/><path class="stroom" d="M74 424 V252"/>
+    <path class="buis" d="M124 424 V252"/><path class="stroom" d="M124 424 V252"/>
+    <path class="buis" d="M174 424 V252"/><path class="stroom" d="M174 424 V252"/>
+    <path class="buis" d="M224 424 V252"/><path class="stroom" d="M224 424 V252"/>
+    <path class="buis" d="M74 252 H520"/><path class="stroom" d="M74 252 H520"/>
+    <rect class="bronbuis" x="63" y="292" width="22" height="92" rx="11"/>
+    <rect class="bronbuis" x="113" y="292" width="22" height="92" rx="11"/>
+    <rect class="bronbuis" x="163" y="292" width="22" height="92" rx="11"/>
+    <rect class="bronbuis" x="213" y="292" width="22" height="92" rx="11"/>
+  </g>
+  <!-- elke bron heeft een eigen afsluiter met een rode vlinderhendel -->
+  <g class="kraan" transform="translate(74 272) rotate(90) scale(.78)"><path d="M-11 -8 L0 0 L-11 8Z M11 -8 L0 0 L11 8Z"/><path class="vlinder" d="M0 0 V-11 M0 -11 l-9 -6 v12 z M0 -11 l9 -6 v12 z"/></g>
+  <g class="kraan" transform="translate(124 272) rotate(90) scale(.78)"><path d="M-11 -8 L0 0 L-11 8Z M11 -8 L0 0 L11 8Z"/><path class="vlinder" d="M0 0 V-11 M0 -11 l-9 -6 v12 z M0 -11 l9 -6 v12 z"/></g>
+  <g class="kraan" transform="translate(174 272) rotate(90) scale(.78)"><path d="M-11 -8 L0 0 L-11 8Z M11 -8 L0 0 L11 8Z"/><path class="vlinder" d="M0 0 V-11 M0 -11 l-9 -6 v12 z M0 -11 l9 -6 v12 z"/></g>
+  <g class="kraan" transform="translate(224 272) rotate(90) scale(.78)"><path d="M-11 -8 L0 0 L-11 8Z M11 -8 L0 0 L11 8Z"/><path class="vlinder" d="M0 0 V-11 M0 -11 l-9 -6 v12 z M0 -11 l9 -6 v12 z"/></g>
+  <text class="mini" x="74" y="406" text-anchor="middle" dx="-19">1</text>
+  <text class="mini" x="124" y="406" text-anchor="middle" dx="-19">2</text>
+  <text class="mini" x="174" y="406" text-anchor="middle" dx="-19">3</text>
+  <text class="mini" x="224" y="406" text-anchor="middle" dx="-19">4</text>
+
+  <!-- vloerverwarming: de kast staat onder de leidingen, zodat de verdeler zichtbaar is -->
+  <rect class="kast" x="960" y="302" width="216" height="292" rx="18"/>
+  <text class="lbl" x="982" y="352">Vloerverwarming</text>
+  <text class="sub" x="982" y="370">verdeler met 6 groepen</text>
+  <text class="vloerw" x="982" y="391" data-vloer-t1></text>
+  <text class="sub" x="982" y="408" data-vloer-t2></text>
+  <!-- retour van boiler en vloer (onder de aanvoer getekend) -->
+  <g class="seg koud" data-seg="rb"><path class="buis" d="M960 184 H930 V562"/><path class="stroom" d="M960 184 H930 V562"/></g>
+  <g class="seg koud" data-seg="rf"><path class="buis" d="M1152 562 H930"/><path class="stroom" d="M1152 562 H930"/><rect class="dop k" x="986" y="567" width="10" height="9" rx="2.5"/><rect class="dop k" x="1014" y="567" width="10" height="9" rx="2.5"/><rect class="dop k" x="1042" y="567" width="10" height="9" rx="2.5"/><rect class="dop k" x="1070" y="567" width="10" height="9" rx="2.5"/><rect class="dop k" x="1098" y="567" width="10" height="9" rx="2.5"/><rect class="dop k" x="1126" y="567" width="10" height="9" rx="2.5"/></g>
+  <g class="seg koud" data-seg="rc"><path class="buis" d="M930 562 H840 V424 H740"/><path class="stroom" d="M930 562 H840 V424 H740"/></g>
+  <!-- aanvoer -->
+  <g class="seg warm" data-seg="a0"><path class="buis" d="M740 252 H850"/><path class="stroom" d="M740 252 H850"/></g>
+  <g class="seg warm" data-seg="ab"><path class="buis" d="M850 252 V112 H960"/><path class="stroom" d="M850 252 V112 H960"/></g>
+  <path class="halo" d="M916 422 H944"/>
+  <g class="seg warm" data-seg="af"><path class="buis" d="M850 252 H905 V422 H1152"/><path class="stroom" d="M850 252 H905 V422 H1152"/><rect class="dop w" x="986" y="408" width="10" height="9" rx="2.5"/><rect class="dop w" x="1014" y="408" width="10" height="9" rx="2.5"/><rect class="dop w" x="1042" y="408" width="10" height="9" rx="2.5"/><rect class="dop w" x="1070" y="408" width="10" height="9" rx="2.5"/><rect class="dop w" x="1098" y="408" width="10" height="9" rx="2.5"/><rect class="dop w" x="1126" y="408" width="10" height="9" rx="2.5"/></g>
+
+  <!-- warmtepomp -->
+  <rect class="kast" x="520" y="172" width="220" height="300" rx="18"/>
+  <rect class="wissel bronk" data-wissel="bron" x="531" y="240" width="9" height="196" rx="4.5"/>
+  <rect class="wissel warm" data-wissel="afgifte" x="720" y="240" width="9" height="196" rx="4.5"/>
+  <text class="lbl" x="560" y="212">Warmtepomp</text>
+  <text class="sub" x="560" y="231">Sirac, 8 kW</text>
+  <g class="comp" data-info="a3" data-comp transform="translate(630 338)">
+    <circle class="comp-ring" r="44"/>
+    <g class="rotor">
+      <circle r="32" fill="none" stroke="none"/>
+      <path d="M0 0 C8 -14 26 -17 31 -5 C20 -9 11 -3 0 0Z"/>
+      <path d="M0 0 C8 -14 26 -17 31 -5 C20 -9 11 -3 0 0Z" transform="rotate(120)"/>
+      <path d="M0 0 C8 -14 26 -17 31 -5 C20 -9 11 -3 0 0Z" transform="rotate(240)"/>
+    </g>
+    <circle r="5" fill="#0A1020" stroke="rgba(190,205,255,.5)"/>
+  </g>
+  <text class="sub" x="630" y="404" text-anchor="middle">compressor A3</text>
+  <text class="modus" x="630" y="432" text-anchor="middle" data-modus>—</text>
+
+  <!-- boiler -->
+  <rect class="kast" x="960" y="42" width="216" height="172" rx="18"/>
+  <text class="lbl" x="982" y="80">Boiler 300 l</text>
+  <text class="sub" x="982" y="152">laadt tot 52 °C</text>
+  <rect class="tank" x="1112" y="62" width="42" height="132" rx="21"/>
+  <rect class="tankvul" data-info="boiler" data-tank x="1116" y="66" width="34" height="124" rx="17"/>
+
+  <!-- vloerverwarming: de zes groepen -->
+  <g class="vloerlus" data-info="vloer" data-vloer><path data-lus="1" d="M991 427 V453 H1005 V479 H991 V505 H1005 V531 H991 V557"/><path data-lus="2" d="M1019 427 V453 H1033 V479 H1019 V505 H1033 V531 H1019 V557"/><path data-lus="3" d="M1047 427 V453 H1061 V479 H1047 V505 H1061 V531 H1047 V557"/><path data-lus="4" d="M1075 427 V453 H1089 V479 H1075 V505 H1089 V531 H1075 V557"/><path data-lus="5" d="M1103 427 V453 H1117 V479 H1103 V505 H1117 V531 H1103 V557"/><path data-lus="6" d="M1131 427 V453 H1145 V479 H1131 V505 H1145 V531 H1131 V557"/></g>
+  <!-- C9b: stelmotoren op de retour; groen = open, gele stip = stroom -->
+  <g class="stelm" data-info="g1" data-stelm="1" transform="translate(991 585)"><rect x="-8" y="-6" width="16" height="12" rx="3"/><circle r="2.6"/></g><g class="stelm" data-info="g2" data-stelm="2" transform="translate(1019 585)"><rect x="-8" y="-6" width="16" height="12" rx="3"/><circle r="2.6"/></g><g class="stelm" data-info="g3" data-stelm="3" transform="translate(1047 585)"><rect x="-8" y="-6" width="16" height="12" rx="3"/><circle r="2.6"/></g><g class="stelm" data-info="g4" data-stelm="4" transform="translate(1075 585)"><rect x="-8" y="-6" width="16" height="12" rx="3"/><circle r="2.6"/></g><g class="stelm" data-info="g5" data-stelm="5" transform="translate(1103 585)"><rect x="-8" y="-6" width="16" height="12" rx="3"/><circle r="2.6"/></g><g class="stelm" data-info="g6" data-stelm="6" transform="translate(1131 585)"><rect x="-8" y="-6" width="16" height="12" rx="3"/><circle r="2.6"/></g>
+
+  <!-- broncircuit: kraan, filter 1, kraan, bronpomp A1 -->
+  <g class="kraan" data-kraan="1" transform="translate(312 252)"><path d="M-11 -8 L0 0 L-11 8Z M11 -8 L0 0 L11 8Z"/><path class="hendel" d="M0 0 V-13 M-6 -13 H6"/></g>
+  <g class="filter" data-info="f1" transform="translate(352 252)"><rect x="-12" y="-12" width="24" height="24" rx="5"/><path d="M-7 -2 L2 7 M-3 -7 L7 3 M-7 4 L-4 7 M3 -7 L7 -3"/></g>
+  <g class="kraan" data-kraan="1" transform="translate(392 252)"><path d="M-11 -8 L0 0 L-11 8Z M11 -8 L0 0 L11 8Z"/><path class="hendel" d="M0 0 V-13 M-6 -13 H6"/></g>
+  <text class="mini" x="352" y="287" text-anchor="middle">filter 1</text>
+  <g class="pomp" data-info="a1" data-pomp="a1" transform="translate(458 252)">
+    <circle r="17"/>
+    <g class="wiek"><circle r="12" fill="none" stroke="none"/>
+      <path d="M0 0 C3 -5 9 -7 11.5 -2 C7 -3.5 4 -1 0 0Z"/><path d="M0 0 C3 -5 9 -7 11.5 -2 C7 -3.5 4 -1 0 0Z" transform="rotate(120)"/><path d="M0 0 C3 -5 9 -7 11.5 -2 C7 -3.5 4 -1 0 0Z" transform="rotate(240)"/></g>
+  </g>
+  <text class="sub" x="458" y="213" text-anchor="middle">bronpomp A1</text>
+
+  <!-- afgifte: kraan, filter 2 (Y-filter), kraan in de retour; cv-pomp A2 in de aanvoer, voor de 3-wegklep -->
+  <g class="kraan" data-kraan="2" transform="translate(840 536) rotate(90)"><path d="M-11 -8 L0 0 L-11 8Z M11 -8 L0 0 L11 8Z"/><path class="hendel" d="M0 0 V-13 M-6 -13 H6"/></g>
+  <g class="filter" data-info="f2" transform="translate(840 496)"><rect x="-12" y="-12" width="24" height="24" rx="5"/><path d="M-7 -2 L2 7 M-3 -7 L7 3 M-7 4 L-4 7 M3 -7 L7 -3"/></g>
+  <g class="kraan" data-kraan="2" transform="translate(840 456) rotate(90)"><path d="M-11 -8 L0 0 L-11 8Z M11 -8 L0 0 L11 8Z"/><path class="hendel" d="M0 0 V-13 M-6 -13 H6"/></g>
+  <text class="mini" x="820" y="500" text-anchor="end">filter 2</text>
+  <g class="pomp" data-info="a2" data-pomp="a2" transform="translate(795 252)">
+    <circle r="17"/>
+    <g class="wiek"><circle r="12" fill="none" stroke="none"/>
+      <path d="M0 0 C3 -5 9 -7 11.5 -2 C7 -3.5 4 -1 0 0Z"/><path d="M0 0 C3 -5 9 -7 11.5 -2 C7 -3.5 4 -1 0 0Z" transform="rotate(120)"/><path d="M0 0 C3 -5 9 -7 11.5 -2 C7 -3.5 4 -1 0 0Z" transform="rotate(240)"/></g>
+  </g>
+  <text class="sub" x="795" y="289" text-anchor="middle">cv-pomp A2</text>
+
+  <!-- 3-wegklep A6 -->
+  <g class="klep" data-info="a6" data-klep transform="translate(850 252)">
+    <circle r="18"/>
+    <path class="w w-boiler" d="M-10 0 H0 V-10"/>
+    <path class="w w-vloer" d="M-10 0 H10"/>
+  </g>
+  <text class="sub" x="838" y="178" text-anchor="end">3-wegklep A6</text>
+  <text class="mini" x="838" y="195" text-anchor="end" data-klep-t></text>
+
+  <!-- meetpunten -->
+  <g class="chip" data-s="5" transform="translate(546 126)"><rect width="168" height="28" rx="14"/><g class="zon" transform="translate(20 14)"><circle r="3.7"/><path d="M0 -8.4 V-6.2 M0 6.2 V8.4 M-8.4 0 H-6.2 M6.2 0 H8.4 M-5.9 -5.9 L-4.4 -4.4 M4.4 4.4 L5.9 5.9 M-5.9 5.9 L-4.4 4.4 M4.4 -4.4 L5.9 -5.9"/></g><text class="cn" x="35" y="19">BUITEN S5</text><text class="cv" x="156" y="20" text-anchor="end">—</text></g>
+  <g class="chip" data-s="2" transform="translate(416 276)"><rect width="92" height="28" rx="14"/><text class="cn" x="13" y="19">S2</text><text class="cv" x="80" y="20" text-anchor="end">—</text></g>
+  <g class="chip" data-s="1" transform="translate(352 440)"><rect width="92" height="28" rx="14"/><text class="cn" x="13" y="19">S1</text><text class="cv" x="80" y="20" text-anchor="end">—</text></g>
+  <g class="chip" data-s="4" transform="translate(750 206)"><rect width="92" height="28" rx="14"/><text class="cn" x="13" y="19">S4</text><text class="cv" x="80" y="20" text-anchor="end">—</text></g>
+  <g class="chip" data-s="3" transform="translate(744 360)"><rect width="92" height="28" rx="14"/><text class="cn" x="13" y="19">S3</text><text class="cv" x="80" y="20" text-anchor="end">—</text></g>
+  <g class="chip" data-s="6" transform="translate(982 94)"><rect width="92" height="28" rx="14"/><text class="cn" x="13" y="19">S6</text><text class="cv" x="80" y="20" text-anchor="end">—</text></g>
+  <!-- bij een storing: waar je moet zoeken -->
+  <g data-foutlaag></g>
+</svg>
+</template>
+
+<script>
+"use strict";
+const $=(s,el=document)=>el.querySelector(s);
+const $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const PAGINAS=["overzicht","schema","bediening","grafieken","storingen","onderhoud","analyse","instellingen"];
+let S=null, logRegels=[], logFilter="alle", sim="live", ondRegels=[], verbindingFout=0;
+
+/* ---------- instellingen: betekenis en groepen ---------- */
+const VERD_NAAM=["Bad","Slaapkamer","Hobby","Kinderkamer","Woonkamer","Keuken"];
+const BASIS=[
+  {groep:"Boiler laden",uitleg:"De controller laadt de boiler op zonnestroom en, als hij 's avonds te koud is, in de nacht. Tijden in uren: 17,5 is half zes.",velden:[
+    {k:"zon_start_kw",n:"Zon: start bij teruglevering van",e:"kW",u:"Teruglevering die de P1-meter moet zien voordat het laden begint. Laden vraagt ongeveer 3,5 kW."},
+    {k:"zon_start_min",n:"Bij zon zo lang aaneengesloten laden",e:"min",u:"Zo lang moet de teruglevering boven de startgrens blijven voordat het laden begint."},
+    {k:"zon_stop_kw",n:"Zon: stop als de zon zakt onder",e:"kW",u:"Tijdens het laden telt de controller de 3,5 kW van het laden bij de teruglevering op. Is dat 5 minuten lager dan dit, dan stopt hij."},
+    {k:"zon_onder",n:"Zon: alleen als de boiler onder",e:"°C",u:"Boven deze temperatuur is laden op zon niet de moeite."},
+    {k:"avond_tijd",n:"Avondcheck om",e:"uur"},
+    {k:"avond_grens",n:"Avondcheck: 's nachts laden onder",e:"°C"},
+    {k:"nacht_van",n:"Nachtladen van",e:"uur"},
+    {k:"nacht_tot",n:"Nachtladen tot",e:"uur",u:"Is de boiler eerder klaar, dan stopt het laden ook eerder."}]},
+  {groep:"Onderhoud",velden:[
+    {k:"ond_interval",n:"Onderhoudsinterval",e:"mnd"},
+    {k:"ref_bron",n:"Referentiedruk bron",e:"bar"},
+    {k:"ref_wp",n:"Referentiedruk warmtepomp",e:"bar"},
+    {k:"ref_afgifte",n:"Referentiedruk afgifte",e:"bar"},
+    {k:"ref_boiler",n:"Referentiedruk boiler",e:"bar"},
+    {k:"druk_marge",n:"Waarschuwingsmarge",e:"bar",u:"Zoveel onder de referentie volgt een onderhoudsmelding."}]}
+];
+const GEAV=[
+  {groep:"Filters: grens temperatuurverschil",gevolg:"Te laag: vaak onterecht Filter schoonmaken. Te hoog: een vuil filter merk je laat.",velden:[
+    {k:"dt_bron_max",n:"Grens verschil bron (S2 − S1)",e:"K",u:"Bij de oplevering was het verschil 5,0 K. Komt het na 20 minuten draaien 15 minuten boven deze grens, dan volgt de taak Filter 1 schoonmaken."},
+    {k:"dt_afg_max",n:"Grens verschil afgifte (S4 − S3)",e:"K",u:"Bij de oplevering was het verschil 5,7 K. Daarboven volgt de taak Filter 2 schoonmaken."}]},
+  {groep:"Klussen",gevolg:"Te lang: vergeet je een klus af te ronden, dan blijft het huis langer koud.",velden:[
+    {k:"klus_max_min",n:"Klus: warmtepomp maximaal stil",e:"min",u:"Daarna breekt de controller de klus af en mag de warmtepomp weer."}]},
+  {groep:"Compressorruns en Analyse",gevolg:"Verkeerde waarde: de runs en de analyse tellen stops verkeerd als \"op de grens\". Aan de warmtepomp verandert niets.",velden:[
+    {k:"grens_aanvoer",n:"Grens aanvoer in de UVR",e:"°C",u:"Moet gelijk zijn aan functie 24, Maximale temp. opwekker (sinds 30 november 43 °C). Een run die tot op 0,5 graad van deze grens komt, telt als stop op de grens. Analyse begint ook met deze grens. Verandert niets aan de UVR."}]},
+  {groep:"Looptijden compressor",gevolg:"Te kort ingesteld: de compressor gaat vaak aan en uit en slijt sneller.",velden:[
+    {k:"vw_min_aan",n:"Verwarmen: minimaal aan",e:"min"},
+    {k:"vw_min_uit",n:"Verwarmen: minimaal uit",e:"min"},
+    {k:"vat_min_aan",n:"Boiler: minimaal aan",e:"min"},
+    {k:"vat_min_uit",n:"Boiler: minimaal uit",e:"min"}]},
+  {groep:"Verdeler (stelmotoren)",gevolg:"Verkeerde soort: de groepen gaan dicht als ze open horen te zijn. Zet eerst de soort goed en sluit pas daarna de stelmotoren aan.",velden:[
+    {k:"stel_soort",n:"Stelmotoren",keuze:[[0,"Geen"],[1,"NO (stroomloos open)"],[2,"NC (stroomloos dicht)"]],u:"Geen = alle uitgangen uit. Een NC-stelmotor op het rustcontact van een relais werkt als NO: kies dan NO."},
+    {k:"stel_altijd",n:"Groepen altijd open",vinkjes:"cijfers",opties:VERD_NAAM.map((n,i)=>[i+1,(i+1)+" "+n]),u:"Met regeling Woonkamer regelt de warmtepomp op de woonkamer, dus die hoort open te blijven. Met regeling Per kamer haal je 5 en 6 hier weg, anders kunnen die kleppen nooit dicht."},
+    {k:"stel_min_open",n:"Minimaal open groepen",u:"Er is geen bypass: zoveel groepen blijven altijd open. Bij Woonkamer aangevuld vanaf groep 6, bij Per kamer de koudste kamer eerst."},
+    {k:"stel_min_tijd",n:"Minimale tijd per stand",e:"min",u:"Dichtzetten pas zo lang na de vorige wissel; openen mag altijd meteen. Een stelmotor doet er ongeveer 4 minuten over. Standaard 30."},
+    {k:"testrun_dagen",n:"Testrun op",vinkjes:"bits",opties:[[1,"ma"],[2,"di"],[3,"wo"],[4,"do"],[5,"vr"],[6,"za"],[7,"zo"]],u:"Elke groep gaat dan 10 minuten de andere kant op, zodat de ventielen niet vastgaan. Geen vinkje = nooit."},
+    {k:"testrun_uur",n:"Testrun om",e:"uur"}]},
+  {groep:"Regeling per kamer",gevolg:"Zonder stelmotoren verandert Per kamer niets aan de warmtepomp: je ziet alleen wat elke klep zou doen. Valt Home Assistant weg of komen er te lang geen kamergegevens, dan regelt de woonkamer weer, zoals nu.",velden:[
+    {k:"regeling",n:"Regeling",keuze:[[0,"Woonkamer (zoals nu)"],[1,"Per kamer"]],u:"Woonkamer: alles zoals in C9b. Per kamer: elke kamer zet zijn eigen klep open of dicht, en de UVR krijgt de kamer met de grootste vraag. Dat laatste pas als er stelmotoren zijn ingesteld."},
+    {k:"kamer_marge_onder",n:"Klep open onder het doel min",e:"K",u:"Doel 20,5 en 0,2: de klep gaat open onder 20,3 °C."},
+    {k:"kamer_marge_boven",n:"Klep dicht boven het doel plus",e:"K",u:"Doel 20,5 en 0,2: de klep gaat dicht boven 20,7 °C."},
+    {k:"max_starts",n:"Te veel starts: meer dan",e:"per uur",u:"Start de compressor vaker, dan zet de controller er een groep bij open, de koudste kamer eerst. Na een uur rust gaat die weer dicht. 0 = uit."},
+    {k:"kamer_weg_min",n:"Kamergegevens te oud na",e:"min",u:"Komen er zo lang geen nieuwe kamergegevens uit Home Assistant, dan regelt de woonkamer weer."},
+    {k:"vocht_duur",n:"Vocht te hoog: melding na",e:"min",u:"Zo lang boven de vochtgrens van de kamer: melding 17 en de klep gaat open om te drogen. De melding gaat weg als het vocht 5 procent onder de grens zakt."}]},
+  {groep:"Buzzer 's nachts stil",gevolg:"Te ruim: je hoort een storing pas later. De led knippert wel gewoon.",velden:[
+    {k:"stil_van",n:"Buzzer stil van",e:"uur",u:"Handig als de controller bij de verdeler in de slaapkamer hangt, bijvoorbeeld 22 tot 7,5. Van en tot gelijk = nooit stil. De testknop werkt altijd."},
+    {k:"stil_tot",n:"Buzzer stil tot",e:"uur"}]},
+  {groep:"Netwerk en CoE",gevolg:"Verkeerd adres: de controller verliest de verbinding met de C.M.I. of de P1-meter.",velden:[
+    {k:"ip_cmi",n:"IP-adres C.M.I.",ip:1},
+    {k:"ip_p1",n:"IP-adres P1-meter",ip:1},
+    {k:"coe_node",n:"Nodenummer van de controller op de CAN-bus",u:"32, gekozen in stap C1. Het nummer moet vrij zijn op de CAN-bus (1, 5 en 50 zijn bezet). 0 = niets versturen."},
+    {k:"coe_poort",n:"CoE-poort",u:"5441 hoort bij CoE versie 1, zoals de C.M.I. nu staat."}]},
+  {groep:"Grenzen",gevolg:"Te ruim: Home Assistant kan dan een onlogische waarde naar de warmtepomp sturen.",velden:[
+    {k:"ruimte_min",n:"Laagste ruimtetemperatuur die HA mag vragen",e:"°C"},
+    {k:"ruimte_max",n:"Hoogste ruimtetemperatuur die HA mag vragen",e:"°C"},
+    {k:"koel_min",n:"Laagste aanvoer bij koelen",e:"°C",u:"Onder het dauwpunt condenseert er water op de vloer."}]},
+  {groep:"Wachttijden",gevolg:"Te kort: meldingen bij elke korte hapering. Te lang: je merkt een storing later op.",velden:[
+    {k:"wacht_ha",n:"Melding als Home Assistant weg is na",e:"min"},
+    {k:"wacht_cmi",n:"Melding als de C.M.I. weg is na",e:"min"}]}
+];
+const STORINGEN=[
+  [1,"Hoge druk","S2 onder −25 °C terwijl de compressor draait (waarschijnlijk drukschakelaar in serie met S2)","Doorstroming afgifte: kraan dicht, filter vuil, lucht of cv-pomp. Druk afgifte aflezen."],
+  [2,"Lage druk","S3 onder −30 °C terwijl de compressor draait (waarschijnlijk drukschakelaar in serie met S3)","Doorstroming bron: filter vuil, lucht, bronpomp of kraan dicht. Of de bron is te koud."],
+  [3,"Temperatuurverschil secundair te hoog","S4 − S3 meer dan 45 K","Te weinig doorstroming afgifte: filter, lucht, pomp of groepen dicht."],
+  [4,"Aanvoer secundair te hoog","S4 boven 62 °C","Te weinig doorstroming afgifte, of een te hoge wens."],
+  [5,"Retour secundair te hoog","S3 boven 57 °C","Te weinig doorstroming afgifte, of een te hoge wens."],
+  [6,"Temperatuurverschil primair te groot","S2 − S1 meer dan 14 K","Te weinig doorstroming bron: filter, lucht, bronpomp."],
+  [7,"Primaire uitgang te laag","S1 onder −6 °C","Bron te koud of te weinig doorstroming; kans op bevriezing. Glycol laten controleren."],
+  [8,"Temperatuurverschil bij koelen te hoog","S3 − S4 meer dan 15 K","Te weinig doorstroming bij koelen."],
+  [9,"Secundaire uitgang bij koelen te laag","S4 onder 5 °C","Kans op bevriezing van de warmtewisselaar; doorstroming en koelwens controleren."]
+];
+const ESPMELD=[
+  [10,"C.M.I. onbereikbaar","Langer dan de ingestelde wachttijd (nu 10 min) geen antwoord","3 korte piepjes"],
+  [11,"Home Assistant weggevallen","Langer dan de ingestelde wachttijd (nu 5 min) geen verbinding","2 korte piepjes"],
+  [12,"P1-meter onbereikbaar","2 minuten geen meting","geen"],
+  [13,"Onderhoud te laat","Het laatste onderhoud is langer dan het onderhoudsinterval geleden","geen"],
+  [14,"Filter 1 schoonmaken","Onderhoudstaak: het verschil over de bron (S2 − S1) blijft na 20 min draaien 15 min boven de grens","geen; de led knippert een dubbele heartbeat"],
+  [15,"Filter 2 schoonmaken","Onderhoudstaak: het verschil over de afgifte (S4 − S3) blijft na 20 min draaien 15 min boven de grens","geen; de led knippert een dubbele heartbeat"],
+  [16,"Kamersensor weg","Regeling per kamer: een kamer die regelt, stuurt geen temperatuur meer (sensor weg of batterij leeg). De klep gaat open.","geen; dubbele heartbeat"],
+  [17,"Luchtvochtigheid te hoog","Regeling per kamer: een kamer blijft langer dan de ingestelde tijd boven zijn vochtgrens. De klep gaat open om te drogen.","geen; dubbele heartbeat"],
+  [18,"Klep reageert niet","Regeling per kamer met stelmotoren: de klep staat 3 uur open, de compressor draaide minstens 30 min, maar de kamer werd geen 0,3 graad warmer","geen; dubbele heartbeat"]
+];
+const SOORT={v:"Verbinding",s:"Melding",r:"Regie",b:"Boiler",g:"Begrenzing",y:"Systeem",i:"Instelling",o:"Onderhoud"};
+// Begeleide klussen. Elke stap: titel, uitleg, af te vinken punten.
+const STILZETTEN={t:"Stilzetten",u:"De controller zet eerst de compressor uit en na 2 minuten de pomp. Wacht tot beide stil staan.",v:["De compressor en de pomp staan stil"],stil:1};
+const FILTERKLUS={
+  1:{t:"Filter 1 schoonmaken",waar:"Bij pomp A1, in het broncircuit (glycol), tussen twee ISO-T-kranen.",druk:"ref_bron",drukNaam:"bron",stappen:[
+    STILZETTEN,
+    {t:"Kranen dicht",u:"Filter 1 zit tussen twee ISO-T-kranen. Draai ze allebei dicht.",v:["ISO-T-kraan aan de ene kant van filter 1 is dicht","ISO-T-kraan aan de andere kant is dicht"]},
+    {t:"Filter schoonmaken",u:"Zet een bak of doek eronder: er komt glycol uit. Open het filterhuis, spoel de zeef schoon, controleer de afdichting en sluit het filterhuis weer. Vang de glycol op en gooi hem niet door de gootsteen.",v:["De zeef is schoon","Het filterhuis is weer dicht"]},
+    {t:"Nalopen en uitvoeren",u:"Draai de kranen weer open en ontlucht als dat nodig is. Lees de druk van de bron af. Met Uitvoeren zet de controller de pomp en de warmtepomp weer aan.",v:["Beide ISO-T-kranen staan weer open","Het filter is dicht","Er lekt niets","Er is ontlucht","Alles staat weer zoals het hoort"],eind:1}]},
+  2:{t:"Filter 2 schoonmaken",waar:"Bij pomp A2, in de afgifte (cv-water): een Y-filter met een kraan erboven en eronder.",druk:"ref_afgifte",drukNaam:"afgifte",stappen:[
+    STILZETTEN,
+    {t:"Kranen dicht",u:"Draai de kraan boven en de kraan onder het Y-filter dicht.",v:["Kraan boven het Y-filter is dicht","Kraan onder het Y-filter is dicht"]},
+    {t:"Filter schoonmaken",u:"Zet een bak of doek eronder: er komt water uit. Draai de dop van het Y-filter los, spoel de zeef schoon, controleer de afdichting en draai de dop weer vast.",v:["De zeef is schoon","De dop zit weer vast"]},
+    {t:"Nalopen en uitvoeren",u:"Draai de kranen weer open en ontlucht als dat nodig is. Lees de druk van de afgifte af. Met Uitvoeren zet de controller de pomp en de warmtepomp weer aan.",v:["Kraan boven en kraan onder staan weer open","Het filter is dicht","Er lekt niets","Er is ontlucht","Alles staat weer zoals het hoort"],eind:1}]}
+};
+const VERD_REDEN={h:"Home Assistant",a:"altijd open",m:"minimaal open",o:"testrun",t:"wacht op de minimale tijd",s:"start",
+  k:"kamer vraagt warmte",w:"kamer warm genoeg",u:"kamer staat uit",b:"bodemtemperatuur",v:"vocht te hoog",x:"kamersensor weg",p:"te veel starts",d:"dauwpunt te hoog"};
+const DRUK=[["ref_bron","Bron"],["ref_wp","Warmtepomp"],["ref_afgifte","Afgifte"],["ref_boiler","Boiler"]];
+const ONDSOORT={1:"Filter 1 schoongemaakt",2:"Filter 2 schoongemaakt",3:"Drukken gecontroleerd",4:"Onderhoud gedaan"};
+// Kanalen van de controller naar de UVR: [naam, signaal, uitgangsnummer van knoop 32]
+const KANALEN=[["D0","Home Assistant verbonden",1],["D1","Verwarmen toegestaan",2],["D2","Boiler laden nu",3],["D3","controller regelt de boiler (anders functie 30)",4],["D4","Koelvraag",5],["D5","Onderhoudsstand",6],["D6","Eenmalig laden (puls van 30 s)",7],["D7","Klus: compressor uit",8],["D8","Klus: bronpomp A1 uit",9],["D9","Klus: cv-pomp A2 uit",10]];
+// Plekken op het schema waar je bij een storing zoekt: [x, y, breedte, hoogte, wat je nakijkt]
+const PLEK={
+  f1:[292,228,120,48,"Filter 1 en de twee kranen ernaast: is het filter vuil, staan de kranen open?"],
+  a1:[434,228,48,48,"Bronpomp A1: draait hij, zit er lucht in?"],
+  bk:[58,258,190,28,"De afsluiters van de bronnen: staan ze alle vier open?"],
+  br:[56,288,186,100,"De bronnen zelf: te koud, of te weinig glycol."],
+  f2:[820,438,40,116,"Filter 2 en de kraan erboven en eronder: is het filter vuil, staan de kranen open?"],
+  a2:[771,228,48,48,"Cv-pomp A2: draait hij, zit er lucht in?"],
+  vd:[976,404,184,26,"De verdeler van de vloerverwarming: staan de groepen open?"],
+  k6:[826,228,48,48,"3-wegklep A6: staat hij in de goede stand?"],
+  s1:[348,436,100,36,"Voeler S1, naar de bron: hier is de storing gemeten."],
+  s2:[412,272,100,36,"Voeler S2, van de bron: hier is de storing gemeten."],
+  s3:[740,356,100,36,"Voeler S3, de retour: hier is de storing gemeten."],
+  s4:[746,202,100,36,"Voeler S4, de aanvoer: hier is de storing gemeten."]
+};
+// Per storing: de plekken, in de volgorde waarin je zoekt
+const ZOEK={1:["f2","a2","vd","k6"],2:["f1","a1","bk","br"],3:["f2","a2","vd","s4","s3"],4:["s4","a2","f2","vd"],5:["s3","a2","f2","vd"],
+  6:["f1","a1","bk","s2","s1"],7:["s1","br","f1","a1"],8:["f2","a2","vd","s3","s4"],9:["s4","a2","f2","vd"],
+  14:["f1","a1","bk"],15:["f2","a2","vd"]};
+const TAKEN={14:"Filter 1 schoonmaken",15:"Filter 2 schoonmaken"};
+let simFout=0;
+const RAS=["Auto","Normaal","Verlaagd","Standby"];
+// Voorbeelden voor het schema: geen echte metingen.
+const SIM={
+  verwarmen:{n:"Verwarmen",a1:1,a2:1,a3:1,a5:1,a6:0,s1:3.1,s2:7.4,s3:29.8,s4:34.6,s5:4.5,s6:47.2},
+  boiler:{n:"Boiler laden",a1:1,a2:1,a3:1,a5:1,a6:1,s1:2.6,s2:7.1,s3:44.1,s4:49.8,s5:4.5,s6:46.5},
+  koelen:{n:"Koelen",a1:1,a2:1,a3:1,a5:0,a6:0,s1:16.2,s2:12.8,s3:21.3,s4:17.5,s5:27.4,s6:48.9},
+  stil:{n:"Stilstand",a1:0,a2:0,a3:0,a5:1,a6:0,s1:8.9,s2:9.0,s3:24.2,s4:24.5,s5:6.0,s6:47.0}
+};
+
+/* ---------- hulpjes ---------- */
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function nl(x,d){return Number(x).toLocaleString("nl-NL",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function duur(s){
+  if(s<0)return "nooit";
+  if(s<60)return s+" s";
+  if(s<3600)return Math.floor(s/60)+" min";
+  if(s<86400)return Math.floor(s/3600)+" u "+Math.floor(s%3600/60)+" min";
+  return Math.floor(s/86400)+" d "+Math.floor(s%86400/3600)+" u";
+}
+async function post(pad,data){
+  const d=Object.assign({},data);const t=adminSleutel();if(t)d.t=t;
+  const r=await fetch(pad,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded","X-WP":"1"},body:new URLSearchParams(d)});
+  if(r.status===401&&pad!=="/api/login"){adminWeg("Je bent niet (meer) ingelogd als admin. Log opnieuw in.");}
+  if(!r.ok)throw new Error(r.status);
+  return r;
+}
+
+/* ---------- navigatie ---------- */
+function toonPagina(){
+  let p=(location.hash||"#overzicht").slice(1);
+  const venster=p==="venster";
+  document.body.classList.toggle("venster",venster);
+  if(venster){p="schema";document.title="Schema warmtepomp"}
+  if(!PAGINAS.includes(p))p="overzicht";
+  PAGINAS.forEach(n=>{$("#p-"+n).hidden=n!==p});
+  $$("nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+p));
+  $$("nav a[aria-current]").forEach(a=>a.setAttribute("aria-current","page"));
+  if(p==="storingen"){haalLog();haalRuns()}
+  if(p==="grafieken")haalHistorie();
+  if(p==="onderhoud")haalOnderhoud();
+  if(p==="analyse")anHaalInregel();
+  window.scrollTo(0,0);
+  meerKnoppen();
+}
+
+/* ---------- schema ---------- */
+function bouwSchema(){
+  const t=$("#schema-svg");
+  $$("[data-schema]").forEach(el=>{
+    const veeg=document.createElement("p");veeg.className="veeg";veeg.textContent="Veeg opzij voor het hele schema.";el.appendChild(veeg);
+    const doek=document.createElement("div");doek.className="doek";doek.appendChild(t.content.cloneNode(true));el.appendChild(doek);
+    const onder=document.createElement("div");onder.className="onder";
+    onder.innerHTML='<span class="links"><span class="pil" data-schema-pil>Live</span><span data-schema-status></span></span>'+
+      '<span class="keuze" role="group" aria-label="Weergave van het schema"><button type="button" data-sim="live">Live</button>'+
+      Object.entries(SIM).map(([k,v])=>'<button type="button" data-sim="'+k+'">'+v.n+'</button>').join("")+'</span>';
+    onder.innerHTML='<span class="links">'+onder.querySelector(".links").innerHTML+'</span><span class="rechts">'+onder.querySelector(".keuze").outerHTML+
+      '<select class="kies" data-simfout aria-label="Voorbeeld van een storing op het schema"><option value="0">Storing tonen…</option>'+
+      STORINGEN.map(([c,n])=>'<option value="'+c+'">'+c+": "+esc(n)+'</option>').join("")+
+      Object.entries(TAKEN).map(([c,n])=>'<option value="'+c+'">'+c+": "+esc(n)+' (onderhoudstaak)</option>').join("")+'</select></span>';
+    const lijst=document.createElement("div");lijst.className="foutlijst";lijst.hidden=true;lijst.setAttribute("data-foutlijst","");
+    el.appendChild(lijst);
+    el.appendChild(onder);
+  });
+  $$("[data-sim]").forEach(b=>b.addEventListener("click",()=>{sim=b.dataset.sim;tekenSchema();}));
+  $$("[data-simfout]").forEach(k=>k.addEventListener("change",()=>{simFout=+k.value;tekenSchema();}));
+}
+// Live: de gegevens van de UVR (zodra die pompen en temperaturen doorgeeft). Anders het gekozen voorbeeld.
+function schemaStand(){
+  if(sim!=="live")return SIM[sim];
+  const u=S&&S.uvr;return u&&u.a1!=null?u:null;
+}
+function tekenSchema(){
+  const d=schemaStand(), k=S&&S.klus;
+  const dicht=k&&k.fase===1&&k.stap>=1?k.nr:0;   // tijdens een klus staan de kranen bij dat filter dicht
+  const bron=!!(d&&d.a1)&&dicht!==1, sec=!!(d&&d.a2)&&dicht!==2, comp=!!(d&&d.a3);
+  const boiler=!!(d&&d.a6), koel=comp&&!d.a5;
+  const modus=!d?"geen gegevens":!comp?"uit":boiler?"boiler laden":koel?"koelen":"verwarmen";
+  const aanv=koel?"koud":"warm", ret=koel?"lauw":"koud";
+  $$("[data-schema]").forEach(el=>{
+    const q=s=>el.querySelector(s);
+    const seg=(n,aan,kl)=>{const g=q('[data-seg="'+n+'"]');g.classList.toggle("aan",aan);if(kl){g.classList.remove("warm","koud","lauw");g.classList.add(kl)}};
+    seg("bron",bron);
+    seg("a0",sec,aanv);seg("ab",sec&&boiler,aanv);seg("af",sec&&!boiler,aanv);
+    seg("rb",sec&&boiler,ret);seg("rf",sec&&!boiler,ret);seg("rc",sec,ret);
+    q('[data-pomp="a1"]').classList.toggle("aan",bron);
+    q('[data-pomp="a2"]').classList.toggle("aan",sec);
+    q("[data-comp]").classList.toggle("aan",comp);
+    const m=q("[data-modus]");m.textContent=modus;m.classList.toggle("aan",comp);
+    const wa=q('[data-wissel="afgifte"]');
+    q('[data-wissel="bron"]').classList.toggle("aan",comp);wa.classList.toggle("aan",comp);
+    wa.classList.remove("warm","koud");wa.classList.add(aanv);
+    const kl=q("[data-klep]");kl.classList.toggle("naar-boiler",!!d&&boiler);kl.classList.toggle("naar-vloer",!!d&&!boiler);
+    q("[data-klep-t]").textContent=d?(boiler?"naar de boiler":"naar de vloer"):"";
+    const vl=q("[data-vloer]");vl.classList.toggle("aan",sec&&!boiler);vl.classList.toggle("koel",koel);
+    {const x=(sim==="live"&&S&&S.uvrx)||{}, c=(S&&S.coe)||{}, gm=x.km!=null?x.km:c.a5, gw=x.gk!=null?x.gk:c.a1;
+     q("[data-vloer-t1]").textContent=sim!=="live"?"":(gm!=null?"kamer "+nl(gm,1)+"°":"")+(gw!=null?"  ·  doel "+nl(gw,1)+"°":"");
+     q("[data-vloer-t2]").textContent=sim==="live"&&x.ga!=null?"aanvoer doel "+nl(x.ga,1)+"°":"";}
+    q("[data-tank]").classList.toggle("aan",sec&&boiler);
+    el.querySelectorAll("[data-kraan]").forEach(x=>x.classList.toggle("dicht",+x.dataset.kraan===dicht));
+    for(let i=1;i<=6;i++)q('[data-s="'+i+'"] .cv').textContent=d&&d["s"+i]!=null?nl(d["s"+i],1)+"°":"—";
+    const pil=q("[data-schema-pil]");
+    pil.textContent=sim==="live"?"Live":"Simulatie";pil.className="pil"+(sim==="live"?(d?"":" grijs"):" sim");
+    q("[data-schema-status]").textContent=dicht?"Klus bezig: de kranen bij filter "+dicht+" staan dicht.":
+      sim!=="live"?"Voorbeeld van "+SIM[sim].n.toLowerCase()+", geen echte meting.":
+      d?"Gegevens van de UVR.":"Geen gegevens van de UVR: de controller heeft al 20 minuten niets van de C.M.I. ontvangen.";
+    el.querySelectorAll("[data-sim]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sim===sim));
+    // storing: waar zoeken
+    const echt=((S&&S.meldingen)||[]).filter(x=>ZOEK[x.c]);
+    const code=simFout||(echt.length?echt[0].c:0), laag=q("[data-foutlaag]"), lijst=q("[data-foutlijst]"), kies=q("[data-simfout]");
+    kies.value=simFout;kies.classList.toggle("actief",!!simFout);
+    if(!code){laag.innerHTML="";lijst.hidden=true;lijst.innerHTML="";}
+    else{
+      const taak=!!TAKEN[code], naam=taak?TAKEN[code]:((STORINGEN.find(x=>x[0]===code)||[])[1]||""), pl=ZOEK[code];
+      lijst.classList.toggle("taak",taak);
+      laag.innerHTML=pl.map((k,i)=>{const[x,y,w,h]=PLEK[k];
+        return '<g class="foutplek'+(taak?' taak':'')+'"><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10"/><circle cx="'+x+'" cy="'+y+'" r="11"/><text x="'+x+'" y="'+(y+4.5)+'">'+(i+1)+'</text></g>'}).join("");
+      const meer=echt.filter(x=>x.c!==code);
+      const dr=(S&&S.door)||{}, meting=code===14?dr.taak_bron:code===15?dr.taak_afgifte:null, grens=code===14?dr.grens_bron:dr.grens_afgifte;
+      const soort=(taak?"onderhoudstaak ":"storing ")+code+", "+naam.toLowerCase();
+      lijst.innerHTML="<div class='kop'>"+esc(simFout?"Voorbeeld: "+soort:soort[0].toUpperCase()+soort.slice(1))+"</div>"+
+        (taak&&!simFout&&meting!=null?"<div>Het verschil was <b>"+nl(meting,1)+" K</b>, de grens is "+nl(grens,1)+" K. Er stroomt te weinig door; meestal is het filter vuil. Start daarna de klus op de pagina Onderhoud.</div>":"")+
+        "<div class='zacht'>"+(simFout?"Dit is geen echte storing. Zo ziet het schema eruit als deze storing optreedt. ":"")+"Zoek op deze plekken, in deze volgorde:</div>"+
+        "<ol>"+pl.map((k,i)=>"<li><i>"+(i+1)+"</i><span>"+esc(PLEK[k][4])+"</span></li>").join("")+"</ol>"+
+        (!simFout&&meer.length?"<p class='klein zacht' style='margin:8px 0 0'>Er is ook: "+meer.map(x=>"storing "+x.c+" ("+esc(x.t)+")").join(", ")+".</p>":"");
+      lijst.hidden=false;
+    }
+  });
+  const rij=[["A1","Bronpomp","a1"],["A2","Cv-pomp (afgifte)","a2"],["A3","Compressor","a3"],["A4","Krukasverwarming","a4"],["A5","4-wegklep: aan = verwarmen, uit = koelen","a5"],["A6","3-wegklep: aan = naar de boiler","a6"],
+    ["S1","Naar de bron","s1"],["S2","Van de bron","s2"],["S3","Retour naar de warmtepomp","s3"],["S4","Aanvoer","s4"],["S5","Buiten","s5"],["S6","Boiler","s6"],["RAS","Stand van de RAS in de woonkamer","ras"]];
+  $("#schema-tabel").innerHTML=rij.map(([c,b,kk])=>{
+    let v="—";
+    if(kk==="ras"){if(d&&d.ras!=null)v=esc(RAS[d.ras]||"Onbekend ("+d.ras+")")}
+    else if(d&&d[kk]!=null)v=kk[0]==="a"?"<span class='aanuit "+(d[kk]?"aan":"uit")+"'>"+(d[kk]?"aan":"uit")+"</span>":nl(d[kk],1)+" °C";
+    return "<tr><td><b>"+c+"</b></td><td>"+esc(b)+"</td><td class='num'>"+v+(sim!=="live"&&v!=="—"?" <span class='zacht klein'>(voorbeeld)</span>":"")+"</td></tr>";
+  }).join("");
+}
+
+/* ---------- status ---------- */
+function stip(el,staat){el.className="stip"+(staat?" "+staat:"")}
+function wifiKwaliteit(r){return r>=-55?["uitstekend",4]:r>=-67?["goed",3]:r>=-75?["matig",2]:["slecht",1]}
+// [kleur, tekst]; voor de eerste controle grijs "Wordt gecontroleerd"
+function cmiRegel(s){
+  if(!s.cmi.ingesteld)return ["","Geen IP-adres ingesteld"];
+  const u=s.uvr, c=s.coe;
+  if(!s.cmi.ok){
+    if(s.cmi.getest===false)return ["","Wordt gecontroleerd…"];
+    if(u)return ["fout","Wacht op CoE: laatste "+duur(u.leeftijd_s)+" geleden (de C.M.I. stuurt elke 5 min)"];
+    return ["fout","Geen antwoord; controleer het IP-adres"];
+  }
+  const t=s.cmi.via==="coe"&&u?"CoE ontvangen "+duur(u.leeftijd_s)+" geleden, "+u.pakketten+" keer sinds de herstart":"Webpagina antwoordt";
+  if(c&&c.reden&&c.reden!=="geen wifi")return ["let",t+". Versturen lukt niet: "+esc(c.reden)];
+  return ["ok",t];
+}
+function uvrRegel(s){
+  const u=s.uvr, c=s.coe;
+  if(!u)return ["UVR","","Nog geen storingsstatus via CoE. Stel in de C.M.I. de CoE-uitgangen naar deze controller in (stap C5a)."+(s.coe_vreemd?" Er kwamen wel "+s.coe_vreemd+" pakketten binnen van een ander adres.":"")];
+  if(!u.vers)return ["UVR","let","Storingsstatus verouderd: laatste CoE "+duur(u.leeftijd_s)+" geleden"];
+  const n=[0,1,2,3,4,5,6,7,8].filter(i=>u.storingen>>i&1).length;
+  return ["UVR",n?"fout":"ok",(n?n+" storing"+(n>1?"en":"")+" actief":"Geen storingen")+(c&&c.leeftijd_s>=0?". Signalen naar de UVR verstuurd "+duur(c.leeftijd_s)+" geleden":"")];
+}
+function p1Regel(s){
+  if(!s.p1.ingesteld)return ["","Geen IP-adres ingesteld"];
+  if(s.p1.ok)return ["ok","Meting van "+duur(s.p1.leeftijd_s)+" geleden"];
+  return s.p1.getest===false?["","Wordt gecontroleerd…"]:["fout","Geen meting; controleer het IP-adres en de lokale API"];
+}
+function toonCoeTest(s){
+  const el=$("#coe-test-uit"), c=s.coe;
+  if(!el||!c)return;
+  const t=c.test, inp=$("#coe-test-w"), loopt=!!t&&t.leeftijd_s>=0;
+  $("#coe-stop-knop").disabled=!loopt;
+  // invoerveld volgt de laatst verstuurde waarde, tot je er zelf in typt
+  if(t&&!inp.dataset.aangeraakt&&document.activeElement!==inp)inp.value=nl(t.w,1);
+  if(loopt){
+    el.className="klein";
+    el.textContent="Test loopt. Verstuurd "+(t.leeftijd_s<5?"zojuist":duur(t.leeftijd_s)+" geleden")+": "+nl(t.w,1)+" °C op analoog "+t.a_nr+", digitaal "+t.d_nr+" "+(t.d?"aan":"uit")+", node "+c.node+" naar "+s.inst.ip_cmi+"."+(c.reden&&c.reden!=="geen wifi"?" Nu: "+c.reden+".":"");
+    return;
+  }
+  if(c.reden&&c.reden!=="geen wifi"){el.className="klein meld-fout";el.textContent="Versturen lukt niet: "+c.reden+".";return}
+  el.className="klein zacht";el.textContent="Er loopt geen test. Na het stoppen houdt de UVR de laatste waarde vast tot zijn eigen time-out.";
+}
+// Bediening: wat Home Assistant nu vraagt (H4)
+function toonBediening(s){
+  const c=s.coe||{}, b=s.bed||{}, ja=(v,a,u)=>"<b class='aanuit "+(v?"aan":"uit")+"'>"+(v?a:u)+"</b>";
+  const x=s.uvrx||{}, gm=x.km!=null?x.km:c.a5, gw=x.gk!=null?x.gk:c.a1;
+  $("#b-gemeten").innerHTML=gm==null?"—":nl(gm,1)+"<small>°C</small>";
+  $("#b-gewenst").innerHTML=gw==null?"—":nl(gw,1)+"<small>°C</small>";
+  $("#b-gemeten-wat").textContent="Gemeten"+(x.km!=null?" (UVR)":c.a5!=null?" (van HA)":"");
+  $("#b-gewenst-wat").textContent="Gewenst"+(x.gk!=null?" (UVR)":c.a1!=null?" (van HA)":"");
+  $("#b-aanv-gew").innerHTML=x.ga==null?"—":nl(x.ga,1)+"<small>°C</small>";
+  $("#b-laadtot").innerHTML=nl(x.f4!=null?x.f4:52,0)+"<small>°C</small>";
+  $("#b-woon-uit").innerHTML="Verwarmen toegestaan: "+ja(b.verwarmen,"ja","nee")+". Vakantie: "+ja(b.vakantie,"aan","uit")+"."+
+    (c.a5==null?" <span class='zacht'>Home Assistant stuurt nu geen meting.</span>":"")+
+    ((s.kam||{}).uvr&&(s.kam||{}).leid?" Regeling per kamer: de UVR krijgt nu <b>"+esc(kamNaam(s,s.kam.leid-1))+"</b>, de kamer met de grootste vraag.":"");
+  $("#b-boiler-uit").innerHTML="Signaal naar de UVR (D2): "+ja(b.laadt,"aan","uit")+". De UVR laadt nu: "+ja((s.boil||{}).echt,"ja","nee")+".";
+  const s6=s.uvr&&s.uvr.vers?s.uvr.s6:null;
+  $("#b-s6").innerHTML=s6==null?"—":nl(s6,1)+"<small>°C</small>";
+  const bo=s.boil||{}, i=s.inst||{}, tijd=u=>{const m=Math.round((+u||0)*60);return String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+  const REDEN={m:"met de hand (één keer laden)",h:"Home Assistant vraagt het",z:"zonnestroom",n:"nachtladen na de avondcheck"};
+  const een=$("#b-een");een.disabled=!!bo.hand;een.textContent=bo.hand?"Laadt één keer…":"Boiler één keer laden";
+  const regels=[
+    ["Controller regelt de boiler",bo.regie?"ok":bo.schakelaar?"let":"uit",bo.regie?"Ja (D3 aan)":!bo.schakelaar?"Nee: de schakelaar Boiler regelen door de controller staat uit; de UVR laadt op functie 30":bo.klok<0?"Nee: de klok is nog niet bekend":"Nee: de boiler (S6) is niet bekend; de UVR laadt op functie 30"],
+    ["Nu laden",b.laadt?"ok":"uit",(b.laadt?"Ja: "+(REDEN[bo.reden]||"minimale looptijd"):"Nee")+(bo.onderbr?". Zonneladen onderbroken door bewolking; laadt door als de zon terugkomt":"")],
+    ["Avondcheck "+tijd(i.avond_tijd),bo.gekeken?(bo.nodig?"let":"ok"):"uit",bo.gekeken?(bo.avond_s6==null?"Boiler onbekend: vannacht laden":"Boiler "+nl(bo.avond_s6,1)+" °C: vannacht "+(bo.nodig?"laden":"niet laden")):"Nog niet gedaan vandaag (grens "+nl(i.avond_grens,0)+" °C)"],
+    ["Nachtladen",bo.nacht?"ok":"uit",tijd(i.nacht_van)+"–"+tijd(i.nacht_tot)+(bo.nacht?", loopt nu":"")]
+  ];
+  $("#b-boiler-lijst").innerHTML=regels.map(([n,st,u])=>"<li><span class='stip "+st+"'></span><span class='naam'>"+n+"</span><span class='uitleg'>"+u+"</span></li>").join("");
+  // C9: verdeler
+  const vd=s.verd||{soort:0,oef:0,g:[]};
+  c10Zones(s);
+  $("#verd-uitleg").textContent=vd.soort
+    ?"Stelmotoren "+(vd.soort===1?"NO (stroomloos open)":"NC (stroomloos dicht)")+". "+((s.kam||{}).pk?"Elke kamer vraagt zelf; de controller":"Open of dicht vraagt Home Assistant; de controller houdt de woonkamer open,")+" houdt genoeg groepen open en wacht na een wissel."+(vd.oef?" Testrun bezig: groep "+vd.oef+".":"")
+    :"Geen stelmotoren: alle groepen staan open. Instellen bij Instellingen, Geavanceerd, Verdeler.";
+}
+function toonKanalen(s){
+  const c=s.coe;if(!c||c.dig==null)return;
+  const waar=(soort,nr)=>soort+" "+nr;
+  $("#kanaal-tabel").innerHTML=KANALEN.map(([k,n,nr])=>{const aan=c.dig>>(nr-1)&1;
+    return "<tr><td><b>"+k+"</b></td><td>"+n+"</td><td><span class='aanuit "+(aan?"aan":"uit")+"'>"+(aan?"aan":"uit")+"</span></td><td>"+waar("digitaal",nr)+"</td></tr>"}).join("")+
+    "<tr><td><b>A1</b></td><td>Gewenste ruimtetemperatuur (van HA"+((s.kam||{}).uvr?"; nu de kamer met de grootste vraag":"")+")</td><td class='num'>"+nl(c.a1,1)+" °C</td><td>"+waar("analoog",1)+"</td></tr>"+
+    "<tr><td><b>A2</b></td><td>Laagste aanvoer bij koelen (instelling)</td><td class='num'>"+nl(c.a2,1)+" °C</td><td>"+waar("analoog",2)+"</td></tr>"+
+    "<tr><td><b>A5</b></td><td>Gemeten ruimtetemperatuur (van HA"+((s.kam||{}).uvr?"; nu de kamer met de grootste vraag":"")+")</td><td class='num'>"+(c.a5==null?"<span class='zacht'>niet verstuurd</span>":nl(c.a5,1)+" °C")+"</td><td>"+waar("analoog",5)+"</td></tr>";
+}
+function verwerkStatus(){
+  const s=S;
+  stip($("#l-ha"),s.ha.ok?"ok":"fout");
+  const cmi=cmiRegel(s), p1=p1Regel(s);
+  stip($("#l-cmi"),cmi[0]);
+  stip($("#l-p1"),p1[0]);
+
+  const v=[
+    ["Netwerk",s.wifi?"ok":"fout",s.wifi?"Verbonden met "+esc(s.ssid)+", signaal "+wifiKwaliteit(s.rssi)[0]:"Geen wifi"],
+    ["Home Assistant",s.ha.ok?"ok":"fout",s.ha.ok?"Verbonden":"Niet verbonden sinds "+duur(s.ha.weg_s)],
+    ["C.M.I.",cmi[0],cmi[1]],
+    uvrRegel(s),
+    ["P1-meter",p1[0],p1[1]]
+  ];
+  $("#verbindingen").innerHTML=v.map(([n,st,u])=>"<li><span class='stip "+st+"'></span><span class='naam'>"+n+"</span><span class='uitleg'>"+u+"</span></li>").join("");
+
+  if(s.p1.ok){
+    const w=s.p1.w, terug=w<0;
+    $("#w-p1").innerHTML=(Math.abs(w)>=1000?nl(Math.abs(w)/1000,2)+"<small>kW</small>":nl(Math.abs(w),0)+"<small>W</small>");
+    $("#w-p1").classList.toggle("p1-terug",terug);
+    $("#w-p1-wat").textContent=terug?"Teruglevering":"Afname van het net";
+  }else{$("#w-p1").textContent="—";$("#w-p1-wat").textContent="P1-meter"}
+  const u=s.uvr;
+  $("#w-ras").textContent=u&&u.ras!=null?(RAS[u.ras]||"Onbekend ("+u.ras+")"):"—";
+  [["w-buiten","s5"],["w-boiler","s6"],["w-aanvoer","s4"]].forEach(([id,k])=>{
+    $("#"+id).innerHTML=u&&u[k]!=null?nl(u[k],1)+"<small>°C</small>":"—";
+  });
+  $("#e-ip").textContent=s.ip||"—";
+  if(s.wifi){const [w,n]=wifiKwaliteit(s.rssi);
+    $("#e-wifi").innerHTML="<span class='balken' aria-hidden='true'>"+[1,2,3,4].map(i=>"<i"+(i<=n?" class='aan'":"")+"></i>").join("")+"</span>"+w[0].toUpperCase()+w.slice(1);
+    $("#e-ssid").textContent="Wifi "+s.ssid+", "+String(s.rssi).replace("-","−")+" dBm";
+  }else{$("#e-wifi").textContent="—";$("#e-ssid").textContent="Wifi"}
+  $("#e-up").textContent=duur(s.up);
+  $("#e-versie").textContent=s.versie;
+  toonCoeTest(s);
+  toonKanalen(s);
+  toonOnderhoud(s);
+
+  // meldingen
+  const m=s.meldingen||[];
+  const tel=$("#tel-meld");tel.hidden=!m.length;tel.textContent=m.length;
+  const open=m.filter(x=>!x.ack);
+  $("#melding-balk").innerHTML=m.length?m.map(x=>
+    "<div class='melding' role='alert'><span class='code'>Code "+x.c+"</span><b>"+esc(x.t)+"</b><span class='ruimte zacht klein'>sinds "+duur(x.sinds_s)+(x.ack?", bevestigd":"")+"</span>"+
+    (ZOEK[x.c]?"<a class='knop licht' href='#schema'>Waar zoeken?</a>":"")+
+    (x.ack?"":"<button class='knop' data-actie='ack'>Bevestigen</button>")+"</div>").join(""):"";
+  toonBediening(s);
+  $("#actief").innerHTML=m.length?"":"<p class='vlak'>Er zijn geen meldingen. De blauwe led flitst elke 3 seconden.</p>";
+  void open;
+
+  // instellingen: alleen velden zonder focus bijwerken
+  $$("[data-k]").forEach(inp=>{
+    if(document.activeElement===inp||inp.dataset.bezig||inp.classList.contains("gewijzigd"))return;
+    const val=s.inst[inp.dataset.k];
+    if(val===undefined||val===null)return;
+    inp.value=inp.classList.contains("ip")?val:String(val).replace(".",",");
+  });
+  zetVinkjes();
+  $("#drukken").innerHTML=[["ref_bron","Bron"],["ref_wp","Warmtepomp"],["ref_afgifte","Afgifte"],["ref_boiler","Boiler"]].map(([k,n])=>
+    "<div class='waarde'><div class='getal num'>"+(s.inst[k]!=null?nl(s.inst[k],1):"—")+"<small>bar</small></div><div class='wat'>"+n+"</div></div>").join("")+
+    "<div class='waarde'><div class='getal num'>"+(s.inst.druk_marge!=null?nl(s.inst.druk_marge,1):"—")+"<small>bar</small></div><div class='wat'>Marge</div></div>";
+  werkGewijzigdBij();
+  $("#voet").textContent="Bijgewerkt "+new Date().toLocaleTimeString("nl-NL")+". De controller draait "+duur(s.up)+".";
+  tekenSchema();
+  c8Status(s);
+}
+async function haalStatus(){
+  try{
+    const r=await fetch("/api/status",{cache:"no-store"});
+    if(!r.ok)throw new Error(r.status);
+    S=await r.json();verbindingFout=0;verwerkStatus();
+  }catch(e){
+    verbindingFout++;
+    if(verbindingFout>=3)$("#voet").textContent="Geen verbinding met de controller. De pagina probeert het elke 2 seconden opnieuw.";
+  }
+}
+
+/* ---------- instellingen ---------- */
+function veldHtml(v){
+  const ip=!!v.ip, st="<span class='bewaard' aria-live='polite'></span>", ui=v.u?"<span class='uitleg'>"+esc(v.u)+"</span>":"";
+  if(v.keuze)return "<div class='veld'><label for='i-"+v.k+"'>"+esc(v.n)+"</label><span class='invoer'><select id='i-"+v.k+"' data-k='"+v.k+"' class='keuze'>"+
+    v.keuze.map(([w,t])=>"<option value='"+w+"'>"+esc(t)+"</option>").join("")+"</select>"+st+"</span>"+ui+"</div>";
+  if(v.vinkjes)return "<div class='veld'><label>"+esc(v.n)+"</label><span class='invoer'><input type='hidden' id='i-"+v.k+"' data-k='"+v.k+"' data-code='"+v.vinkjes+"' class='vinkwaarde'>"+st+"</span>"+
+    "<div class='vinkjes' role='group' aria-label='"+esc(v.n)+"'>"+v.opties.map(([w,t])=>"<label class='vink'><input type='checkbox' data-vink='"+v.k+"' value='"+w+"'>"+esc(t)+"</label>").join("")+"</div>"+ui+"</div>";
+  return "<div class='veld'><label for='i-"+v.k+"'>"+esc(v.n)+"</label><span class='invoer'><input id='i-"+v.k+"' data-k='"+v.k+"' class='num"+(ip?" ip":"")+"' inputmode='"+(ip?"decimal":"decimal")+"' autocomplete='off'><span class='eenheid'>"+(v.e||"")+"</span><span class='bewaard' aria-live='polite'></span></span>"+(v.u?"<span class='uitleg'>"+esc(v.u)+"</span>":"")+"</div>";
+}
+function groepHtml(g){
+  return "<div class='groep'><h2>"+esc(g.groep)+"</h2>"+(g.uitleg?"<p class='klein zacht' style='margin-top:-4px'>"+esc(g.uitleg)+"</p>":"")+(g.gevolg?"<p class='gevolg'>"+esc(g.gevolg)+"</p>":"")+"<div class='vlak'>"+g.velden.map(veldHtml).join("")+"</div></div>";
+}
+/* Vinkjes: "cijfers" = de nummers achter elkaar (56 = 5 en 6), "bits" = bit 0 voor optie 1. */
+function vinkCode(code,lijst){return code==="bits"?lijst.reduce((a,n)=>a|(1<<(n-1)),0):Number(lijst.sort((a,b)=>a-b).join("")||0)}
+function vinkLijst(code,w){w=Math.round(Number(w)||0);const l=[];
+  if(code==="bits"){for(let n=1;n<=7;n++)if(w>>(n-1)&1)l.push(n)}else String(w).split("").forEach(c=>{const n=+c;if(n>=1&&n<=9&&!l.includes(n))l.push(n)});return l}
+function zetVinkjes(){
+  $$("input.vinkwaarde").forEach(inp=>{const l=vinkLijst(inp.dataset.code,inp.value);
+    $$("[data-vink='"+inp.dataset.k+"']").forEach(c=>c.checked=l.includes(+c.value))});
+}
+/* Wijzigingen worden pas bewaard met "Wijzigingen opslaan" (of Enter in een veld). */
+function waardeVan(inp){
+  let v=inp.value.trim();
+  if(!inp.classList.contains("ip"))v=v.replace(",",".");
+  return v;
+}
+function isGewijzigd(inp){
+  if(!S)return false;
+  const nu=S.inst[inp.dataset.k];
+  if(nu===undefined||nu===null)return false;
+  const v=waardeVan(inp);
+  return inp.classList.contains("ip")?v!==String(nu):Number(v)!==Number(nu)||v==="";
+}
+function werkGewijzigdBij(){
+  const lijst=$$("[data-k]").filter(isGewijzigd);
+  $$("[data-k]").forEach(inp=>{
+    const g=lijst.includes(inp), uit=inp.parentElement.querySelector(".bewaard");
+    inp.classList.toggle("gewijzigd",g);
+    if(g&&!uit.classList.contains("fout")){uit.textContent="Gewijzigd";uit.classList.add("gewijzigd")}
+    else if(!g&&uit.classList.contains("gewijzigd")){uit.textContent="";uit.classList.remove("gewijzigd")}
+  });
+  $$("[data-opslaan]").forEach(b=>b.disabled=!lijst.length);
+  $("#opslaanbalk").hidden=!lijst.length;
+  $("#opslaan-tekst").textContent=lijst.length===1?"1 wijziging is nog niet opgeslagen.":lijst.length+" wijzigingen zijn nog niet opgeslagen.";
+  return lijst;
+}
+async function opslaan(){
+  const lijst=werkGewijzigdBij();
+  if(!lijst.length)return;
+  // eerst alles controleren
+  let fout=false;
+  lijst.forEach(inp=>{
+    const v=waardeVan(inp), uit=inp.parentElement.querySelector(".bewaard");
+    let f="";
+    if(inp.classList.contains("ip")){if(v!==""&&!/^(\d{1,3}\.){3}\d{1,3}$/.test(v))f="Geen IP-adres"}
+    else if(v===""||isNaN(Number(v)))f="Geen getal";
+    uit.classList.toggle("fout",!!f);if(f){uit.classList.remove("gewijzigd");uit.textContent=f;fout=true}
+  });
+  if(fout){$("#opslaan-tekst").textContent="Niet opgeslagen: verbeter eerst de rood gemarkeerde velden.";return}
+  $$("[data-opslaan]").forEach(b=>{b.disabled=true;b.textContent="Opslaan…"});
+  const verstuurd=[];
+  for(const inp of lijst){
+    const v=waardeVan(inp), uit=inp.parentElement.querySelector(".bewaard");
+    inp.dataset.bezig=1;
+    try{await post("/api/set",{k:inp.dataset.k,v:v});verstuurd.push([inp,v])}
+    catch(e){uit.classList.remove("gewijzigd");uit.classList.add("fout");uit.textContent="Niet opgeslagen"}
+  }
+  // De controller ververst zijn status elke 2 s: wacht tot de nieuwe waarden erin staan (hoogstens 6 s).
+  for(let p=0;p<12;p++){
+    await new Promise(r=>setTimeout(r,500));
+    await haalStatus();
+    if(S&&S.inst&&verstuurd.every(([inp,v])=>inp.classList.contains("ip")?S.inst[inp.dataset.k]===v:Number(S.inst[inp.dataset.k])===Number(v)))break;
+  }
+  verstuurd.forEach(([inp,v])=>{
+    delete inp.dataset.bezig;
+    const uit=inp.parentElement.querySelector(".bewaard"), nu=S.inst[inp.dataset.k];
+    uit.classList.remove("gewijzigd","fout");
+    if(!inp.classList.contains("ip")&&Number(nu)!==Number(v)){uit.textContent="Begrensd tot "+String(nu).replace(".",",");}
+    else uit.textContent="Opgeslagen";
+    inp.value=inp.classList.contains("ip")?nu:String(nu).replace(".",",");
+    setTimeout(()=>{if(uit.textContent.startsWith("Opgeslagen")||uit.textContent.startsWith("Begrensd"))uit.textContent=""},4000);
+  });
+  $$("[data-opslaan]").forEach(b=>b.textContent="Wijzigingen opslaan");
+  zetVinkjes();
+  werkGewijzigdBij();
+}
+function terugzetten(){
+  $$("[data-k]").forEach(inp=>{
+    const nu=S&&S.inst[inp.dataset.k];
+    if(nu!==undefined&&nu!==null)inp.value=inp.classList.contains("ip")?nu:String(nu).replace(".",",");
+    const uit=inp.parentElement.querySelector(".bewaard");uit.textContent="";uit.classList.remove("fout","gewijzigd");
+  });
+  zetVinkjes();
+  werkGewijzigdBij();
+}
+function bouwInstellingen(){
+  $("#basis").innerHTML=BASIS.map(groepHtml).join("");
+  $("#geav").innerHTML=GEAV.map(groepHtml).join("");
+  $$("[data-k]").forEach(inp=>{
+    inp.addEventListener("input",()=>{const u=inp.parentElement.querySelector(".bewaard");u.classList.remove("fout");werkGewijzigdBij()});
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();opslaan()}});
+  });
+  $$("[data-vink]").forEach(c=>c.addEventListener("change",()=>{
+    const k=c.dataset.vink, inp=$("#i-"+k), l=$$("[data-vink='"+k+"']").filter(x=>x.checked).map(x=>+x.value);
+    inp.value=String(vinkCode(inp.dataset.code,l));inp.parentElement.querySelector(".bewaard").classList.remove("fout");werkGewijzigdBij();
+  }));
+  $$("select[data-k]").forEach(sel=>sel.addEventListener("change",()=>werkGewijzigdBij()));
+  $$("[data-opslaan]").forEach(b=>b.addEventListener("click",opslaan));
+  $("#opslaan-terug").addEventListener("click",terugzetten);
+  window.addEventListener("beforeunload",e=>{if(werkGewijzigdBij().length){e.preventDefault();e.returnValue=""}});
+}
+
+/* ---------- onderhoud ---------- */
+function datum(d){return d>0?new Date(d*86400000).toLocaleDateString("nl-NL",{day:"numeric",month:"long",year:"numeric"}):""}
+// Knop die je twee keer moet aanklikken. Geeft true bij de tweede klik.
+function tweeKeer(b){
+  if(b.classList.contains("zeker")){b.classList.remove("zeker");if(b.dataset.tekst)b.textContent=b.dataset.tekst;return true}
+  b.classList.add("zeker");b.dataset.tekst=b.textContent;b.textContent="Klik nog een keer";
+  setTimeout(()=>{if(b.classList.contains("zeker")){b.classList.remove("zeker");b.textContent=b.dataset.tekst}},4000);
+  return false;
+}
+function ondUitslag(r){
+  if(r.s===3)return r.u===2?"Te laag":"In orde";
+  if(r.s===4)return "";
+  return {1:"Geslaagd",2:"Niet geslaagd",3:"Afgebroken",4:"Klaar, zonder status van de UVR"}[r.u]||"";
+}
+function ondDruk(r){
+  const d=r.d.map((v,i)=>v==null?null:DRUK[i][1].toLowerCase()+" "+nl(v,1)).filter(Boolean);
+  return d.length?d.join(", ")+" bar":"";
+}
+function ondDatum(r){return r.e?new Date(r.e*1000).toLocaleString("nl-NL",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"datum onbekend"}
+async function haalOnderhoud(){
+  try{const r=await fetch("/api/onderhoud",{cache:"no-store"});if(!r.ok)return;ondRegels=(await r.json()).regels;tekenOndLog()}catch(_){}
+}
+function tekenOndLog(){
+  $("#ond-tabel").innerHTML=ondRegels.length?ondRegels.map(r=>"<tr><td class='num'>"+ondDatum(r)+"</td><td><b>"+(ONDSOORT[r.s]||"")+"</b></td><td"+(r.u===2||r.u===3?" class='laag'":"")+">"+ondUitslag(r)+"</td><td class='num'>"+ondDruk(r)+"</td><td>"+esc(r.t)+"</td></tr>").join(""):
+    "<tr><td colspan='5' class='zacht'>Nog geen onderhoud vastgelegd.</td></tr>";
+  $("#ond-download").disabled=!ondRegels.length;
+  meerKnoppen();
+}
+function ondDownload(){
+  const regels=["Onderhoudslogboek warmtepomp, opgehaald "+new Date().toLocaleString("nl-NL"),""]
+    .concat(ondRegels.map(r=>[ondDatum(r),ONDSOORT[r.s],ondUitslag(r),ondDruk(r),r.t].filter(Boolean).join(" | ")));
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["﻿"+regels.join("\r\n")+"\r\n"],{type:"text/plain;charset=utf-8"}));
+  a.download="onderhoudslogboek-warmtepomp.txt";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+/* drukken vastleggen */
+function drukWaarden(){
+  return [0,1,2,3].map(i=>{const t=$("#dr-"+i).value.trim().replace(",",".");if(t==="")return null;const v=Number(t);return isFinite(v)&&v>=0&&v<=6?v:NaN});
+}
+function drukKlaar(){const w=drukWaarden();$("#druk-opslaan").disabled=w.some(v=>Number.isNaN(v))||w.every(v=>v===null)}
+async function drukOpslaan(){
+  const w=drukWaarden(), uit=$("#druk-advies");
+  if(!S||w.some(v=>Number.isNaN(v))||w.every(v=>v===null))return;
+  try{await post("/api/actie",{a:"druk_log:"+w.map(v=>v===null?"":v.toFixed(2)).join(";")})}
+  catch(_){uit.innerHTML="<li>Niet vastgelegd. Controleer de verbinding met de controller.</li>";return}
+  const i=S.inst, laag=w.map((v,k)=>v!==null&&v<i[DRUK[k][0]]-i.druk_marge);
+  const li=["<li class='goed'>Vastgelegd in het onderhoudslogboek."+(laag.some(Boolean)?"":" Alle ingevulde drukken zijn in orde.")+"</li>"];
+  if(laag[0])li.push("<li><b>Bron te laag.</b> Laat de glycol bijvullen door een installateur. Bijvullen met alleen water verdunt de glycol en verlaagt de vorstbescherming. Kijk ook of er ergens glycol lekt.</li>");
+  const cv=[1,2,3].filter(k=>laag[k]).map(k=>DRUK[k][1]);
+  if(cv.length)li.push("<li><b>"+cv.join(" en ")+" te laag.</b> Vul het cv-water bij via de vulkraan tot de referentiedruk en ontlucht daarna. Zakt de druk vaker, laat dan het expansievat nakijken en zoek naar een lek.</li>");
+  uit.innerHTML=li.join("");
+  [0,1,2,3].forEach(k=>{$("#dr-"+k).value=""});drukKlaar();
+  setTimeout(haalOnderhoud,700);
+}
+function bouwOnderhoud(){
+  [0,1,2,3].forEach(k=>{const inp=$("#dr-"+k);inp.addEventListener("input",drukKlaar);
+    inp.addEventListener("keydown",e=>{if(e.key==="Enter"&&!$("#druk-opslaan").disabled){e.preventDefault();drukOpslaan()}})});
+  $("#druk-opslaan").addEventListener("click",drukOpslaan);
+  $("#ond-download").addEventListener("click",ondDownload);
+  $("#ond-gedaan").addEventListener("click",async e=>{
+    const b=e.currentTarget, uit=$("#ond-uit");
+    if(!tweeKeer(b))return;
+    try{
+      await post("/api/actie",{a:"ond_gedaan:"+$("#ond-notitie").value.trim()});
+      $("#ond-notitie").value="";uit.className="klein meld-ok";uit.textContent="Vastgelegd in het onderhoudslogboek.";
+      setTimeout(()=>{haalStatus();haalOnderhoud()},700);
+    }catch(_){uit.className="klein meld-fout";uit.textContent="Niet vastgelegd. Controleer de verbinding met de controller."}
+  });
+}
+let klusSleutel="";
+function toonOnderhoud(s){
+  const i=s.inst||{}, k=s.klus||{fase:0}, vandaag=s.tijd>1700000000?Math.floor(s.tijd/86400):0;
+  // jaarlijks onderhoud
+  const d=+i.dat_ond||0, mnd=+i.ond_interval||12, volgend=d?d+Math.round(mnd*30.44):0;
+  $("#ond-tekst").innerHTML=d?"Laatste onderhoud: <b>"+datum(d)+"</b>. Volgende: <b>"+datum(volgend)+"</b>"+(vandaag>volgend?" <span class='meld-fout'>(te laat)</span>":"")+".":
+    "Het laatste onderhoud is nog niet vastgelegd. Klik na het onderhoud op <b>Onderhoud gedaan</b>.";
+  [1,2].forEach(n=>{const dd=+i["dat_f"+n]||0;$("#f"+n+"-laatst").textContent=dd?"Laatst schoongemaakt: "+datum(dd)+".":"Nog niet via de controller schoongemaakt.";});
+  const dr=s.door||{};
+  [[1,dr.bron,dr.grens_bron,dr.f1,"5,0",dr.taak_bron],[2,dr.afgifte,dr.grens_afgifte,dr.f2,"5,7",dr.taak_afgifte]].forEach(([n,v,g,t,nul,tv])=>{
+    $("#f"+n+"-door").innerHTML=t?"<span class='laag'>Schoonmaken aanbevolen: het verschil was "+nl(tv,1)+" K, de grens is "+nl(g,1)+" K.</span>":
+      v!=null?"Doorstroming: verschil "+nl(v,1)+" K (bij oplevering "+nul+" K, grens "+nl(g,1)+" K).":
+      "<span class='zacht'>Doorstroming: nog geen meting. De controller meet na 20 minuten draaien, zodra de C.M.I. de temperaturen stuurt.</span>";});
+  DRUK.forEach(([sl],n)=>{const ref=i[sl];
+    $("#dr-ref-"+n).textContent=ref!=null?"Referentie "+nl(ref,1)+" bar; te laag onder "+nl(ref-i.druk_marge,1)+" bar.":""});
+  $$("[data-klus-start]").forEach(b=>{b.disabled=k.fase===1||k.fase===2;});
+  // actieve klus
+  const sleutel=[k.nr,k.fase,k.stap,k.afgebroken].join("/");
+  const el=$("#klus-actief");
+  if(sleutel!==klusSleutel){klusSleutel=sleutel;el.innerHTML=klusHtml(s,k);bindKlus(k);}
+  const r=$("#klus-rest");if(r&&k.rest_s>=0)r.textContent=Math.floor(k.rest_s/60)+":"+String(k.rest_s%60).padStart(2,"0");
+}
+function klusHtml(s,k){
+  if(k.fase===0&&k.afgebroken)return "<div class='vlak klus let'><h2>Klus afgebroken</h2><p>Controleer of alle kranen weer open staan, het filter dicht is en de warmtepomp weer aan staat.</p><div class='knoppen'><button class='knop' type='button' data-klus='klus_sluit'>Gecontroleerd</button></div></div>";
+  if(!k.fase)return "";
+  const def=FILTERKLUS[k.nr];if(!def)return "";
+  if(k.fase===2)return "<div class='vlak klus'><h2>"+def.t+": controle</h2><p>De controller let nog <b id='klus-rest' class='num'></b> minuten op storingen van de UVR."+(k.druk!=null?" Druk "+def.drukNaam+": "+nl(k.druk,1)+" bar.":"")+"</p><p class='klein zacht'>De buzzer blijft stil tot de controle klaar is. Storingen komen wel in het logboek.</p><div class='knoppen'><button class='knop licht' type='button' data-klus='klus_annuleer' data-zeker>Controle stoppen</button></div></div>";
+  if(k.fase===3)return "<div class='vlak klus"+(k.ok?"":" let")+"'><h2>"+def.t+"</h2><p class='"+(k.ok?"uitslag-ok":"uitslag-fout")+"'>"+esc(k.uitslag)+"</p>"+(k.druk!=null?"<p class='klein'>Druk "+def.drukNaam+": "+nl(k.druk,1)+" bar.</p>":"")+"<div class='knoppen'><button class='knop' type='button' data-klus='klus_sluit'>Sluiten</button></div></div>";
+  const st=def.stappen[Math.min(k.stap,def.stappen.length-1)], n=def.stappen.length, i=Math.min(k.stap,n-1);
+  const ref=s.inst[def.druk];
+  return "<div class='vlak klus'><p class='stapnr'>"+def.t+", stap "+(i+1)+" van "+n+"</p><h2>"+st.t+"</h2><p>"+st.u+"</p>"+(st.stil?"<ul class='lijst' id='klus-stil'></ul>":"")+
+    st.v.map((x,j)=>"<label class='vink'><input type='checkbox' data-vink='"+j+"'><span>"+x+"</span></label>").join("")+
+    (st.eind?"<div class='veld'><label for='klus-druk'>Druk "+def.drukNaam+"</label><span class='invoer'><input id='klus-druk' class='num' inputmode='decimal' autocomplete='off'><span class='eenheid'>bar</span></span><span class='uitleg'>Referentie "+(ref!=null?nl(ref,1):"—")+" bar. Is de druk meer dan de marge lager, dan meldt de controller dat er bijgevuld moet worden.</span></div>":"")+
+    "<div class='knoppen'>"+(i>0?"<button class='knop licht' type='button' data-klus-stap='"+(i-1)+"'>Vorige</button>":"")+
+    (st.eind?"<button class='knop' type='button' id='klus-uitvoeren' disabled>Uitvoeren</button>":"<button class='knop' type='button' data-klus-stap='"+(i+1)+"' id='klus-volgende' disabled>Volgende</button>")+
+    "<button class='knop gevaar' type='button' data-klus='klus_annuleer' data-zeker>Klus afbreken</button></div><p class='klein meld-fout' id='klus-fout' aria-live='polite'></p></div>";
+}
+function bindKlus(k){
+  const el=$("#klus-actief");
+  const klaar=()=>{
+    const alles=[...el.querySelectorAll("[data-vink]")].every(c=>c.checked);
+    const v=$("#klus-volgende");if(v)v.disabled=!alles;
+    const u=$("#klus-uitvoeren");
+    if(u){const d=parseFloat(($("#klus-druk").value||"").replace(",","."));u.disabled=!(alles&&isFinite(d)&&d>=0&&d<=6);}
+  };
+  el.querySelectorAll("input").forEach(x=>x.addEventListener("input",klaar));
+  el.querySelectorAll("[data-vink]").forEach(x=>x.addEventListener("change",klaar));
+  el.querySelectorAll("[data-klus-stap]").forEach(b=>b.addEventListener("click",()=>klusPost("klus_stap:"+b.dataset.klusStap)));
+  const u=$("#klus-uitvoeren");
+  if(u)u.addEventListener("click",()=>{const d=parseFloat($("#klus-druk").value.replace(",","."));klusPost("klus_klaar:"+d.toFixed(2));});
+}
+async function klusPost(a){
+  try{await post("/api/actie",{a});klusSleutel="";setTimeout(haalStatus,300);setTimeout(haalOnderhoud,900)}
+  catch(_){const f=$("#klus-fout");if(f)f.textContent="Dat lukte niet. Controleer de verbinding met de controller.";}
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-klus-start]");if(b&&!b.disabled){klusPost("klus_start:"+b.dataset.klusStart);window.scrollTo(0,0);return}
+  const c=e.target.closest("[data-klus]");if(!c)return;
+  if(c.hasAttribute("data-zeker")&&!c.classList.contains("zeker")){c.classList.add("zeker");c.dataset.tekst=c.textContent;c.textContent="Klik nog een keer";setTimeout(()=>{c.classList.remove("zeker");if(c.dataset.tekst)c.textContent=c.dataset.tekst},4000);return}
+  klusPost(c.dataset.klus);
+});
+
+/* ---------- CoE-test ---------- */
+async function coeTest(){
+  const inp=$("#coe-test-w"), uit=$("#coe-test-uit");
+  const v=parseFloat(inp.value.replace(",","."));
+  if(!isFinite(v)||v<-50||v>150){uit.className="klein meld-fout";uit.textContent="Vul een getal in tussen −50 en 150.";inp.focus();return}
+  try{await post("/api/actie",{a:"coe_test:"+v.toFixed(1)});uit.className="klein zacht";uit.textContent="Versturen…";setTimeout(haalStatus,600)}
+  catch(_){uit.className="klein meld-fout";uit.textContent="Dat lukte niet. Controleer de verbinding met de controller."}
+}
+function bouwCoeTest(){
+  $("#coe-test-knop").addEventListener("click",coeTest);
+  $("#coe-stop-knop").addEventListener("click",async()=>{
+    const uit=$("#coe-test-uit");
+    try{await post("/api/actie",{a:"coe_stop"});uit.className="klein zacht";uit.textContent="Stoppen…";setTimeout(haalStatus,600)}
+    catch(_){uit.className="klein meld-fout";uit.textContent="Dat lukte niet. Controleer de verbinding met de controller."}
+  });
+  $("#coe-test-w").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();coeTest()}});
+  $("#coe-test-w").addEventListener("input",e=>{e.target.dataset.aangeraakt="1"});
+}
+
+/* ---------- acties ---------- */
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-actie]");if(!b||b.disabled)return;
+  if(b.hasAttribute("data-zeker")&&!b.classList.contains("zeker")){
+    b.classList.add("zeker");b.dataset.tekst=b.textContent;b.textContent="Klik nog een keer";
+    setTimeout(()=>{b.classList.remove("zeker");if(b.dataset.tekst)b.textContent=b.dataset.tekst},4000);return;
+  }
+  if(b.dataset.tekst){b.textContent=b.dataset.tekst;b.classList.remove("zeker")}
+  try{await post("/api/actie",{a:b.dataset.actie});setTimeout(()=>{haalStatus();if(!$("#p-storingen").hidden)haalLog()},500)}
+  catch(_){alert("Dat lukte niet. Controleer de verbinding met de controller.")}
+});
+
+/* ---------- logboek ---------- */
+function bouwLogFilters(){
+  const f=[["alle","Alles"],...Object.entries(SOORT)];
+  $("#log-filters").innerHTML=f.map(([k,n])=>"<button class='filter' data-f='"+k+"' aria-pressed='"+(k===logFilter)+"'>"+n+"</button>").join("");
+  $$("#log-filters .filter").forEach(b=>b.addEventListener("click",()=>{logFilter=b.dataset.f;bouwLogFilters();tekenLog();}));
+}
+$("#log-zoek").addEventListener("input",()=>tekenLog());
+async function haalLog(){
+  try{const r=await fetch("/api/log",{cache:"no-store"});const d=await r.json();logRegels=d.regels.map(x=>({...x,nu:d.up}));tekenLog();}catch(_){}
+}
+async function haalRuns(){
+  try{const r=await fetch("/api/runs",{cache:"no-store"});tekenRuns(await r.json())}catch(_){}
+}
+function tekenRuns(d){
+  runsData=d;$("#runs-download").disabled=!d.runs.length;
+  $("#runs-grens").textContent=nl(d.grens,1).replace(",0","");
+  const g=v=>v===null||v===undefined?"–":nl(v,1)+" °C";
+  const STOP=["<span class='run-doel'>voor de grens</span>","<span class='run-grens'>op de grens</span>","<span class='run-boiler'>boiler</span>"];
+  const tijd=e=>e?new Date(e*1000).toLocaleString("nl-NL",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"tijd onbekend";
+  $("#runs-tabel").innerHTML=d.runs.length?d.runs.map(x=>"<tr><td class='num'>"+tijd(x.e)+"</td><td class='num'>"+duur(x.d)+"</td><td class='num'>"+g(x.m)+"</td><td class='num'>"+g(x.r)+"</td><td>"+(STOP[x.s]||"")+"</td></tr>").join(""):
+    "<tr><td colspan='5' class='zacht'>Nog geen runs sinds de herstart"+(d.bezig?"; er loopt er nu een":"")+".</td></tr>";
+  const dag=d.runs.filter(x=>x.e&&d.tijd-x.e<86400), vl=dag.filter(x=>x.s!==2), gr=vl.filter(x=>x.s===1);
+  const w=(v,e,n)=>"<div class='waarde'><div class='getal num'>"+v+(e?"<small>"+e+"</small>":"")+"</div><div class='wat'>"+n+"</div></div>";
+  $("#runs-samen").innerHTML=w(vl.length,"","starts vloer, laatste 24 uur")+
+    w(vl.length?Math.round(vl.reduce((s,x)=>s+x.d,0)/vl.length/60):"–","min","gemiddelde run")+
+    w(vl.length?Math.round(gr.length/vl.length*100):"–","%","stop op de grens")+
+    w(dag.length-vl.length,"","boilerruns")+
+    w(d.bezig?"ja":"nee","","compressor draait nu");
+  meerKnoppen();
+}
+/* Lange tabellen: venster met vaste hoogte, schuifbalk altijd zichtbaar, rechtsonder
+   groter of kleiner te slepen. De gekozen hoogte onthoudt de browser per tabel.
+   Past alles al in het venster, dan krimpt het mee (geen lege ruimte). */
+function vensterSleutel(w){const b=w.querySelector("tbody[id]");return b?"wp-venster-"+b.id:null}
+function vensters(){
+  const std=parseFloat(getComputedStyle(document.documentElement).fontSize)*(matchMedia("(max-width:560px)").matches?20:26);
+  $$(".tabel.lang").forEach(w=>{
+    if(!w.offsetParent)return;
+    const t=w.querySelector("table");if(!t)return;
+    let eigen=null;try{const k=vensterSleutel(w);eigen=k?parseFloat(localStorage.getItem(k)):null}catch(_){}
+    const h=eigen>0?eigen:std;
+    const kort=t.offsetHeight+16<=h;
+    w.classList.toggle("kort",kort);
+    if(kort)w.style.height="";else if(eigen>0&&!w.style.height)w.style.height=eigen+"px";
+  });
+}
+const meerKnoppen=vensters;
+document.addEventListener("pointerup",()=>{
+  $$(".tabel.lang").forEach(w=>{
+    if(!w.offsetParent||w.classList.contains("kort")||!w.style.height)return;
+    try{const k=vensterSleutel(w);if(k)localStorage.setItem(k,String(parseFloat(w.style.height)))}catch(_){}
+  });
+});
+window.addEventListener("resize",()=>vensters());
+/* CSV voor Excel: puntkomma, komma als decimaalteken, BOM voor de tekens. */
+function csvVeld(v){v=v===null||v===undefined?"":String(v);return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function csvDownload(naam,kop,rijen){
+  const tekst="﻿"+[kop].concat(rijen).map(r=>r.map(csvVeld).join(";")).join("\r\n")+"\r\n";
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([tekst],{type:"text/csv;charset=utf-8"}));
+  a.download=naam;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+function datumNaam(){const d=new Date(),z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+"_"+z(d.getHours())+z(d.getMinutes())}
+function csvTijd(e){if(!e)return "";const d=new Date(e*1000),z=n=>String(n).padStart(2,"0");return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())+" "+z(d.getHours())+":"+z(d.getMinutes())+":"+z(d.getSeconds())}
+const csvGetal=(v,d)=>v===null||v===undefined||!Number.isFinite(v)?"":v.toFixed(d).replace(".",",");
+let runsData=null;
+$("#log-download").addEventListener("click",()=>{
+  csvDownload("logboek-warmtepomp_"+datumNaam()+".csv",["tijd","soort","wat"],
+    logRegels.map(x=>[x.e?csvTijd(x.e):"ongeveer "+duur(x.nu-x.u)+" geleden",SOORT[x.s]||x.s,x.t]));
+});
+$("#runs-download").addEventListener("click",()=>{
+  if(!runsData)return;
+  const STOPT=["voor de grens","op de grens","boiler"];
+  csvDownload("compressorruns_"+datumNaam()+".csv",["start","duur (min)","hoogste aanvoer (°C)","retour bij stop (°C)","aanvoer bij stop (°C)","stop","grens (°C)"],
+    runsData.runs.map(x=>[csvTijd(x.e),csvGetal(x.d/60,1),csvGetal(x.m,1),csvGetal(x.r,1),csvGetal(x.a,1),STOPT[x.s]||"",csvGetal(runsData.grens,1)]));
+});
+function tekenLog(){
+  const zoek=$("#log-zoek").value.trim().toLowerCase();
+  const rijen=logRegels.filter(x=>(logFilter==="alle"||x.s===logFilter)&&(!zoek||(x.t+" "+(SOORT[x.s]||"")).toLowerCase().includes(zoek)));
+  $("#log-download").disabled=!logRegels.length;
+  $("#log-aantal").textContent=zoek||logFilter!=="alle"?rijen.length+" van "+logRegels.length+" regels":logRegels.length+" regels";
+  $("#log-tabel").innerHTML=rijen.length?rijen.map(x=>{
+    const t=x.e?new Date(x.e*1000).toLocaleString("nl-NL",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",second:"2-digit"}):duur(x.nu-x.u)+" geleden";
+    return "<tr><td class='num'>"+t+"</td><td>"+(SOORT[x.s]||x.s)+"</td><td>"+esc(x.t)+"</td></tr>";
+  }).join(""):"<tr><td colspan='3' class='zacht'>Geen regels"+(zoek?" met \""+esc(zoek)+"\"":"")+(logFilter==="alle"?"":" van deze soort")+".</td></tr>";
+  meerKnoppen();
+}
+
+/* ---------- grafieken: zie het C8-deel ---------- */
+/* ---------- vaste inhoud ---------- */
+function bouwVast(){
+  $("#storing-tabel").innerHTML=STORINGEN.map(([c,n,g,e])=>"<tr><td>"+patroon(c)+"</td><td><b>"+esc(n)+"</b></td><td>"+esc(g)+"</td><td>"+esc(e)+"</td></tr>").join("");
+  $("#esp-tabel").innerHTML=ESPMELD.map(([c,n,w,b])=>"<tr><td>"+patroon(c)+"</td><td><b>"+esc(n)+"</b></td><td>"+esc(w)+"</td><td>"+esc(b)+"</td></tr>").join("");
+  $("#klussen").innerHTML=[1,2].map(n=>{const k=FILTERKLUS[n];return "<div class='vlak'><h3 style='margin-top:0'>"+k.t+"</h3><p class='klein zacht' style='margin:0 0 8px'>"+k.waar+"</p><p class='klein' id='f"+n+"-laatst'></p><p class='klein' id='f"+n+"-door'></p><button class='knop' type='button' data-klus-start='"+n+"'>Starten</button></div>"}).join("")+
+    "<div class='vlak' id='druk-kaart'><h3 style='margin-top:0'>Drukken controleren</h3><p class='klein zacht' style='margin:0 0 4px'>Lees de manometers af en vul in wat je ziet. Een veld mag leeg blijven.</p>"+
+    DRUK.map(([,n],k)=>"<div class='veld'><label for='dr-"+k+"'>"+n+"</label><span class='invoer'><input id='dr-"+k+"' class='num' inputmode='decimal' autocomplete='off'><span class='eenheid'>bar</span></span><span class='uitleg' id='dr-ref-"+k+"'></span></div>").join("")+
+    "<div class='knoppen' style='margin-top:10px'><button class='knop' type='button' id='druk-opslaan' disabled>Vastleggen</button></div><ul class='advies' id='druk-advies' aria-live='polite'></ul></div>";
+}
+function patroon(c){
+  let h="<span class='code-patroon' title='Code "+c+"'><span class='num' style='min-width:1.4em'>"+c+"</span>";
+  if(c>=14)return h+"<i class='k hb'></i><i class='k hb'></i></span>";
+  for(let k=3;k>=0;k--)h+="<i class='"+((c>>k)&1?"l":"k")+"'></i>";
+  return h+"</span>";
+}
+
+/*@@ANALYSE_KERN@@*/
+/*@@ANALYSE_UI@@*/
+/*@@C8_UI@@*/
+/*@@C9_UI@@*/
+/*@@C10_UI@@*/
+
+/* ---------- start ---------- */
+bouwSchema();bouwVast();bouwInstellingen();bouwCoeTest();bouwOnderhoud();bouwLogFilters();bouwAnalyse();c8Start();
+$("#schema-venster").addEventListener("click",e=>{e.preventDefault();
+  if(!window.open(location.pathname+"#venster","wpschema","width=1000,height=620,menubar=no,toolbar=no"))location.hash="#venster";});
+window.addEventListener("hashchange",toonPagina);toonPagina();
+haalStatus();setInterval(haalStatus,2000);
+setInterval(()=>{if(!$("#p-storingen").hidden){haalLog();haalRuns()}if(!$("#p-onderhoud").hidden)haalOnderhoud()},10000);
+setInterval(()=>{if(!$("#p-grafieken").hidden)haalHistorie()},60000);
+window.addEventListener("resize",()=>{if(!$("#p-grafieken").hidden)tekenGrafieken()});
+</script>
+</body>
+</html>

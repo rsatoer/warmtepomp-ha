@@ -1,0 +1,272 @@
+<!-- ============================== BIJLAGEN ============================== -->
+<section class="deel">
+  <div class="groot">+</div>
+  <div class="wat">Achterin</div>
+  <h1>Bijlagen</h1>
+  <div class="lead">Om op te zoeken: alle instellingen, alle signalen, de pinnen per bord, de versies en de bestanden. Daarna de begrippenlijst en het register.</div>
+  {{DEELTOC:B}}
+</section>
+
+<section>
+  <h2 data-toc="A"><span class="nr">A</span>Alle instellingen</h2>
+  <p class="intro">Alle instellingen van de controller met standaard en bereik. "Website" is Instellingen; "Geavanceerd" en "Pinnen" zijn de geavanceerde instellingen en het venster Bord en pinnen. Met "HA" staat de instelling ook in Home Assistant, bij de configuratie van het apparaat.</p>
+  <table>
+    <thead><tr><th style="width:40%">Instelling</th><th class="num" style="width:13%">Standaard</th><th class="num" style="width:17%">Bereik</th><th>Waar</th></tr></thead>
+    <tbody>
+      <tr><td>Zon: start bij teruglevering van</td><td class="num">2,5 kW</td><td class="num">0,5–8</td><td>Website, HA</td></tr>
+      <tr><td>Bij zon zo lang aaneengesloten</td><td class="num">10 min</td><td class="num">1–60</td><td>Website, HA</td></tr>
+      <tr><td>Zon: stop als de zon zakt onder</td><td class="num">1,0 kW</td><td class="num">0–8</td><td>Website, HA</td></tr>
+      <tr><td>Zon: alleen als de boiler onder</td><td class="num">48 °C</td><td class="num">30–51</td><td>Website, HA</td></tr>
+      <tr><td>Avondcheck om</td><td class="num">17 uur</td><td class="num">12–23,5</td><td>Website, HA</td></tr>
+      <tr><td>Avondcheck: 's nachts laden onder</td><td class="num">45 °C</td><td class="num">30–51</td><td>Website, HA (zet slim laden)</td></tr>
+      <tr><td>Nachtladen van, tot</td><td class="num">2, 3 uur</td><td class="num">0–23,75</td><td>Website, HA (zet slim laden)</td></tr>
+      <tr><td>Onderhoudsinterval</td><td class="num">12 mnd</td><td class="num">1–36</td><td>Website, HA</td></tr>
+      <tr><td>Referentiedruk bron</td><td class="num">1,6 bar</td><td class="num">0–4</td><td>Website, HA</td></tr>
+      <tr><td>Referentiedruk warmtepomp, afgifte</td><td class="num">1,8 bar</td><td class="num">0–4</td><td>Website, HA</td></tr>
+      <tr><td>Referentiedruk boiler</td><td class="num">2,0 bar</td><td class="num">0–4</td><td>Website, HA</td></tr>
+      <tr><td>Waarschuwingsmarge</td><td class="num">0,3 bar</td><td class="num">0,1–1</td><td>Website, HA</td></tr>
+      <tr><td>Grens verschil bron</td><td class="num">8 K</td><td class="num">4–14</td><td>Geavanceerd, HA</td></tr>
+      <tr><td>Grens verschil afgifte</td><td class="num">9 K</td><td class="num">4–30</td><td>Geavanceerd, HA</td></tr>
+      <tr><td>Klus: warmtepomp maximaal stil</td><td class="num">120 min</td><td class="num">15–480</td><td>Geavanceerd, HA</td></tr>
+      <tr><td>Grens aanvoer in de UVR</td><td class="num">43 °C</td><td class="num">35–60</td><td>Geavanceerd, HA</td></tr>
+      <tr><td>Verwarmen: minimaal aan, uit</td><td class="num">15, 10 min</td><td class="num">5–60</td><td>Geavanceerd</td></tr>
+      <tr><td>Boiler: minimaal aan</td><td class="num">20 min</td><td class="num">5–90</td><td>Geavanceerd</td></tr>
+      <tr><td>Boiler: minimaal uit</td><td class="num">10 min</td><td class="num">5–60</td><td>Geavanceerd</td></tr>
+      <tr><td>Stelmotoren</td><td class="num">Geen</td><td class="num">Geen, NO, NC</td><td>Geavanceerd</td></tr>
+      <tr><td>Groepen altijd open</td><td class="num">5 en 6</td><td class="num">vinkjes</td><td>Geavanceerd</td></tr>
+      <tr><td>Minimaal open groepen</td><td class="num">2</td><td class="num">1–6</td><td>Geavanceerd</td></tr>
+      <tr><td>Minimale tijd per stand</td><td class="num">10 min</td><td class="num">0–60</td><td>Geavanceerd</td></tr>
+      <tr><td>Testrun op, om</td><td class="num">ma, 10 uur</td><td class="num">vinkjes, 0–23,75</td><td>Geavanceerd</td></tr>
+      <tr><td>Buzzer stil van, tot</td><td class="num">0, 0</td><td class="num">0–23,75</td><td>Geavanceerd, HA</td></tr>
+      <tr><td>IP-adres C.M.I.</td><td class="num">192.168.1.153</td><td class="num"></td><td>Geavanceerd</td></tr>
+      <tr><td>IP-adres P1-meter</td><td class="num">192.168.1.136</td><td class="num"></td><td>Geavanceerd</td></tr>
+      <tr><td>Nodenummer van de controller</td><td class="num">32</td><td class="num">0–62</td><td>Geavanceerd</td></tr>
+      <tr><td>CoE-poort</td><td class="num">5441</td><td class="num">1–65535</td><td>Geavanceerd</td></tr>
+      <tr><td>Laagste ruimtetemperatuur</td><td class="num">15 °C</td><td class="num">5–20</td><td>Geavanceerd</td></tr>
+      <tr><td>Hoogste ruimtetemperatuur</td><td class="num">25 °C</td><td class="num">18–28</td><td>Geavanceerd</td></tr>
+      <tr><td>Laagste aanvoer bij koelen</td><td class="num">18 °C</td><td class="num">16–22</td><td>Geavanceerd, HA</td></tr>
+      <tr><td>Melding als HA weg is na</td><td class="num">5 min</td><td class="num">1–60</td><td>Geavanceerd</td></tr>
+      <tr><td>Melding als de C.M.I. weg is na</td><td class="num">10 min</td><td class="num">2–60</td><td>Geavanceerd</td></tr>
+      <tr><td>Bord</td><td class="num">D1 Mini</td><td class="num">D1, DevKit, S3</td><td>Pinnen</td></tr>
+      <tr><td>Stelmotoren: uitgang aan bij</td><td class="num">Hoog</td><td class="num">Hoog, Laag</td><td>Pinnen</td></tr>
+      <tr><td>Pin buzzer, led, knop</td><td class="num">23, 2, 27</td><td class="num">veilige pinnen</td><td>Pinnen</td></tr>
+      <tr><td>Pin groep 1 tot en met 6</td><td class="num">16 tot 22</td><td class="num">veilige pinnen</td><td>Pinnen</td></tr>
+    </tbody>
+  </table>
+  <p class="zacht klein">Pin groep 1 tot en met 6: 16, 17, 18, 19, 21, 22. Een pin 0 is Geen. Tijden in uren met een komma: 0,25 is een kwartier.</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="B"><span class="nr">B</span>Signalen tussen controller en UVR</h2>
+  <p class="intro">Voor wie in TAPPS2 of op de C.M.I. werkt. De controller is knoop 32; de UVR leest zijn signalen als CAN-ingangen met een timeout van 10 minuten.</p>
+  <h3>Van de controller naar de UVR</h3>
+  <table>
+    <thead><tr><th style="width:9%">Signaal</th><th style="width:16%">CAN-ingang UVR</th><th>Betekenis</th><th style="width:32%">Gebruikt in de UVR</th></tr></thead>
+    <tbody>
+      <tr><td>D0</td><td>digitaal 1</td><td>Home Assistant verbonden</td><td>Kiest tussen Home Assistant en de RAS</td></tr>
+      <tr><td>D1</td><td>digitaal 2</td><td>Verwarmen toegestaan</td><td>Vrijgave verwarmen</td></tr>
+      <tr><td>D2</td><td>digitaal 3</td><td>Boiler laden nu</td><td>Blok 46, 48, functie 28</td></tr>
+      <tr><td>D3</td><td>digitaal 4</td><td>Controller regelt de boiler</td><td>Blok 46 tot en met 48; uit = functie 30</td></tr>
+      <tr><td>D4</td><td>digitaal 5</td><td>Koelvraag</td><td>Koelen (later)</td></tr>
+      <tr><td>D5</td><td>digitaal 6</td><td>Onderhoudsstand</td><td>Nog niet gebruikt</td></tr>
+      <tr><td>D6</td><td>digitaal 7</td><td>Eenmalig laden, puls van 30 s</td><td>Functie 28, Eenmalig laden</td></tr>
+      <tr><td>D7</td><td>digitaal 8</td><td>Klus: compressor uit</td><td>Blok 49, dominant uit naar A3</td></tr>
+      <tr><td>D8</td><td>digitaal 9</td><td>Klus: bronpomp uit</td><td>Blok 50, dominant uit naar A1</td></tr>
+      <tr><td>D9</td><td>digitaal 10</td><td>Klus: cv-pomp uit</td><td>Blok 51, dominant uit naar A2</td></tr>
+      <tr><td>A1</td><td>analoog 1</td><td>Gewenste temperatuur woonkamer</td><td>Woonkamerregeling (functie 21)</td></tr>
+      <tr><td>A2</td><td>analoog 2</td><td>Laagste aanvoer bij koelen</td><td>Koelen (later)</td></tr>
+      <tr><td>A5</td><td>analoog 5</td><td>Gemeten temperatuur woonkamer (Zigbee)</td><td>Functie 42: kiest Zigbee of RAS</td></tr>
+      <tr><td>A32, D16</td><td>analoog 32, digitaal 16</td><td>CoE-test van de website</td><td>Niet gebruikt; alleen om te testen</td></tr>
+    </tbody>
+  </table>
+  <h3>Van de UVR naar de controller (via de C.M.I.)</h3>
+  <table>
+    <thead><tr><th style="width:26%">CoE naar de controller</th><th>Wat</th></tr></thead>
+    <tbody>
+      <tr><td>Digitaal 1 tot en met 9</td><td>De negen storingen.</td></tr>
+      <tr><td>Digitaal 10 tot en met 15</td><td>Uitgangen A1 tot en met A6.</td></tr>
+      <tr><td>Analoog 1 tot en met 6</td><td>Voelers S1 tot en met S6.</td></tr>
+      <tr><td>Analoog 7</td><td>De stand van de RAS (Auto, Normaal, Verlaagd, Standby).</td></tr>
+      <tr><td>Analoog 8</td><td>Boiler laadt tot (vaste waarde 4, 52 °C).</td></tr>
+      <tr><td>Analoog 9, 10</td><td>Gewenste kamer en gewenste aanvoer (functie 21).</td></tr>
+      <tr><td>Analoog 11</td><td>Gemeten kamer zoals de UVR hem gebruikt (functie 42).</td></tr>
+    </tbody>
+  </table>
+  <h3>Voelers en uitgangen</h3>
+  <div class="twee">
+    <table><tbody>
+      <tr><td style="width:18%">S1</td><td>Naar de bron</td></tr><tr><td>S2</td><td>Van de bron</td></tr><tr><td>S3</td><td>Retour (vloer of boiler)</td></tr>
+      <tr><td>S4</td><td>Aanvoer</td></tr><tr><td>S5</td><td>Buiten</td></tr><tr><td>S6</td><td>Boiler, boven</td></tr>
+    </tbody></table>
+    <table><tbody>
+      <tr><td style="width:18%">A1</td><td>Bronpomp</td></tr><tr><td>A2</td><td>Cv-pomp</td></tr><tr><td>A3</td><td>Vrijgave warmtepomp (compressor)</td></tr>
+      <tr><td>A4</td><td>Krukasverwarming</td></tr><tr><td>A5</td><td>4-wegklep: verwarmen of koelen</td></tr><tr><td>A6</td><td>3-wegklep: boiler of vloer</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="C"><span class="nr">C</span>Pinnen per bord</h2>
+  <p class="intro">De veilige pinnen voor de ESP32 (D1 Mini en DevKit), met de naam zoals die op het bord staat. De S3 krijgt een eigen versie en eigen standaardpinnen.</p>
+  <table>
+    <thead><tr><th style="width:12%">GPIO</th><th style="width:16%">D1 Mini</th><th style="width:16%">DevKit 38</th><th style="width:24%">Mag voor</th><th>Standaard</th></tr></thead>
+    <tbody>
+      <tr><td>2</td><td>IO2</td><td>G2</td><td>alleen led</td><td>led</td></tr>
+      <tr><td>4</td><td>IO4</td><td>G4</td><td>alles</td><td></td></tr>
+      <tr><td>13</td><td>TCK</td><td>G13</td><td>alles</td><td></td></tr>
+      <tr><td>16</td><td>IO16</td><td>G16</td><td>alles</td><td>groep 1</td></tr>
+      <tr><td>17</td><td>IO17</td><td>G17</td><td>alles</td><td>groep 2</td></tr>
+      <tr><td>18</td><td>IO18</td><td>G18</td><td>alles</td><td>groep 3</td></tr>
+      <tr><td>19</td><td>IO19</td><td>G19</td><td>alles</td><td>groep 4</td></tr>
+      <tr><td>21</td><td>IO21</td><td>G21</td><td>alles</td><td>groep 5</td></tr>
+      <tr><td>22</td><td>IO22</td><td>G22</td><td>alles</td><td>groep 6</td></tr>
+      <tr><td>23</td><td>IO23</td><td>G23</td><td>alles</td><td>buzzer</td></tr>
+      <tr><td>25</td><td>IO25</td><td>G25</td><td>alles</td><td></td></tr>
+      <tr><td>26</td><td>IO26</td><td>G26</td><td>alles</td><td></td></tr>
+      <tr><td>27</td><td>IO27</td><td>G27</td><td>alles</td><td>knop</td></tr>
+      <tr><td>32</td><td>IO32</td><td>G32</td><td>alles</td><td></td></tr>
+      <tr><td>33</td><td>IO33</td><td>G33</td><td>alles</td><td></td></tr>
+      <tr><td>34, 35</td><td>IO34, IO35</td><td>G34, G35</td><td>alleen knop</td><td></td></tr>
+      <tr><td>36, 39</td><td>SVP, SVN</td><td>SP, SN</td><td>alleen knop</td><td></td></tr>
+    </tbody>
+  </table>
+  <p class="zacht klein">ESP32-S3: veilig zijn 1, 2, 4 tot en met 18, 21, 38 tot en met 42, 47 en 48. De RGB-led zit meestal op 48, soms op 38. GPIO 19 en 20 zijn de USB-poort.</p>
+
+  <h2 style="margin-top:6mm" data-toc="D"><span class="nr">D</span>Versies</h2>
+  <table>
+    <thead><tr><th style="width:15%">Versie</th><th style="width:15%">Datum</th><th>Wat erbij kwam</th></tr></thead>
+    <tbody>
+      <tr><td>C1–C3</td><td>november</td><td>Website, instellingen, buzzer, led en knop, CoE-testwaarde.</td></tr>
+      <tr><td>C4b, C5a–f</td><td>november</td><td>Storingen en temperaturen via CoE, klussen, onderhoudslogboek, Analyse, compressorruns, verwarmen bewaard.</td></tr>
+      <tr><td>H4, H4b</td><td>november</td><td>Home Assistant stuurt de woonkamer, boiler en koelen; Bediening; de verdeler op het schema.</td></tr>
+      <tr><td>H7a, H7b</td><td>november</td><td>De controller regelt de boiler; Boiler één keer laden; doorladen na bewolking.</td></tr>
+      <tr><td>C8, C8b</td><td>16 november</td><td>Gebruiker en admin, klussen zetten zelf stil, waarden van de UVR, nieuwe grafieken.</td></tr>
+      <tr><td>C9</td><td>30 november</td><td>Verdeler met zes stelmotoren (NO of NC), buzzer 's nachts stil, grens 43 °C.</td></tr>
+      <tr><td>C9b</td><td>30 november</td><td>Pinnen en bord op de website, verdeler-instellingen op de website, sockets 22.</td></tr>
+      <tr><td>UVR C7b</td><td>15 november</td><td>Home Assistant regelt de woonkamer; grens 41 °C.</td></tr>
+      <tr><td>UVR claudeC8</td><td>16 november</td><td>Klus-signalen D7 tot en met D9, waarden 8 tot en met 11 naar de controller.</td></tr>
+      <tr><td>UVR claudeC8s</td><td>28 november</td><td>Steilere stooklijn: −20 °C → 45 °C.</td></tr>
+      <tr><td>UVR claudeC8t</td><td>30 november</td><td>Grens aanvoer 43 °C.</td></tr>
+      <tr><td>HA H5b, 17b</td><td>13 en 17 november</td><td>Woonkamer met helpers; thermostaat met vier standen.</td></tr>
+      <tr><td>HA H7c</td><td>30 november</td><td>Boiler slim laden met energiecontract; dashboard Boiler.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="E"><span class="nr">E</span>Bestanden en plekken</h2>
+  <table>
+    <thead><tr><th style="width:34%">Bestand of plek</th><th>Wat</th></tr></thead>
+    <tbody>
+      <tr><td>/config/esphome/warmtepomp-esp.yaml</td><td>De controller: ESPHome-instellingen.</td></tr>
+      <tr><td>/config/esphome/warmtepomp.h, warmtepomp_web.h</td><td>De controller: logica en website.</td></tr>
+      <tr><td>/config/esphome/secrets.yaml</td><td>Wachtwoorden en sleutels (2.6).</td></tr>
+      <tr><td>warmtepomp-controller-C9b.zip</td><td>Backup van de drie bestanden van deze versie.</td></tr>
+      <tr><td>GitHub rsatoer/warmtepomp-ha</td><td>Blueprints, packages, dashboards en uitleg voor Home Assistant.</td></tr>
+      <tr><td>blueprints/automation/warmtepomp/</td><td>warmtepomp_woonkamer, _thermostaat, _boiler, _meldingen.</td></tr>
+      <tr><td>blueprints/script/warmtepomp/</td><td>melding_warmtepomp.</td></tr>
+      <tr><td>packages/</td><td>warmtepomp_thermostaat, warmtepomp_boiler, energiecontract.</td></tr>
+      <tr><td>dashboard/</td><td>warmtepomp_dashboard.yaml, warmtepomp_tabblad.yaml, en uitleg (H3-helpers, H5-helpers, Thermostaat, Boiler).</td></tr>
+      <tr><td>/config/packages/</td><td>De packages in Home Assistant.</td></tr>
+      <tr><td>U:\backups\warmtepomp</td><td>De UVR-programma's (.tdw, .dat) en backups.</td></tr>
+      <tr><td>C.M.I., datalogging</td><td>Eén logbestand per dag, voor Analyse.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============================== BEGRIPPEN ============================== -->
+<section class="pagina-breuk">
+  <h2 data-toc="Begr" data-toc-titel="Begrippenlijst">Begrippenlijst</h2>
+  <p class="intro">De woorden uit dit handboek, kort uitgelegd. Achter sommige staat waar het meer uitgelegd wordt.</p>
+  <div class="begrippen">
+    <div><b>A1 tot en met A6</b><span>De uitgangen van de UVR: A1 bronpomp, A2 cv-pomp, A3 vrijgave warmtepomp, A4 krukasverwarming, A5 4-wegklep, A6 3-wegklep.</span></div>
+    <div><b>Aanvoer</b><span>Het water dat naar de vloer of de boiler gaat (S4). Nooit warmer dan 43 °C naar de vloer.</span></div>
+    <div><b>Admin</b><span>Wie ingelogd is op de website en instellingen mag wijzigen (3.2).</span></div>
+    <div><b>Afgifte</b><span>Het cv-circuit naar de vloer en de boiler, met pomp A2 en filter 2.</span></div>
+    <div><b>Analyse</b><span>De pagina die met logbestanden rekent: runs, rendement, inregelen (3.9).</span></div>
+    <div><b>API</b><span>De versleutelde verbinding tussen Home Assistant en de controller (ESPHome).</span></div>
+    <div><b>Avondcheck</b><span>Om 17:00 kijkt de controller of de boiler vannacht moet laden.</span></div>
+    <div><b>Bevestigen</b><span>Een melding gezien: de buzzer stopt. De melding zelf blijft tot de oorzaak weg is.</span></div>
+    <div><b>Blueprint</b><span>Een sjabloon voor een automatisering in Home Assistant, waarin je met muisklikken kiest.</span></div>
+    <div><b>Bron</b><span>De vier bronnen in de grond, gevuld met glycol, met pomp A1 en filter 1.</span></div>
+    <div><b>Buzzer</b><span>De pieper van de controller. Actief: hij piept zodra er spanning op staat.</span></div>
+    <div><b>C.M.I.</b><span>Het netwerkkastje van de UVR (192.168.1.153): website, datalogging en de brug tussen CoE en CAN.</span></div>
+    <div><b>CAN-bus</b><span>De kabel tussen C.M.I., UVR en touchscreen. Elk apparaat heeft een knoopnummer.</span></div>
+    <div><b>CoE</b><span>CAN over Ethernet: zo praten de controller en de C.M.I. over het netwerk.</span></div>
+    <div><b>Compressor</b><span>Het hart van de warmtepomp. De UVR geeft hem vrij met A3; de warmtepomp start een minuut later.</span></div>
+    <div><b>Compressorrun</b><span>Eén keer aan tot uit. Lange runs zijn goed; korte runs op de grens heten pendelen.</span></div>
+    <div><b>Controller</b><span>De ESP32 met ESPHome (192.168.1.192) die tussen Home Assistant en de UVR zit. Heette eerder "ESP".</span></div>
+    <div><b>COP</b><span>Rendement: hoeveel warmte per kWh stroom. Op Analyse een schatting.</span></div>
+    <div><b>CSV</b><span>Een tabel als tekstbestand, te openen in Excel. Logboek en runs zijn als CSV te downloaden.</span></div>
+    <div><b>D0 tot en met D9</b><span>De digitale signalen van de controller naar de UVR (bijlage B).</span></div>
+    <div><b>Daltarief</b><span>Het goedkope nachttarief bij een dag/nacht-contract, vanaf 23:00.</span></div>
+    <div><b>Dauwpunt</b><span>De temperatuur waaronder vocht uit de lucht condenseert. Bij koelen mag de vloer niet zo koud worden.</span></div>
+    <div><b>Doorstroming</b><span>Hoeveel water er rondgaat. Gemeten via het temperatuurverschil: te groot verschil is te weinig doorstroming.</span></div>
+    <div><b>Dynamisch contract</b><span>Stroomprijs per uur, volgens Nord Pool.</span></div>
+    <div><b>ESPHome</b><span>De software op de controller, en de add-on in Home Assistant waarmee je hem installeert.</span></div>
+    <div><b>Flowmeter</b><span>Het glaasje boven op de verdeler per groep, met een vlotje dat liters per minuut aangeeft.</span></div>
+    <div><b>Forecast.Solar</b><span>Integratie in Home Assistant die de opbrengst van de zonnepanelen voorspelt.</span></div>
+    <div><b>Functie (UVR)</b><span>Een bouwsteen in het UVR-programma, bijvoorbeeld functie 21 (woonkamer) of 24 (grens).</span></div>
+    <div><b>GPIO</b><span>Een pin van de ESP32 met een nummer. Op het bord staat soms een andere naam (2.2).</span></div>
+    <div><b>Grens aanvoer</b><span>De hoogste aanvoer naar de vloer: 43 °C, vanwege het laminaat (functie 24).</span></div>
+    <div><b>Groep</b><span>Een circuit van de vloerverwarming, met een eigen flowmeter en straks een stelmotor.</span></div>
+    <div><b>Hartslag</b><span>De korte flits van de led elke 3 seconden: de controller leeft en alles is goed.</span></div>
+    <div><b>Helper</b><span>Een zelfgemaakte entiteit in Home Assistant, zoals een getal of een schema.</span></div>
+    <div><b>Hotspot</b><span>Het eigen wifi-netwerk van de controller als hij zijn wifi niet vindt.</span></div>
+    <div><b>Inregelen</b><span>De flowmeters zo zetten dat elke kamer de goede hoeveelheid warmte krijgt.</span></div>
+    <div><b>Klus</b><span>Een begeleide onderhoudstaak op de website, zoals een filter schoonmaken.</span></div>
+    <div><b>Knippercode</b><span>Het meldingsnummer in vier lichtflitsen: kort is 0, lang is 1.</span></div>
+    <div><b>Knoop</b><span>Het nummer van een apparaat op de CAN-bus. De controller is 32.</span></div>
+    <div><b>Koelvraag</b><span>Het signaal dat er gekoeld moet worden (D4). Nog niet in gebruik.</span></div>
+    <div><b>Laminaat</b><span>De vloer in huis; kan niet tegen een te warme vloer, vandaar de grens.</span></div>
+    <div><b>Melding</b><span>Iets wat aandacht vraagt: een storing (1–9) of een melding van de controller (10–15).</span></div>
+    <div><b>MOSFET-module</b><span>Een elektronische schakelaar, geschikt voor 24 V-stelmotoren. Schakelt aan bij hoog.</span></div>
+    <div><b>NO en NC</b><span>Normally open en normally closed: stroomloos open of stroomloos dicht. Bij stelmotoren en bij relaiscontacten.</span></div>
+    <div><b>Nord Pool</b><span>De stroombeurs; de integratie geeft de uurprijzen voor een dynamisch contract.</span></div>
+    <div><b>Onderhoudstaak</b><span>Een melding dat er iets onderhouden moet worden, zoals Filter schoonmaken. Geen storing.</span></div>
+    <div><b>P1-meter</b><span>De HomeWizard op de slimme meter (192.168.1.136): wat het huis afneemt of teruglevert.</span></div>
+    <div><b>Package</b><span>Een YAML-bestand in /config/packages dat helpers en andere entiteiten maakt.</span></div>
+    <div><b>Pendelen</b><span>Snel aan en uit gaan van de compressor. Slijt hem en kost rendement.</span></div>
+    <div><b>Pulldown</b><span>Een weerstand die een ingang op 0 V houdt als de knop niet ingedrukt is.</span></div>
+    <div><b>RAS</b><span>De ruimtethermostaat van de UVR in de woonkamer. Telt alleen als Home Assistant weg is.</span></div>
+    <div><b>Relaisbord</b><span>Een bordje met relais waarmee de controller de stelmotoren schakelt.</span></div>
+    <div><b>Retour</b><span>Het water dat terugkomt van de vloer of de boiler (S3).</span></div>
+    <div><b>RGB-led</b><span>Een led die kleuren kan, op de ESP32-S3.</span></div>
+    <div><b>Rustcontact</b><span>Het contact van een relais dat gesloten is als het relais uit is (NC).</span></div>
+    <div><b>S1 tot en met S6</b><span>De voelers van de UVR (bijlage B).</span></div>
+    <div><b>Salderen</b><span>Teruggeleverde stroom wegstrepen tegen afgenomen stroom. Stopt op 1 januari 2027.</span></div>
+    <div><b>Stelmotor</b><span>Een thermische motor op een groep van de verdeler die de groep open of dicht zet.</span></div>
+    <div><b>Stooklijn</b><span>Hoe warm de aanvoer moet zijn bij welke buitentemperatuur.</span></div>
+    <div><b>TAPPS2</b><span>Het programma waarmee het UVR-programma getekend en als .dat geüpload wordt.</span></div>
+    <div><b>Testrun</b><span>Elke week elke groep even de andere kant op, zodat de ventielen niet vastgaan.</span></div>
+    <div><b>Toeslag</b><span>Extra graden bovenop comfort als er iemand thuis is.</span></div>
+    <div><b>UVR610</b><span>De regelaar van Technische Alternative met het programma voor de warmtepomp, knoop 5.</span></div>
+    <div><b>Verdeler</b><span>Het verdeelstuk van de vloerverwarming met zes groepen, in de slaapkamer.</span></div>
+    <div><b>Verwarmen toegestaan</b><span>Het signaal D1. Staat altijd aan, behalve bij koelvraag.</span></div>
+    <div><b>Weekschema</b><span>De helper Warmtepomp comfort: wanneer het comfortabel warm moet zijn.</span></div>
+    <div><b>Zonneladen</b><span>De boiler laden als de zonnepanelen genoeg overhouden.</span></div>
+  </div>
+</section>
+
+<!-- ============================== REGISTER ============================== -->
+<section class="pagina-breuk">
+  <h2 data-toc="Reg" data-toc-titel="Register">Register</h2>
+  <p class="intro">Trefwoorden met de pagina's waar ze uitgelegd worden.</p>
+  {{REGISTER}}
+</section>
+
+<!-- ============================== ACHTERKANT ============================== -->
+<section class="achter">
+  <div class="merk">Warmte<b>pomp</b> &nbsp;controller</div>
+  <div class="beeld"><img src="img/schema.jpg" alt=""></div>
+  <div class="tekst">
+    <h3>Eén huis, drie lagen</h3>
+    <p>Home Assistant beslist wat het huis nodig heeft. De controller bewaakt, vertaalt en laadt de boiler. De UVR regelt de warmtepomp en blijft altijd verwarmen, ook als de rest wegvalt.</p>
+    <div class="noodkaart">
+      <div><b>Bij een piep</b><span>Open http://192.168.1.192, Storingen en logboek. Bevestig, en volg het quickfix-blad.</span></div>
+      <div><b>Altijd mag</b><span>De controller of Home Assistant herstarten. De warmtepomp merkt er niets van.</span></div>
+      <div><b>Adressen</b><span>Controller 192.168.1.192<br>C.M.I. 192.168.1.153<br>P1-meter 192.168.1.136</span></div>
+    </div>
+  </div>
+  <div class="voet"><span>Handboek warmtepomp, versie C9b</span><span>30 november 2026</span></div>
+</section>

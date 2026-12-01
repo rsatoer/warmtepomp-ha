@@ -1,0 +1,358 @@
+<!-- ============================== DEEL 3 ============================== -->
+<section class="deel">
+  <div class="groot">3</div>
+  <div class="wat">Deel 3</div>
+  <h1>De website</h1>
+  <div class="lead">Elke pagina van de controller: wat je ziet, wat de getallen betekenen en wat elke knop doet.</div>
+  {{DEELTOC:3}}
+</section>
+
+<section>
+  <h2 data-toc="3.1"><span class="nr">3.1</span>Openen, kopbalk en menu</h2>
+  <p class="intro">Open <b>http://192.168.1.192</b> in een browser, op telefoon, tablet of computer{{ix:Website}}. De pagina ververst zichzelf elke 2 seconden. Hij werkt alleen in het eigen netwerk; in Home Assistant staat een knop <b>Controller-pagina openen</b>.</p>
+  <figure><img src="img/kop.jpg" alt=""><figcaption>Bovenaan: de naam, de drie lampjes, de knop Inloggen, en het menu met de acht pagina's.</figcaption></figure>
+  <table>
+    <thead><tr><th style="width:24%">Onderdeel</th><th>Betekenis</th></tr></thead>
+    <tbody>
+      <tr><td>Lampjes{{ix:Lampjes}}</td><td>Home Assistant, C.M.I. en P1-meter. Groen: verbonden. Oranje: even niets ontvangen. Rood: weg; na de wachttijd volgt een melding.</td></tr>
+      <tr><td>Inloggen</td><td>Admin worden, zie 3.2. Na inloggen heet de knop Uitloggen.</td></tr>
+      <tr><td>Menu</td><td>Overzicht, Schema, Bediening, Grafieken, Storingen en logboek, Onderhoud, Analyse, Instellingen. Bij een actieve melding staat er een teller achter Storingen en logboek.</td></tr>
+      <tr><td>Meldingsbalk</td><td>Onder het menu, bij een actieve melding: het nummer, de tekst, hoe lang al, en de knop <b>Bevestigen</b>.</td></tr>
+      <tr><td>Voet</td><td>Onderaan: wanneer de pagina is bijgewerkt en hoe lang de controller al draait. Is de verbinding weg, dan staat dat hier.</td></tr>
+    </tbody>
+  </table>
+  <figure><img src="img/kop-melding.jpg" alt=""><figcaption>Met een melding: de balk onder het menu, met Bevestigen. Het lampje Home Assistant is niet groen.</figcaption></figure>
+  <div class="twee">
+    <figure class="mini"><img src="img/mobiel-overzicht.jpg" alt=""><figcaption>Op een telefoon: het menu schuift mee, het schema veeg je opzij.</figcaption></figure>
+    <figure class="mini"><img src="img/mobiel-bediening.jpg" alt=""><figcaption>Bediening op een telefoon: de blokken onder elkaar.</figcaption></figure>
+  </div>
+
+  <h2 style="margin-top:5mm" data-toc="3.2"><span class="nr">3.2</span>Gebruiker en admin</h2>
+  <p class="intro">Iedereen die de pagina opent, kan kijken en de dagelijkse dingen doen. Wijzigen van instellingen kan alleen als admin{{ix:Admin}}.</p>
+  <table>
+    <thead><tr><th style="width:18%">Niveau</th><th>Mag</th></tr></thead>
+    <tbody>
+      <tr><td>Gebruiker</td><td>Alles bekijken, boiler één keer laden, een filterklus doen, drukken vastleggen, onderhoud gedaan, analyses maken en inregelrondes opslaan, een melding bevestigen, buzzer en led testen.</td></tr>
+      <tr><td>Admin</td><td>Daarnaast: instellingen wijzigen (ook bord en pinnen), het logboek wissen, inregelrondes wissen, standaardinstellingen herstellen, de CoE-test en herstarten.</td></tr>
+    </tbody>
+  </table>
+  <div class="twee">
+    <figure><img src="img/login.png" alt=""><figcaption>Inloggen met het admin-wachtwoord.</figcaption></figure>
+    <ul>
+      <li>Het wachtwoord staat in ESPHome, in secrets.yaml, als <b>warmtepomp_admin</b>.</li>
+      <li>Vijf keer fout: een minuut wachten.</li>
+      <li>De browser onthoudt dat je admin bent tot de controller herstart.</li>
+      <li>Uitloggen met dezelfde knop rechtsboven.</li>
+      <li>Dit beschermt tegen per ongeluk wijzigen in huis; het is geen beveiliging tegen inbrekers op het netwerk.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="3.3"><span class="nr">3.3</span>Overzicht</h2>
+  <p class="intro">De startpagina: wie er regelt, het levende schema, de verbindingen en de belangrijkste metingen.</p>
+  <figure><img src="img/overzicht-boven.jpg" alt=""><figcaption>Bovenaan: wie er regelt ("Home Assistant regelt de woonkamer") en het schema. Hetzelfde schema als op de pagina Schema, kleiner.</figcaption></figure>
+  <figure><img src="img/overzicht-onder.jpg" alt=""><figcaption>Daaronder: de verbindingen, vijf metingen en de gegevens van de controller.</figcaption></figure>
+  <table>
+    <thead><tr><th style="width:24%">Onderdeel</th><th>Betekenis</th></tr></thead>
+    <tbody>
+      <tr><td>Netwerk</td><td>Verbonden met het wifi-netwerk, en hoe sterk het signaal is.</td></tr>
+      <tr><td>Home Assistant</td><td>Verbonden, of sinds wanneer niet.</td></tr>
+      <tr><td>C.M.I.</td><td>Bereikbaar: zijn CoE komt binnen, of zijn webpagina antwoordt.</td></tr>
+      <tr><td>UVR</td><td>Geen storingen, of welke.</td></tr>
+      <tr><td>P1-meter</td><td>Hoe lang geleden de laatste meting kwam.</td></tr>
+      <tr><td>Metingen</td><td>P1-meter (teruglevering of afname), buiten (S5), boiler (S6), aanvoer (S4) en de stand van de RAS. Een streepje: 20 minuten niets ontvangen.</td></tr>
+      <tr><td>Deze controller</td><td>IP-adres, wifi (naam en signaal), hoe lang hij draait sinds de laatste herstart, en de versie.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="3.4"><span class="nr">3.4</span>Schema</h2>
+  <p class="intro">De installatie als tekening, live. Tik op een pomp, klep, filter, de vloer, de boiler of een stelmotor voor een uitlegkaart.</p>
+  <figure><img src="img/schema.jpg" alt=""><figcaption>Het schema: links de bron, in het midden de warmtepomp, rechts de boiler en de vloerverwarming met onder de verdeler de zes stelmotoren.</figcaption></figure>
+  <table>
+    <tbody>
+      <tr><td style="width:22%">Kleuren</td><td>Groen is de glycol van de bron, rood is warm water naar de vloer of de boiler, blauw is de retour. Een leiding met bewegende puntjes heeft een draaiende pomp.</td></tr>
+      <tr><td>Bolletjes</td><td>De voelers S1 tot en met S6 en de buitentemperatuur, live van de UVR.</td></tr>
+      <tr><td>Warmtepomp</td><td>De compressor draait als het symbool draait. Eronder: VERWARMEN, BOILER LADEN, KOELEN of STILSTAND.</td></tr>
+      <tr><td>3-wegklep A6</td><td>"Naar de vloer" of "naar de boiler".</td></tr>
+      <tr><td>Vloer</td><td>Kamer en doel (wat de UVR gebruikt) en het aanvoerdoel.</td></tr>
+      <tr><td>Stelmotoren</td><td>Onder de verdeler: groen omrand is open, een gele stip is stroom, grijs is dicht. Zonder stelmotoren (Geen) zijn ze vaag.</td></tr>
+      <tr><td>Legenda</td><td>Onder het schema: de kleuren en de symbolen.</td></tr>
+      <tr><td>Onderaan</td><td>LIVE als de gegevens van de UVR komen. De knoppen Verwarmen, Boiler laden, Koelen en Stilstand tonen een voorbeeld{{ix:Simulatie}}; "Storing tonen" laat zien waar je bij een storing zoekt. Deze knoppen veranderen niets aan de warmtepomp.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="hfst">
+  <div class="twee">
+    <figure><img src="img/info-vloer.png" alt=""><figcaption>Uitlegkaart van de vloer: kamer, gewenst, aanvoer gewenst en aanvoer.</figcaption></figure>
+    <figure><img src="img/info-f1.png" alt=""><figcaption>Uitlegkaart van filter 1, met de laatste schoonmaak en de knop Klus starten.</figcaption></figure>
+  </div>
+  <div class="twee">
+    <figure><img src="img/info-g2.png" alt=""><figcaption>Uitlegkaart van een stelmotor (voorbeeld met NC-stelmotoren): stand, stroom, pin, de reden en wat Home Assistant vraagt. Met <b>Pin wijzigen…</b> opent het venster Bord en pinnen.</figcaption></figure>
+    <figure><img src="img/info-g5-geen.png" alt=""><figcaption>Zonder stelmotoren: de groep staat open, met de pin waar hij straks op komt.</figcaption></figure>
+  </div>
+  <table>
+    <thead><tr><th style="width:24%">Uitlegkaart</th><th>Wat erop staat</th></tr></thead>
+    <tbody>
+      <tr><td>Pompen A1, A2</td><td>Aan of uit, de temperaturen ervoor en erna. Ze lopen 1 minuut 50 na.</td></tr>
+      <tr><td>Warmtepomp A3</td><td>Aan of uit. A3 geeft de warmtepomp vrij; die start een minuut later en regelt zelf zijn compressor.</td></tr>
+      <tr><td>3-wegklep A6</td><td>Aan: naar de boiler. Uit: naar de vloer. De boiler gaat voor.</td></tr>
+      <tr><td>Filter 1, 2</td><td>Waar het zit, wanneer het schoongemaakt is, Klus starten.</td></tr>
+      <tr><td>Vloer</td><td>Kamer, kamer gewenst, aanvoer gewenst, aanvoer.</td></tr>
+      <tr><td>Boiler</td><td>Nu (S6), laadt tot, laadt nu, de knop Boiler één keer laden.</td></tr>
+      <tr><td>Stelmotor groep 1–6</td><td>Stand, stroom, pin, reden; Pin wijzigen….</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="hfst">
+  <figure><img src="img/schema-storing2.jpg" alt=""><figcaption>Storing tonen, voorbeeld storing 2 (lage druk): de plekken waar je zoekt, genummerd in de volgorde waarin je kijkt.</figcaption></figure>
+  <figure><img src="img/schema-boiler.jpg" alt=""><figcaption>Voorbeeld Boiler laden: de 3-wegklep staat naar de boiler, de vloer krijgt niets. Bovenaan staat SIMULATIE; met Live ga je terug.</figcaption></figure>
+</section>
+
+<section class="hfst">
+  <h3 style="margin-top:0">De twee tabellen onder het schema</h3>
+  <ul>
+    <li><b>Uitgangen en sensoren:</b> A1 tot en met A6 aan of uit, S1 tot en met S6, en de verschillen over bron en afgifte, met wat ze betekenen.</li>
+    <li><b>Signalen naar de UVR:</b> wat de controller nu naar de UVR stuurt: D0 tot en met D9 en de analoge waarden, met de uitgang van knoop 32 (bijlage B).</li>
+  </ul>
+  <p>Met de knop <b>Open in eigen venster</b> zet je het schema los, bijvoorbeeld op een tweede scherm. Met de hand schakelen gaat niet via de controller: zet een pomp of klep met de hand op de C.M.I.-website (schema, klik op het label van de uitgang) of op het touchscreen, en daarna weer op Auto.</p>
+
+  <h2 style="margin-top:6mm" data-toc="3.5"><span class="nr">3.5</span>Bediening</h2>
+  <p class="intro">De woonkamer, de verdeler en de boiler naast elkaar. Hier kijk je of de vraag van Home Assistant goed aankomt.</p>
+  <figure><img src="img/bediening.jpg" alt=""><figcaption>Bediening zonder stelmotoren: de woonkamer, de verdeler (alles open) en de boiler.</figcaption></figure>
+</section>
+
+<section class="hfst">
+  <table>
+    <thead><tr><th style="width:20%">Blok</th><th>Wat je ziet en doet</th></tr></thead>
+    <tbody>
+      <tr><td>Woonkamer</td><td>Gemeten, gewenst en aanvoer gewenst zoals de UVR ze gebruikt ("(UVR)"). Staat er "(van HA)", dan komt de waarde van de UVR even niet binnen. Verwarmen toegestaan ja of nee, Vakantie aan of uit. Aanpassen doe je in Home Assistant.</td></tr>
+      <tr><td>Verdeler</td><td>Per groep: open of dicht, de reden als die afwijkt van Home Assistant, de pin en of er stroom op staat. Onderaan de soort stelmotor en wat de controller bewaakt, of "Geen stelmotoren: alle groepen staan open".</td></tr>
+      <tr><td>Boiler</td><td>Boiler (S6), laadt tot (UVR), de knop <b>Boiler één keer laden</b>, en vier regels: <b>Controller regelt de boiler</b> (ja, D3 aan, of waarom niet), <b>Nu laden</b> (en waarom: zonnestroom, nachtladen, met de hand, Home Assistant, minimale looptijd), <b>Avondcheck</b> (de uitslag van vandaag) en <b>Nachtladen</b> (het venster). Onderaan: het signaal naar de UVR (D2) en of de UVR echt laadt.</td></tr>
+    </tbody>
+  </table>
+  <div class="twee">
+    <figure><img src="img/verdeler-nc.png" alt=""><figcaption>De verdeler met stelmotoren (voorbeeld NC): groep 2 is dicht, groep 3 wacht op de minimale tijd, groep 5 is altijd open.</figcaption></figure>
+    <div>
+      <h4>Een groep die anders staat dan gevraagd</h4>
+      <p>Tussen haakjes staat waarom, bijvoorbeeld <i>Open (altijd open)</i>, <i>Open (wacht op de minimale tijd)</i> of <i>Dicht (testrun)</i>. Zie 1.5 voor de volgorde van de regels.</p>
+      <h4>Stroom aan of uit</h4>
+      <p>Of er spanning op de stelmotor staat. Bij NC is dat bij open, bij NO bij dicht. Het relaisbord (hoog of laag) is al verrekend.</p>
+    </div>
+  </div>
+
+  <h2 style="margin-top:5mm" data-toc="3.6"><span class="nr">3.6</span>Grafieken</h2>
+  <p class="intro">De stroom bij de meter en alle temperaturen van de laatste 48 uur, elke 5 minuten een punt{{ix:Grafieken}}.</p>
+</section>
+
+<section class="hfst">
+  <figure><img src="img/grafieken.jpg" alt=""><figcaption>Grafieken: de stroom bij de meter en de temperaturen, met de banden waar de compressor draaide en de boiler laadde.</figcaption></figure>
+  <ul>
+    <li>Kies de periode: 6, 12, 24 of 48 uur. Erachter staat hoeveel er in het geheugen zit.</li>
+    <li>Wijs een punt aan (of tik op een tablet): je ziet de tijd en alle waarden op dat moment.</li>
+    <li>Klik in de legenda op een lijn om hem aan of uit te zetten. De keuze blijft bewaard in die browser.</li>
+    <li>De stroom: boven de nullijn neem je af van het net (rood), onder de lijn lever je terug (groen).</li>
+    <li>Onderaan de balkjes: paars is de compressor, oranje is boiler laden.</li>
+    <li>Na een herstart begint de grafiek opnieuw. Voor langer terug kijk je in Home Assistant.</li>
+  </ul>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="3.7"><span class="nr">3.7</span>Storingen en logboek</h2>
+  <p class="intro">Bovenaan een actieve melding, daaronder de compressorruns, het logboek en de tabellen met alle storingen en meldingen.</p>
+  <figure><img src="img/melding.jpg" alt=""><figcaption>Een actieve melding met de knop Bevestigen. Bevestigen zet de buzzer stil; de led blijft knipperen tot de oorzaak weg is.</figcaption></figure>
+  <h3>Compressorruns</h3>
+  <figure><img src="img/runs.jpg" alt=""><figcaption>Compressorruns: bovenaan de samenvatting van 24 uur, daaronder elke run.</figcaption></figure>
+  <p>Per run{{ix:Compressorruns}}: de start, de duur, de hoogste aanvoer, de retour bij de stop en hoe hij stopte. <span class="pil ok">voor de grens</span>: de UVR had genoeg, zo hoort het. <span class="pil let">op de grens</span>: de aanvoer raakte de grens van 43 °C; dan start hij snel weer. <span class="pil">boiler</span>: een laadbeurt. Bovenaan: het aantal starts in 24 uur, de gemiddelde run, het deel op de grens, de boilerruns en of er nu een run bezig is. De laatste 150 runs, als CSV te downloaden.</p>
+</section>
+
+<section class="hfst">
+  <h3 style="margin-top:0">Logboek</h3>
+  <figure><img src="img/logboek.jpg" alt=""><figcaption>Het logboek met zoeken en filters.</figcaption></figure>
+  <p>De laatste 300 gebeurtenissen{{ix:Logboek}}. Zoek op een woord (bijvoorbeeld "boiler"), filter op soort, download als CSV. Het venster sleep je groter aan de rechteronderhoek.</p>
+  <table>
+    <thead><tr><th style="width:17%">Soort</th><th>Voorbeelden</th></tr></thead>
+    <tbody>
+      <tr><td>Verbinding</td><td>Home Assistant verbonden of weer verbonden (en hoe lang weg), C.M.I. bereikbaar, P1-meter bereikbaar, eerste gegevens van de UVR, CoE-test.</td></tr>
+      <tr><td>Melding</td><td>Een melding begint, is opgelost, is bevestigd.</td></tr>
+      <tr><td>Regie</td><td>Wat Home Assistant vraagt (temperatuur, verwarmen, koelen, vakantie, groepen), de RAS-stand, terugvallen op de UVR, de verdeler en de testrun.</td></tr>
+      <tr><td>Boiler</td><td>Zonneladen gestart of gestopt, doorladen, avondcheck, nachtladen, één keer laden, geladen tot.</td></tr>
+      <tr><td>Begrenzing</td><td>Boiler laden wacht of loopt door om de minimale tijden; koelvraag genegeerd omdat verwarmen aan staat.</td></tr>
+      <tr><td>Systeem</td><td>Opgestart (met versie), herstart via de website, test buzzer en led, logboek gewist, inregelrondes.</td></tr>
+      <tr><td>Instelling</td><td>Een gewijzigde instelling (oud en nieuw), de pinnen, het relaisbord, een geweigerde pin.</td></tr>
+      <tr><td>Onderhoud</td><td>Klus gestart, stappen, drukken, uitslag, onderhoud gedaan, onderhoudstaak.</td></tr>
+    </tbody>
+  </table>
+  <h3>Onderaan de pagina</h3>
+  <p>De tabel <b>Storingen van de warmtepomp</b> (1 tot en met 9, met de grens in de UVR en de eerste controle), de tabel <b>Meldingen van de controller</b> (10 tot en met 15, met de buzzer) en de uitleg van de knippercode. Dezelfde tabellen staan in 5.4 en 5.5.</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="3.8"><span class="nr">3.8</span>Onderhoud</h2>
+  <p class="intro">Klussen, het jaarlijkse onderhoud, het onderhoudslogboek en de referentiedrukken. Een klus leidt je stap voor stap en zet de warmtepomp zelf stil.</p>
+  <figure><img src="img/onderhoud-boven.jpg" alt=""><figcaption>Bovenaan: laatste onderhoud en volgend onderhoud, de knop Onderhoud gedaan, en de drie klussen.</figcaption></figure>
+  <table>
+    <thead><tr><th style="width:24%">Onderdeel</th><th>Wat je doet</th></tr></thead>
+    <tbody>
+      <tr><td>Onderhoud gedaan</td><td>Na het jaarlijkse onderhoud: typ een opmerking (bijvoorbeeld "glycol bijgevuld") en klik. Vandaag wordt het laatste onderhoud; na het interval (12 maanden) volgt melding 13.</td></tr>
+      <tr><td>Filter 1 schoonmaken</td><td>Het filter in de bron, bij pomp A1. Toont de laatste schoonmaak en het laatste verschil over de bron. Starten begint de klus (5.2).</td></tr>
+      <tr><td>Filter 2 schoonmaken</td><td>Het Y-filter in de afgifte, bij pomp A2. Idem, met het verschil over de afgifte.</td></tr>
+      <tr><td>Drukken controleren</td><td>Vul de vier manometers in en klik Vastleggen (5.3).</td></tr>
+    </tbody>
+  </table>
+  <figure><img src="img/klus.jpg" alt=""><figcaption>Een lopende klus, stap 1: de controller heeft de compressor stilgezet en zet over 1 minuut 35 de pomp uit.</figcaption></figure>
+</section>
+
+<section class="hfst">
+  <figure><img src="img/onderhoud-onder.jpg" alt=""><figcaption>Het onderhoudslogboek en de referentiedrukken.</figcaption></figure>
+  <ul>
+    <li><b>Onderhoudslogboek</b>{{ix:Onderhoudslogboek}}: de laatste 30 regels: filters, drukken en onderhoud, met uitslag, drukken en opmerking. Blijft bewaard na een herstart en een update; te downloaden.</li>
+    <li><b>Referentiedrukken:</b> de druk direct na het vullen, per circuit. Aanpassen bij Instellingen (3.10).</li>
+  </ul>
+
+  <h2 style="margin-top:6mm" data-toc="3.9"><span class="nr">3.9</span>Analyse</h2>
+  <p class="intro">Op de pagina Analyse{{ix:Analyse}} rekent je browser met logbestanden. De bestanden blijven op je eigen apparaat; de controller bewaart alleen de doelen en de inregelrondes.</p>
+  <figure><img src="img/analyse-boven.jpg" alt=""><figcaption>Vier dagen C.M.I.-log en een export van Home Assistant ingelezen: de bestanden, de instellingen van de analyse en het overzicht per dag.</figcaption></figure>
+</section>
+
+<section class="hfst">
+  <h3 style="margin-top:0">Welke bestanden</h3>
+  <table>
+    <thead><tr><th style="width:26%">Bestand</th><th>Waar je het vindt</th></tr></thead>
+    <tbody>
+      <tr><td>C.M.I.-log</td><td>In de C.M.I. bij de datalogging, één bestand per dag (data_2026_11_14_….log). Pas na middernacht staat de dag compleet.</td></tr>
+      <tr><td>Energie warmtepomp</td><td>Home Assistant, Geschiedenis: kies de energiemeter van de warmtepomp en de periode, drie puntjes, Gegevens downloaden.</td></tr>
+      <tr><td>Kamertemperaturen</td><td>Net zo, met de temperatuursensoren van de kamers (sensor.klimaat_…_temperature).</td></tr>
+    </tbody>
+  </table>
+  <p>Kies ze met <b>Bestanden kiezen</b> of sleep ze in het vak. Meerdere tegelijk mag, ook meerdere dagen. <b>Alles leegmaken</b> begint opnieuw.</p>
+  <h3>Wat je krijgt</h3>
+  <table>
+    <thead><tr><th style="width:26%">Onderdeel</th><th>Wat het laat zien</th></tr></thead>
+    <tbody>
+      <tr><td>Instellingen</td><td>Van, tot en met, een moment voor "voor en na", de grens aanvoer (begint op de instelling, 43), en kamers de hele dag of alleen 's nachts.</td></tr>
+      <tr><td>Overzicht per dag</td><td>Starts, gedraaid, gemiddelde en langste run, stops op de grens, hoogste retour, aanvoer − retour, bron, boiler, buiten.</td></tr>
+      <tr><td>Uit de stroommeting</td><td>Starts, boilerbeurten, draaitijd en verbruik volgens Home Assistant.</td></tr>
+      <tr><td>Eén dag in detail</td><td>Aanvoer, retour en buiten, met de runs als balkjes (rood: stop op de grens).</td></tr>
+      <tr><td>Voor en na</td><td>Twee perioden naast elkaar, bijvoorbeeld voor en na een wijziging van de stooklijn.</td></tr>
+      <tr><td>Pendelen en buiten</td><td>Starts per uur per graad buitentemperatuur.</td></tr>
+      <tr><td>Rendement</td><td>Een schatting van de COP{{ix:COP}}: warmte naar de vloer gedeeld door de stroom. Ongeveer 20 % onzeker, want de doorstroming is afgelezen, niet gemeten.</td></tr>
+      <tr><td>Bron en boiler</td><td>Laagste temperaturen naar en van de bron (ruimte tot −6 °C), laadbeurten en afkoeling van de boiler.</td></tr>
+      <tr><td>Kamers</td><td>Per kamer de gemiddelde temperatuur tegenover het doel.</td></tr>
+      <tr><td>Rapport</td><td>Printen of opslaan als PDF; de runs als CSV.</td></tr>
+    </tbody>
+  </table>
+  <figure><img src="img/analyse-dag.jpg" alt=""><figcaption>Eén dag in detail: aanvoer, retour en buiten, met daaronder elke run.</figcaption></figure>
+</section>
+
+<section class="hfst">
+  <h3 style="margin-top:0">Groepen inregelen</h3>
+  <p>Met de kamertemperaturen rekent de pagina per groep een advies voor de flowmeters{{ix:Inregelen}}: per graad te warm 25 % minder, per graad te koud 25 % meer, per ronde hoogstens 30 %, en per groep tussen 0,3 en 2,5 liter per minuut. Groepen 5 en 6 delen de sensor van de woonkamer.</p>
+  <figure><img src="img/analyse-inregel.jpg" alt=""><figcaption>Groepen inregelen: gemeten, doel, afwijking, de stand nu en het advies.</figcaption></figure>
+  <div class="stap"><div class="n">1</div><div>Zet de doelen per kamer en klik <b>Doelen opslaan</b>. Ze blijven op de controller bewaard.</div></div>
+  <div class="stap"><div class="n">2</div><div>Lees minstens een paar dagen kamertemperaturen in. Vul bij <b>Nu</b> de stand van elke flowmeter in.</div></div>
+  <div class="stap"><div class="n">3</div><div>Zet de flowmeters op het advies (draai aan de grijze kraag onder het glas) en klik <b>Ronde opslaan</b>.</div></div>
+  <div class="stap"><div class="n">4</div><div>Wacht een paar dagen; een vloer is traag. Herhaal tot de kamers kloppen.</div></div>
+  <p class="zacht klein">Een kamer zonder meting houdt zijn stand. De flowmeters zijn lastig te zetten en springen in het laatste stukje van de slag; draai rustig en lees af met de cv-pomp aan.</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="3.10"><span class="nr">3.10</span>Instellingen: basis en testen</h2>
+  <p class="intro">Pas een waarde aan en klik op <b>Wijzigingen opslaan</b> (onderaan in beeld). Alleen de admin kan wijzigen; zonder inloggen zijn de velden grijs{{ix:Instellingen}}.</p>
+  <figure><img src="img/inst-basis.jpg" alt=""><figcaption>Instellingen, Boiler laden. Elke waarde heeft een eenheid en, waar nodig, uitleg eronder.</figcaption></figure>
+</section>
+
+<section class="hfst">
+  <h3 style="margin-top:0">Basis</h3>
+  <table>
+    <thead><tr><th style="width:44%">Instelling</th><th class="num" style="width:14%">Standaard</th><th>Toelichting</th></tr></thead>
+    <tbody>
+      <tr><td>Zon: start bij teruglevering van</td><td class="num">2,5 kW</td><td>Laden zelf vraagt ongeveer 3,5 kW.</td></tr>
+      <tr><td>Bij zon zo lang aaneengesloten</td><td class="num">10 min</td><td>Zo lang boven de startgrens.</td></tr>
+      <tr><td>Zon: stop als de zon zakt onder</td><td class="num">1,0 kW</td><td>Teruglevering plus het laden, 5 minuten.</td></tr>
+      <tr><td>Zon: alleen als de boiler onder</td><td class="num">48 °C</td><td>Daarboven is zonneladen niet de moeite.</td></tr>
+      <tr><td>Avondcheck om</td><td class="num">17 uur</td><td>17,5 is half zes.</td></tr>
+      <tr><td>Avondcheck: 's nachts laden onder</td><td class="num">45 °C</td><td>Home Assistant zet hem soms op 40 en om 06:00 terug.</td></tr>
+      <tr><td>Nachtladen van, tot</td><td class="num">2, 3 uur</td><td>Home Assistant zet dit elke dag (bijvoorbeeld 23 tot 0,25).</td></tr>
+      <tr><td>Onderhoudsinterval</td><td class="num">12 mnd</td><td>Daarna melding 13.</td></tr>
+      <tr><td>Referentiedruk bron, warmtepomp, afgifte, boiler</td><td class="num">1,6 / 1,8 / 1,8 / 2,0 bar</td><td>De druk direct na het vullen.</td></tr>
+      <tr><td>Waarschuwingsmarge</td><td class="num">0,3 bar</td><td>Zoveel onder de referentie is te laag.</td></tr>
+    </tbody>
+  </table>
+  <figure><img src="img/inst-testen.jpg" alt=""><figcaption>Testen: buzzer en led, en een testwaarde naar de C.M.I.</figcaption></figure>
+  <table>
+    <tbody>
+      <tr><td style="width:28%">Buzzer testen</td><td>De buzzer piept 2 seconden, ook als hij 's nachts stil hoort te zijn.</td></tr>
+      <tr><td>Led testen</td><td>De led knippert 4 seconden snel (op een RGB-led: wit).</td></tr>
+      <tr><td>Testwaarde naar de C.M.I.</td><td>Alleen admin. Stuurt de waarde als analoog 32 van knoop 32; digitaal 16 wisselt bij elke klik. Daarna elke minuut opnieuw, tot <b>Test stoppen</b> of een herstart. Voor het controleren van de CoE-verbinding op de C.M.I.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="3.11"><span class="nr">3.11</span>Geavanceerde instellingen</h2>
+  <p class="intro">Klap <b>Geavanceerde instellingen</b> open. Bij elke groep staat in oranje wat er gebeurt als je hem verkeerd zet. Verander hier alleen iets als je weet waarom.</p>
+  <figure><img src="img/geav-verdeler.jpg" alt=""><figcaption>De groep Verdeler: Stelmotoren als keuzelijst, groepen altijd open en de dagen van de testrun als vinkjes.</figcaption></figure>
+</section>
+
+<section class="hfst">
+  <table>
+    <thead><tr><th style="width:21%">Groep</th><th style="width:31%">Instelling</th><th class="num" style="width:13%">Standaard</th><th>Toelichting</th></tr></thead>
+    <tbody>
+      <tr><td>Filters</td><td>Grens verschil bron (S2 − S1) / afgifte (S4 − S3)</td><td class="num">8 / 9 K</td><td>Wanneer de taak Filter schoonmaken volgt. Bij de oplevering 5,0 en 5,7 K.</td></tr>
+      <tr><td>Klussen</td><td>Klus: warmtepomp maximaal stil</td><td class="num">120 min</td><td>Daarna breekt de controller de klus af.</td></tr>
+      <tr><td>Runs en Analyse</td><td>Grens aanvoer in de UVR</td><td class="num">43 °C</td><td>Gelijk aan functie 24. Alleen voor de runs en de analyse; verandert niets aan de UVR.</td></tr>
+      <tr><td>Looptijden</td><td>Verwarmen: minimaal aan / uit</td><td class="num">15 / 10 min</td><td>Gereserveerd voor verwarmen; de UVR en de warmtepomp bewaken dit nu zelf.</td></tr>
+      <tr><td></td><td>Boiler: minimaal aan / uit</td><td class="num">20 / 10 min</td><td>Tegen pendelen bij het boiler laden.</td></tr>
+      <tr><td>Verdeler</td><td>Stelmotoren</td><td class="num">Geen</td><td>Geen, NO (stroomloos open) of NC (stroomloos dicht).</td></tr>
+      <tr><td></td><td>Groepen altijd open</td><td class="num">5 en 6</td><td>Vinkjes per groep.</td></tr>
+      <tr><td></td><td>Minimaal open groepen</td><td class="num">2</td><td>Aangevuld vanaf groep 6.</td></tr>
+      <tr><td></td><td>Minimale tijd per stand</td><td class="num">10 min</td><td>Voor dichtzetten; openen mag altijd.</td></tr>
+      <tr><td></td><td>Testrun op, testrun om</td><td class="num">ma, 10 uur</td><td>Vinkjes per dag; geen vinkje is nooit.</td></tr>
+      <tr><td>Buzzer 's nachts</td><td>Buzzer stil van, tot</td><td class="num">0, 0</td><td>Gelijk is nooit stil. Bijvoorbeeld 22 tot 7,5 als de controller bij de slaapkamer hangt.</td></tr>
+      <tr><td>Netwerk en CoE</td><td>IP-adres C.M.I., P1-meter</td><td class="num">.153, .136</td><td>192.168.1.x.</td></tr>
+      <tr><td></td><td>Nodenummer, CoE-poort</td><td class="num">32, 5441</td><td>1, 5 en 50 zijn bezet; 0 is niets versturen.</td></tr>
+      <tr><td>Grenzen</td><td>Laagste, hoogste ruimtetemperatuur</td><td class="num">15, 25 °C</td><td>Wat Home Assistant mag vragen.</td></tr>
+      <tr><td></td><td>Laagste aanvoer bij koelen</td><td class="num">18 °C</td><td>Onder het dauwpunt condenseert er water op de vloer.</td></tr>
+      <tr><td>Wachttijden</td><td>Melding als HA / C.M.I. weg is na</td><td class="num">5 / 10 min</td><td>Te kort: meldingen bij elke hapering.</td></tr>
+    </tbody>
+  </table>
+  <p class="zacht klein">Alle instellingen met hun bereik staan in bijlage A.</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="3.12"><span class="nr">3.12</span>Bord en pinnen</h2>
+  <p class="intro">Onder de geavanceerde instellingen staat een samenvatting van het bord en de pinnen, met de knop <b>Bord en pinnen…</b>. Die opent een apart venster{{ix:Bord en pinnen}}.</p>
+  <figure><img src="img/geav-bord.jpg" alt=""><figcaption>De samenvatting en de knop. Hetzelfde venster opent met Pin wijzigen… op de uitlegkaart van een stelmotor.</figcaption></figure>
+  <table>
+    <thead><tr><th style="width:28%">In het venster</th><th>Wat je kiest</th></tr></thead>
+    <tbody>
+      <tr><td>Bord</td><td>ESP32 D1 Mini (MINI32) of ESP32 DevKit (38 pinnen). Alleen borden met dezelfde chip als de controller; een S3-bord verschijnt alleen bij de S3-versie.</td></tr>
+      <tr><td>Stelmotoren: de uitgang schakelt aan bij</td><td>Hoog (3,3 V = aan) of Laag (0 V = aan, veel relaisborden).</td></tr>
+      <tr><td>Buzzer, Led, Knop, Groep 1 tot en met 6</td><td>Per rol een pin, met de naam zoals op het bord, of <b>Geen</b>. Alleen veilige pinnen staan in de lijst; de led mag ook op GPIO 2, de knop ook op de alleen-lezen-pinnen.</td></tr>
+      <tr><td>Op je bord</td><td>De tekening van het gekozen bord, met de gebruikte pinnen gekleurd: groen groepen, oranje buzzer, blauw led, paars knop. Grijs kan niet.</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li>Kies je dezelfde pin twee keer, dan worden beide rood en zegt het venster welke rollen botsen; Opslaan kan dan niet.</li>
+    <li>Ruilen kan in één keer: het venster zet de pin eerst vrij en daarna op zijn nieuwe plek.</li>
+    <li>Na <b>Opslaan</b> werkt het meteen, zonder herstart. De oude pin wordt losgelaten (een ingang zonder weerstand), de nieuwe gaat aan. Daarna staat er "Opgeslagen." of welke rol niet lukte.</li>
+    <li>In het logboek: <i>Pin groep 1: GPIO16 -> GPIO25</i>.</li>
+  </ul>
+
+  <h2 style="margin-top:6mm" data-toc="3.13"><span class="nr">3.13</span>Opslaan, wissen en herstellen</h2>
+  <table>
+    <thead><tr><th style="width:30%">Knop</th><th>Wat het doet</th></tr></thead>
+    <tbody>
+      <tr><td>Wijzigingen opslaan</td><td>Slaat alle gewijzigde velden op. De balk onderaan toont hoeveel wijzigingen er wachten; <b>Terugzetten</b> gooit ze weg. Na opslaan staat bij elk veld "Opgeslagen" of "Begrensd tot" als de controller een andere waarde aanhield.</td></tr>
+      <tr><td>Logboek wissen</td><td>Leegt het logboek. Twee keer klikken.</td></tr>
+      <tr><td>Standaardinstellingen herstellen</td><td>Alle instellingen terug naar standaard, ook de pinnen. De datums van onderhoud en filters blijven. Twee keer klikken.</td></tr>
+      <tr><td>Controller herstarten</td><td>Herstart; de UVR merkt er niets van. Twee keer klikken.</td></tr>
+    </tbody>
+  </table>
+  <p>Onder <b>Meer</b>: de standaardpagina van ESPHome (/?esphome=1) met alle entiteiten en het live logboek, en de uitleg van de noodhotspot (2.5).</p>
+</section>

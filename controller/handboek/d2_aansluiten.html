@@ -1,0 +1,310 @@
+<!-- ============================== DEEL 2 ============================== -->
+<section class="deel">
+  <div class="groot">2</div>
+  <div class="wat">Deel 2</div>
+  <h1 style="font-size:41pt">Aansluiten en installeren</h1>
+  <div class="lead">Wat waar op zit, hoe je de controller opnieuw installeert of bijwerkt, en hoe de C.M.I., de UVR en Home Assistant ingesteld zijn.</div>
+  {{DEELTOC:2}}
+</section>
+
+<section>
+  <h2 data-toc="2.1"><span class="nr">2.1</span>Wat je nodig hebt</h2>
+  <p class="intro">De controller is klein: een ESP32-bordje met een paar onderdelen. Alles wat met de warmtepomp te maken heeft, gaat via het netwerk.</p>
+  <table>
+    <thead><tr><th style="width:28%">Onderdeel</th><th style="width:16%">Status</th><th>Opmerking</th></tr></thead>
+    <tbody>
+      <tr><td>ESP32 D1 Mini (MINI32)</td><td><span class="pil ok">in gebruik</span></td><td>Het bord van de controller{{ix:D1 Mini}}. Een ESP32 DevKit (38 pinnen) kan ook; een ESP32-S3 heeft een eigen versie van de software nodig.</td></tr>
+      <tr><td>USB-voeding 5 V</td><td><span class="pil ok">in gebruik</span></td><td>Minstens 1 A. Met een relaisbord erbij liever 2 A, want het bord voedt dan ook de spoelen.</td></tr>
+      <tr><td>Actieve buzzer 3,3 V</td><td><span class="pil ok">in gebruik</span></td><td>Dezelfde als bij de rioolpomp-controller. Een actieve buzzer piept zelf zodra er spanning op staat.</td></tr>
+      <tr><td>Drukknop en weerstand 10 kΩ</td><td><span class="pil ok">in gebruik</span></td><td>De bevestigknop{{ix:Knop}}, met de weerstand als pulldown naar GND.</td></tr>
+      <tr><td>Led</td><td><span class="pil ok">op het bord</span></td><td>De blauwe led op de D1 Mini zelf. Een losse led mag ook, met een weerstand van ongeveer 330 Ω.</td></tr>
+      <tr><td>Relaisbord, 6 of 8 kanalen</td><td><span class="pil let">later</span></td><td>Voor de stelmotoren. Of een MOSFET-module bij 24 V-stelmotoren.</td></tr>
+      <tr><td>6 thermische stelmotoren</td><td><span class="pil let">later</span></td><td>Op de witte doppen onder aan de verdeler. Let op de schroefdraad van de verdeler (meestal M30 × 1,5) en de spanning (230 of 24 V).</td></tr>
+      <tr><td>Kastje, kabeltjes, wago's</td><td><span class="pil let">later</span></td><td>230 V en 3,3 V gescheiden houden.</td></tr>
+    </tbody>
+  </table>
+  <div class="vlak let"><span class="kop">230 volt</span>Werk aan stelmotoren op 230 V alleen met de groep in de meterkast uit, en laat het aansluiten doen door iemand die daarvoor bevoegd is. De controller zelf werkt op 3,3 V en mag nooit rechtstreeks met een stelmotor verbonden worden.</div>
+
+  <h2 style="margin-top:6mm" data-toc="2.2"><span class="nr">2.2</span>Het bord en de pinnen</h2>
+  <p class="intro">Elke pin{{ix:Pin}} is op de website in te stellen (3.12). Hieronder de standaard. De namen zijn zoals ze op het bord gedrukt staan; op de D1 Mini staan ze op de achterkant.</p>
+  <table>
+    <thead><tr><th style="width:24%">Wat</th><th style="width:18%">D1 Mini</th><th style="width:18%">DevKit 38</th><th>Aansluiten</th></tr></thead>
+    <tbody>
+      <tr><td>Buzzer</td><td>IO23</td><td>G23</td><td>Plus van de buzzer op de pin, min op GND.</td></tr>
+      <tr><td>Led</td><td>IO2</td><td>G2</td><td>Zit op het bord. Een losse led via 330 Ω naar GND.</td></tr>
+      <tr><td>Knop</td><td>IO27</td><td>G27</td><td>Knop tussen de pin en 3,3 V, 10 kΩ van de pin naar GND.</td></tr>
+      <tr><td>Groep 1 bad</td><td>IO16</td><td>G16</td><td rowspan="6">Naar IN1 tot en met IN6 van het relaisbord, of naar de MOSFET-module. Zie 2.4.</td></tr>
+      <tr><td>Groep 2 slaapkamer</td><td>IO17</td><td>G17</td></tr>
+      <tr><td>Groep 3 hobby</td><td>IO18</td><td>G18</td></tr>
+      <tr><td>Groep 4 kinderkamer</td><td>IO19</td><td>G19</td></tr>
+      <tr><td>Groep 5 woonkamer</td><td>IO21</td><td>G21</td></tr>
+      <tr><td>Groep 6 keuken</td><td>IO22</td><td>G22</td></tr>
+      <tr><td>Voeding relaisbord</td><td>VCC (5 V), GND</td><td>V5, GND</td><td>Ook 3,3 V is er, maar die kan geen relais voeden.</td></tr>
+    </tbody>
+  </table>
+  <figure><img src="img/pinnen-d1.jpg" alt=""><figcaption>Het venster Bord en pinnen met de D1 Mini, zoals op de achterkant gedrukt, de USB-poort onder. Gekleurd: in gebruik. Grijs: kan niet.</figcaption></figure>
+</section>
+
+<section class="hfst">
+  <h3 style="margin-top:0">Pinnen die niet kunnen</h3>
+  <p>De website laat alleen veilige pinnen kiezen. Dit is waarom de rest grijs is:</p>
+  <table>
+    <thead><tr><th style="width:30%">ESP32-pinnen</th><th>Waarom niet</th></tr></thead>
+    <tbody>
+      <tr><td>GPIO 6 tot en met 11</td><td>Het flashgeheugen (CLK, SD0 tot SD3, CMD). Gebruiken laat de controller vastlopen.</td></tr>
+      <tr><td>GPIO 0, 2, 5, 12, 15</td><td>Opstartpinnen: hun stand bij het opstarten bepaalt hoe de chip start. GPIO 2 mag alleen voor de led (die zit er al op).</td></tr>
+      <tr><td>GPIO 14</td><td>Geeft bij het opstarten pulsjes; een relais zou kort klikken.</td></tr>
+      <tr><td>GPIO 1 en 3</td><td>TX en RX: het logboek over USB.</td></tr>
+      <tr><td>GPIO 34, 35, 36, 39</td><td>Alleen lezen, zonder interne weerstand. Wel goed voor de knop, met de externe 10 kΩ.</td></tr>
+    </tbody>
+  </table>
+  <p>Kies je een pin die al in gebruik is, of een die niet kan, dan weigert de controller hem en zet hij een regel in het logboek, bijvoorbeeld <i>Pin GPIO25 kan niet voor groep 2: al in gebruik voor groep 1</i>. Ruilen van twee pinnen kan in één keer.</p>
+  <div class="twee">
+    <figure><img src="img/pinnen-devkit.png" alt=""><figcaption>ESP32 DevKit (38 pinnen), van boven gezien, USB-poort boven.</figcaption></figure>
+    <figure><img src="img/pinnen-s3.png" alt=""><figcaption>ESP32-S3 DevKit (N16R8). Alleen met de S3-versie van de software; die bestaat nog niet.</figcaption></figure>
+  </div>
+  <div class="vlak tip"><span class="kop">Een ander bord</span>Een DevKit gebruikt dezelfde software als de D1 Mini: kies het bord in het venster Bord en pinnen, dan kloppen de namen. De S3 is een andere chip met andere pinnen en een RGB-led op GPIO 48 (soms 38); daarvoor komt een aparte versie. De website toont alleen borden die bij de chip van de controller passen.</div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="2.3"><span class="nr">2.3</span>Buzzer, led en knop aansluiten</h2>
+  <p class="intro">Drie onderdelen, vijf draadjes. De controller zet de pinnen zelf; je hoeft in ESPHome niets aan te passen.</p>
+  <div class="schets">
+  <svg viewBox="0 0 700 290" width="100%">
+    <g font-size="11" fill="#EAF0FB" stroke-linecap="round">
+      <rect x="30" y="30" width="180" height="240" rx="10" fill="#0b2620" stroke="#1f4d42" stroke-width="1.5"/>
+      <text x="46" y="56" font-weight="700" font-size="13">ESP32 D1 Mini</text>
+      <text x="46" y="73" fill="#8E9BB8" font-size="10">voeding via USB, 5 V</text>
+      <g font-size="10.5" text-anchor="end"><text x="196" y="94">IO23</text><text x="196" y="154">3.3V</text><text x="196" y="204">IO27</text><text x="196" y="254">GND</text></g>
+      <g fill="#27D7F2"><circle cx="210" cy="90" r="4"/><circle cx="210" cy="150" r="4"/><circle cx="210" cy="200" r="4"/><circle cx="210" cy="250" r="4"/></g>
+      <circle cx="58" cy="226" r="8" fill="#4F8CFF"/><text x="72" y="230" font-size="10">led op IO2</text>
+      <!-- buzzer -->
+      <path d="M214 90 H496" stroke="#FFB224" stroke-width="2" fill="none"/>
+      <circle cx="520" cy="90" r="24" fill="#101a31" stroke="#FFB224" stroke-width="2"/><text x="520" y="94" text-anchor="middle" font-size="10" font-weight="700">BUZ</text>
+      <text x="488" y="82" text-anchor="end" font-size="11" fill="#FFB224">+</text><text x="552" y="82" font-size="11" fill="#8E9BB8">−</text>
+      <path d="M544 90 H620 V250" stroke="#8E9BB8" stroke-width="2" fill="none"/>
+      <text x="520" y="50" text-anchor="middle" fill="#FFB224" font-size="10">actieve buzzer 3,3 V</text>
+      <!-- knop -->
+      <path d="M214 150 H330 V160" stroke="#FF4D6D" stroke-width="2" fill="none"/>
+      <circle cx="330" cy="163" r="3" fill="#0a1120" stroke="#EAF0FB" stroke-width="1.6"/>
+      <line x1="330" y1="166" x2="344" y2="186" stroke="#EAF0FB" stroke-width="2"/>
+      <circle cx="330" cy="190" r="3" fill="#0a1120" stroke="#EAF0FB" stroke-width="1.6"/>
+      <text x="350" y="180" font-size="10">knop</text>
+      <path d="M214 200 H330 V193" stroke="#27D7F2" stroke-width="2" fill="none"/>
+      <!-- pulldown -->
+      <path d="M330 200 V212" stroke="#27D7F2" stroke-width="2"/>
+      <rect x="322" y="212" width="16" height="26" rx="2" fill="#101a31" stroke="#EAF0FB" stroke-width="1.4"/>
+      <text x="346" y="229" font-size="10">10 kΩ</text>
+      <path d="M330 238 V250" stroke="#8E9BB8" stroke-width="2"/>
+      <circle cx="330" cy="200" r="3" fill="#27D7F2"/>
+      <!-- GND -->
+      <path d="M214 250 H620" stroke="#8E9BB8" stroke-width="2" fill="none"/>
+      <text x="560" y="268" fill="#8E9BB8" font-size="10">GND</text>
+      <text x="420" y="160" font-size="10" fill="#8E9BB8">Knop ingedrukt: 3,3 V op IO27.</text>
+      <text x="420" y="174" font-size="10" fill="#8E9BB8">Losgelaten: de 10 kΩ houdt IO27 op 0 V.</text>
+      <text x="420" y="198" font-size="10" fill="#8E9BB8">IO23 hoog: de buzzer piept.</text>
+    </g>
+  </svg>
+  </div>
+  <table>
+    <thead><tr><th style="width:18%">Onderdeel</th><th>Zo werkt het</th></tr></thead>
+    <tbody>
+      <tr><td>Buzzer</td><td>De pin wordt hoog bij geluid. Een kleine actieve buzzer mag direct op de pin. Een grotere buzzer (meer dan 20 mA) via een transistor.</td></tr>
+      <tr><td>Knop</td><td>De controller leest de knop steeds en negeert pulsjes korter dan 50 ms (ontdenderen). Een druk is hetzelfde als <b>Bevestigen</b> op de website. De pin heeft ook een interne pulldown; de externe 10 kΩ maakt het ongevoelig voor storing op een lange draad. Op GPIO 34 tot en met 39 is de externe weerstand verplicht.</td></tr>
+      <tr><td>Led</td><td>De pin wordt hoog als de led aan moet. De blauwe led van de D1 Mini zit op IO2.</td></tr>
+    </tbody>
+  </table>
+  <div class="vlak tip"><span class="kop">Testen</span>Op de website, Instellingen, Testen: <b>Buzzer testen</b> (2 seconden) en <b>Led testen</b> (4 seconden snel knipperen). Druk op de knop als er een melding is: die wordt bevestigd en de buzzer stopt. Verplaats je een pin, dan zie je het in het logboek, bijvoorbeeld <i>Pin buzzer: GPIO23 -> GPIO25</i>.</div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="2.4"><span class="nr">2.4</span>Stelmotoren aansluiten</h2>
+  <p class="intro">Een thermische stelmotor{{ix:Stelmotor}} gaat langzaam open of dicht als hij warm wordt, in ongeveer 4 minuten. De controller schakelt hem via een relais of een MOSFET, nooit rechtstreeks.</p>
+  <div class="schets">
+  <svg viewBox="0 0 700 330" width="100%">
+    <g font-size="10.5" fill="#EAF0FB" stroke-linecap="round">
+      <rect x="20" y="30" width="150" height="270" rx="10" fill="#0b2620" stroke="#1f4d42" stroke-width="1.5"/>
+      <text x="34" y="54" font-weight="700" font-size="12.5">D1 Mini</text>
+      <g text-anchor="end"><text x="160" y="90">VCC 5V</text><text x="160" y="116">GND</text><text x="160" y="146">IO16</text><text x="160" y="168">IO17</text><text x="160" y="190">IO18</text><text x="160" y="212">IO19</text><text x="160" y="234">IO21</text><text x="160" y="256">IO22</text></g>
+      <rect x="250" y="30" width="190" height="270" rx="10" fill="#101a31" stroke="rgba(62,224,143,.5)" stroke-width="1.5"/>
+      <text x="264" y="54" font-weight="700" font-size="12.5">Relaisbord</text>
+      <text x="264" y="70" fill="#8E9BB8" font-size="9.5">6 kanalen, 5 V</text>
+      <g><text x="262" y="90">VCC</text><text x="262" y="116">GND</text><text x="262" y="146">IN1</text><text x="262" y="168">IN2</text><text x="262" y="190">IN3</text><text x="262" y="212">IN4</text><text x="262" y="234">IN5</text><text x="262" y="256">IN6</text></g>
+      <g stroke-width="1.8" fill="none">
+        <path d="M170 86 H250" stroke="#FF4D6D"/><path d="M170 112 H250" stroke="#8E9BB8"/>
+        <path d="M170 142 H250" stroke="#27D7F2"/><path d="M170 164 H250" stroke="#27D7F2"/><path d="M170 186 H250" stroke="#27D7F2"/><path d="M170 208 H250" stroke="#27D7F2"/><path d="M170 230 H250" stroke="#27D7F2"/><path d="M170 252 H250" stroke="#27D7F2"/>
+      </g>
+      <!-- relais 1 detail -->
+      <text x="330" y="120" font-size="9.5" fill="#8E9BB8">per kanaal:</text>
+      <text x="330" y="140" font-size="10">COM</text><text x="330" y="160" font-size="10">NO</text><text x="330" y="180" font-size="10">NC (rust)</text>
+      <circle cx="440" cy="136" r="3.5" fill="#FFB224"/><circle cx="440" cy="156" r="3.5" fill="#8E9BB8"/><circle cx="440" cy="176" r="3.5" fill="#3EE08F"/>
+      <path d="M440 136 H520" stroke="#FFB224" stroke-width="1.8" fill="none"/>
+      <text x="526" y="130" font-size="10" fill="#FFB224">L (fase, 230 V</text><text x="526" y="143" font-size="10" fill="#FFB224">of + 24 V)</text>
+      <path d="M440 176 H560 V220" stroke="#3EE08F" stroke-width="1.8" fill="none"/>
+      <rect x="530" y="220" width="60" height="44" rx="8" fill="#0C1324" stroke="#3EE08F" stroke-width="1.6"/>
+      <text x="560" y="240" text-anchor="middle" font-size="10" font-weight="700">stel-</text><text x="560" y="254" text-anchor="middle" font-size="10" font-weight="700">motor</text>
+      <path d="M560 264 V290 H640" stroke="#4F8CFF" stroke-width="1.8" fill="none"/>
+      <text x="600" y="306" font-size="10" fill="#4F8CFF">N (nul, of − 24 V)</text>
+      <text x="456" y="196" font-size="9.5" fill="#3EE08F">NC-stelmotor op het rustcontact:</text>
+      <text x="456" y="208" font-size="9.5" fill="#3EE08F">relais uit = stroom = open</text>
+      <text x="264" y="290" font-size="9.5" fill="#8E9BB8">IN laag = relais aan: instelling Laag</text>
+    </g>
+  </svg>
+  </div>
+  <h3>Zo sluit je aan, in deze volgorde</h3>
+  <div class="stap"><div class="n">1</div><div><b>Instellen voor je aansluit.</b> Website, Instellingen, Geavanceerd, Verdeler: kies bij <b>Stelmotoren</b> de soort (bij NC op het rustcontact: <b>NO</b>). Open <b>Bord en pinnen…</b> en kies bij <b>Stelmotoren: de uitgang schakelt aan bij</b> <b>Laag</b> voor de meeste relaisborden of <b>Hoog</b> voor een MOSFET-module. Opslaan.</div></div>
+  <div class="stap"><div class="n">2</div><div><b>Het relaisbord aan de controller:</b> VCC aan VCC (5 V), GND aan GND, IN1 tot en met IN6 aan IO16 tot en met IO22 (of de pinnen die je koos).</div></div>
+  <div class="stap"><div class="n">3</div><div><b>Controleren zonder stelmotoren:</b> laat de controller draaien. Bij open groepen (dat zijn ze allemaal na het instellen) hoort een relais met NC-stelmotoren op het rustcontact <i>uit</i> te zijn. Zet in Home Assistant groep 2 op dicht: binnen 10 minuten (de minimale tijd per stand) klikt relais 2 aan.</div></div>
+  <div class="stap"><div class="n">4</div><div><b>De stelmotoren:</b> met de groep in de meterkast uit. Fase (of +24 V) op COM, het rustcontact (NC) naar de stelmotor, de andere draad van de stelmotor op de nul (of −24 V). Bij NO-stelmotoren of een MOSFET: zie de tabel in 1.5.</div></div>
+  <div class="stap"><div class="n">5</div><div><b>Testen:</b> zet een groep in Home Assistant dicht en weer open. Op Bediening zie je de stand en de stroom; na ongeveer 4 minuten zie je de stelmotor bewegen. Op de flowmeter zakt het vlotje naar 0 als de groep dicht is.</div></div>
+  <div class="vlak let"><span class="kop">Een relaisbord op 3,3 V</span>Veel relaisborden zijn gemaakt voor 5 V-ingangen. Blijft een relais half aan of klikt het niet goed uit, haal dan het jumpertje JD-VCC eraf: VCC van de ingangen op 3,3 V, JD-VCC op 5 V voor de spoelen. Of gebruik een bord dat voor 3,3 V geschikt is.</div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="2.5"><span class="nr">2.5</span>Netwerk en adressen</h2>
+  <p class="intro">Alle vaste adressen op een rij. Wijzig ze alleen als je het ook in de andere apparaten aanpast.</p>
+  <table>
+    <thead><tr><th style="width:28%">Apparaat</th><th style="width:26%">Adres</th><th>Waar ingesteld</th></tr></thead>
+    <tbody>
+      <tr><td>Controller</td><td>192.168.1.192</td><td>In warmtepomp-esp.yaml (manual_ip), met gateway en DNS 192.168.1.1.</td></tr>
+      <tr><td>C.M.I.</td><td>192.168.1.153</td><td>In de C.M.I.; op de controller bij Geavanceerd, Netwerk en CoE.</td></tr>
+      <tr><td>P1-meter (HomeWizard)</td><td>192.168.1.136</td><td>Op de controller bij Geavanceerd, Netwerk en CoE.</td></tr>
+      <tr><td>Router</td><td>192.168.1.1</td><td>Gateway en DNS van de controller.</td></tr>
+      <tr><td>Noodhotspot controller</td><td>192.168.4.1</td><td>Wifi <b>Warmtepomp Fallback Hotspot</b>{{ix:Hotspot}}, alleen als de controller zijn wifi niet vindt. Ga naar <b>http://192.168.4.1/wifi</b> om een netwerk te kiezen.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th style="width:28%">CAN en CoE</th><th style="width:26%">Nummer</th><th>Opmerking</th></tr></thead>
+    <tbody>
+      <tr><td>C.M.I.</td><td>knoop 1</td><td></td></tr>
+      <tr><td>UVR610</td><td>knoop 5</td><td></td></tr>
+      <tr><td>Touchscreen CAN-MTx2</td><td>knoop 50</td><td>Inloggen als expert met de code.</td></tr>
+      <tr><td>Controller</td><td>knoop 32{{ix:Knoop}}</td><td>Vrij gekozen in stap C1. 0 is niets versturen.</td></tr>
+      <tr><td>CoE-poort</td><td>5441</td><td>Hoort bij CoE versie 1, zoals de C.M.I. staat.</td></tr>
+    </tbody>
+  </table>
+  <p>Home Assistant praat met de controller via de ESPHome-API, versleuteld met de sleutel uit secrets.yaml. De website van de controller werkt alleen in het eigen netwerk.</p>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="2.6"><span class="nr">2.6</span>De controller installeren met ESPHome</h2>
+  <p class="intro">De software van de controller bestaat uit drie bestanden. Je installeert ze vanuit de ESPHome-add-on in Home Assistant{{ix:ESPHome}}.</p>
+  <table>
+    <thead><tr><th style="width:30%">Bestand</th><th>Wat erin staat</th></tr></thead>
+    <tbody>
+      <tr><td>warmtepomp-esp.yaml</td><td>De ESPHome-instellingen: bord, wifi, vast adres, de entiteiten voor Home Assistant en de standaardwaarden.</td></tr>
+      <tr><td>warmtepomp.h</td><td>De logica: CoE, boiler, verdeler, pinnen, buzzer, led, meldingen, klussen en logboek.</td></tr>
+      <tr><td>warmtepomp_web.h</td><td>De website, ingepakt. Wordt gemaakt uit de bronbestanden; niet met de hand wijzigen.</td></tr>
+    </tbody>
+  </table>
+  <h3>Eerst: secrets.yaml</h3>
+  <p>In <b>/config/esphome/secrets.yaml</b>{{ix:secrets.yaml}} moeten deze regels staan. De waarden zijn geheim en staan niet in dit handboek.</p>
+  <table>
+    <thead><tr><th style="width:30%">Regel</th><th>Waarvoor</th></tr></thead>
+    <tbody>
+      <tr><td>wifi_ssid, wifi_password</td><td>Het wifi-netwerk.</td></tr>
+      <tr><td>fallback_password</td><td>Wachtwoord van de noodhotspot.</td></tr>
+      <tr><td>warmtepomp_api_key</td><td>De sleutel voor Home Assistant.</td></tr>
+      <tr><td>ota_password</td><td>Draadloos updaten.</td></tr>
+      <tr><td>web_password</td><td>De standaardpagina van ESPHome.</td></tr>
+      <tr><td>warmtepomp_admin</td><td>Het admin-wachtwoord van de website{{ix:Admin}}. Alleen letters, cijfers, - en _.</td></tr>
+    </tbody>
+  </table>
+  <h3>Installeren of bijwerken</h3>
+  <div class="stap"><div class="n">1</div><div>Zet de drie bestanden in <b>/config/esphome</b>, over de oude heen. Let op de naam: het apparaat heet <b>warmtepomp-esp.yaml</b>. Een bestand met een andere naam wordt een tweede apparaat.</div></div>
+  <div class="stap"><div class="n">2</div><div>Open ESPHome. Bij de kaart <b>warmtepomp-esp</b>: <b>Install</b>, <b>Wirelessly</b>. Het compileren duurt een paar minuten.</div></div>
+  <div class="stap"><div class="n">3</div><div>De controller herstart. De UVR merkt daar niets van.</div></div>
+  <div class="stap"><div class="n">4</div><div>Open de website (Ctrl+F5). Op het Overzicht staat de nieuwe versie; in het logboek staan <i>Controller opgestart</i> en de regel <i>Pinnen: buzzer 23, led 2, knop 27, groepen 16 17 18 19 21 22</i>.</div></div>
+  <div class="vlak tip"><span class="kop">Een nieuw bordje, de eerste keer</span>Draadloos kan pas als er al ESPHome op staat. Sluit een nieuw bordje met USB aan op de computer en kies bij Install <b>Plug into this computer</b> (in Chrome of Edge). Daarna kan alles draadloos.</div>
+  <div class="vlak let"><span class="kop">Waarschuwingen tijdens het compileren</span><i>'ota' password wastes…</i> en <i>Set flash_chip…</i> of <i>sram1_as_iram…</i> zijn tips van ESPHome en mogen blijven. Het aantal sockets staat sinds C9b op 22 (CONFIG_LWIP_MAX_SOCKETS): ESPHome heeft er 19 nodig, de CoE-verbinding 1, plus 2 reserve.</div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="2.7"><span class="nr">2.7</span>De C.M.I. en de UVR</h2>
+  <p class="intro">Voor wie op de C.M.I. of in TAPPS2{{ix:TAPPS2}} werkt. Dit is al ingesteld; je hebt het alleen nodig na een reset of een nieuw programma.</p>
+  <h3>Op de C.M.I.: CoE-uitgangen naar de controller</h3>
+  <ul>
+    <li>Doel 192.168.1.192, knoop 1, de netwerkuitgang gelijk aan het nummer.</li>
+    <li>Digitaal 1 tot en met 9: de storingen. Digitaal 10 tot en met 15: A1 tot en met A6.</li>
+    <li>Analoog 1 tot en met 11: S1 tot en met S6, de RAS-stand, boiler laadt tot, gewenste kamer, gewenste aanvoer, gemeten kamer.</li>
+    <li>Analoog: bij wijziging 0,2, blokkeertijd 10 seconden, interval 5 minuten.</li>
+  </ul>
+  <h3>In de UVR: CAN-ingangen van de controller</h3>
+  <ul>
+    <li>Digitaal 1 tot en met 10 en analoog 1, 2 en 5, alle van knoop 32.</li>
+    <li>Timeout 10 minuten; bij timeout Uit. Zo valt alles vanzelf terug als de controller wegvalt.</li>
+  </ul>
+  <h3>Een nieuw UVR-programma uploaden</h3>
+  <div class="stap"><div class="n">1</div><div>Open in TAPPS2 het bestand van de laatste upload (nu <b>claudeC8t.tdw</b>) en sla het op onder een nieuwe naam.</div></div>
+  <div class="stap"><div class="n">2</div><div>Wijzig, exporteer de .dat en laat hem vergelijken met de vorige voordat je uploadt.</div></div>
+  <div class="stap"><div class="n">3</div><div>Op de C.M.I., Databeheer: sleep de .dat naar de UVR610. Alle vijf de keuzes op <b>Behouden</b>, ook het CAN-knoopnummer. Wachtwoord, OK.</div></div>
+  <div class="stap"><div class="n">4</div><div>Bewaar de .tdw en .dat in <b>U:\backups\warmtepomp</b>. Zo is elke stap terug te zetten.</div></div>
+  <table>
+    <thead><tr><th style="width:26%">Functie in de UVR</th><th>Wat</th></tr></thead>
+    <tbody>
+      <tr><td>Functie 21</td><td>Cv-groep woonkamer: de stooklijn en de woonkamerregeling.</td></tr>
+      <tr><td>Functie 24</td><td>Maximale temperatuur opwekker: de grens van 43 °C.</td></tr>
+      <tr><td>Functie 28</td><td>Boiler laden, met Eenmalig laden.</td></tr>
+      <tr><td>Functie 30</td><td>Tijdprogramma boiler: de terugval als de controller niet regelt.</td></tr>
+      <tr><td>Functie 42</td><td>Kiest de gemeten temperatuur: Zigbee via de controller, of de RAS.</td></tr>
+      <tr><td>Blok 49, 50, 51</td><td>Dominant uit voor A3, A1 en A2 tijdens een klus.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="2.8"><span class="nr">2.8</span>Home Assistant installeren</h2>
+  <p class="intro">Alles voor Home Assistant staat in je GitHub-repository <b>rsatoer/warmtepomp-ha</b>{{ix:GitHub}}. Bij een nieuwe installatie werk je deze lijst van boven naar beneden af.</p>
+  <table>
+    <thead><tr><th style="width:5%">Nr</th><th style="width:30%">Wat</th><th>Hoe</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>De controller</td><td>Instellingen, Apparaten en diensten: ESPHome vindt <b>Warmtepomp controller</b>. Toevoegen met de API-sleutel.</td></tr>
+      <tr><td>2</td><td>Packages aanzetten</td><td>In configuration.yaml: <b>homeassistant:</b> met daaronder <b>packages: !include_dir_named packages</b>. Maak de map /config/packages.</td></tr>
+      <tr><td>3</td><td>Helper testfase</td><td>Helpers, Helper maken, Schakelaar: <b>Warmtepomp testfase</b>.</td></tr>
+      <tr><td>4</td><td>Drie helpers voor het dashboard</td><td>Compressor warmtepomp (template, boven 1000 W), Starts warmtepomp vandaag en Draaitijd warmtepomp vandaag (historische statistieken). Zie dashboard/H3-helpers.md.</td></tr>
+      <tr><td>5</td><td>Meldingen</td><td>Blueprints <b>Warmtepomp: melding versturen</b> (script) en <b>Warmtepomp: meldingen</b> (automatisering) importeren en invullen.</td></tr>
+      <tr><td>6</td><td>Woonkamer</td><td>Helpers Warmtepomp comfort (schema) en vier temperaturen (dashboard/H5-helpers.md). Blueprint <b>Warmtepomp: woonkamer</b>.</td></tr>
+      <tr><td>7</td><td>Thermostaat</td><td>Package warmtepomp_thermostaat.yaml en blueprint <b>Warmtepomp: thermostaat woonkamer</b>.</td></tr>
+      <tr><td>8</td><td>Boiler slim laden</td><td>Packages energiecontract.yaml en warmtepomp_boiler.yaml, blueprint <b>Warmtepomp: boiler slim laden</b>. Nodig: de integraties Nord Pool en Forecast.Solar.</td></tr>
+      <tr><td>9</td><td>Dashboard</td><td>Nieuw dashboard, Raw-configuratie-editor, warmtepomp_dashboard.yaml plakken. Of warmtepomp_tabblad.yaml in een bestaand dashboard.</td></tr>
+    </tbody>
+  </table>
+  <h3>Een blueprint importeren</h3>
+  <div class="stap"><div class="n">1</div><div>Instellingen, Automatiseringen en scènes, Blueprints, <b>Blueprint importeren</b>{{ix:Blueprint}}. Plak de link naar het bestand op GitHub.</div></div>
+  <div class="stap"><div class="n">2</div><div>Open de blueprint en maak er een automatisering van. De meeste keuzes staan al goed; controleer de entiteiten van de controller.</div></div>
+  <div class="stap"><div class="n">3</div><div>Sla op met de naam uit dit handboek, bijvoorbeeld <b>Warmtepomp woonkamer</b>.</div></div>
+  <h3>Een package plaatsen</h3>
+  <div class="stap"><div class="n">1</div><div>Zet het bestand in /config/packages (met Studio Code Server of de File editor).</div></div>
+  <div class="stap"><div class="n">2</div><div>Ontwikkelaarshulpmiddelen, YAML, <b>Configuratie controleren</b>. Bij "Configuratie in orde": opnieuw opstarten, helemaal.</div></div>
+</section>
+
+<section class="hfst">
+  <h2 data-toc="2.9"><span class="nr">2.9</span>Na de installatie controleren</h2>
+  <p class="intro">Een korte controle na een nieuwe installatie of een grote update. Duurt tien minuten.</p>
+  <table>
+    <thead><tr><th style="width:6%"></th><th style="width:44%">Controle</th><th>Goed als</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Website, kopbalk</td><td>De drie lampjes Home Assistant, C.M.I. en P1-meter zijn groen.</td></tr>
+      <tr><td>2</td><td>Overzicht, schema</td><td>LIVE staat onderaan; de temperaturen veranderen.</td></tr>
+      <tr><td>3</td><td>Logboek</td><td>Controller opgestart met de goede versie; de regel Pinnen klopt.</td></tr>
+      <tr><td>4</td><td>Blauwe led</td><td>Elke 3 seconden een korte flits.</td></tr>
+      <tr><td>5</td><td>Instellingen, Testen</td><td>De buzzer piept 2 seconden, de led knippert snel.</td></tr>
+      <tr><td>6</td><td>Bediening, Woonkamer</td><td>Gewenst (UVR) is gelijk aan wat Home Assistant vraagt.</td></tr>
+      <tr><td>7</td><td>Bediening, Boiler</td><td>Controller regelt de boiler: ja (D3 aan).</td></tr>
+      <tr><td>8</td><td>Home Assistant, apparaat Warmtepomp controller</td><td>Geen entiteiten "niet beschikbaar", behalve oude die je mag verwijderen.</td></tr>
+      <tr><td>9</td><td>Home Assistant, dashboard</td><td>HA vraagt nu verandert mee met de thermostaat; bij Boiler staat een plan.</td></tr>
+      <tr><td>10</td><td>Meldingen</td><td>Start het script Warmtepomp: melding versturen met de hand: het bericht komt op je telefoon.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:7mm" data-toc="2.10"><span class="nr">2.10</span>Updaten, backups en terugdraaien</h2>
+  <table>
+    <thead><tr><th style="width:18%">Wat</th><th style="width:38%">Backup</th><th>Terugdraaien</th></tr></thead>
+    <tbody>
+      <tr><td>Controller</td><td>Per versie een zip met de drie bestanden, bijvoorbeeld warmtepomp-controller-C9b.zip.</td><td>Zet de vorige drie bestanden terug en installeer. Instellingen, onderhoudslogboek en inregelrondes blijven staan.</td></tr>
+      <tr><td>UVR</td><td>De .tdw en .dat van elke upload in U:\backups\warmtepomp. De backup van 10 november 2026 is de basis; die van mei 2026 is archief.</td><td>Upload een eerdere .dat via Databeheer. Let op: met een .dat van voor claudeC8 werken de klus-signalen en de waarden 8 tot en met 11 niet.</td></tr>
+      <tr><td>Home Assistant</td><td>Alles staat op GitHub (rsatoer/warmtepomp-ha), en in de backups van Home Assistant zelf.</td><td>Blueprint: het oude bestand terugzetten en opnieuw importeren. Snel uitzetten: de automatisering Warmtepomp woonkamer uit; na 5 minuten regelt de UVR op de RAS.</td></tr>
+    </tbody>
+  </table>
+  <div class="vlak tip"><span class="kop">Instellingen na een update</span>Nieuwe instellingen beginnen op hun standaardwaarde. Bestaande blijven staan. Na C9b staan de instellingen van de verdeler niet meer in Home Assistant maar alleen op de website; de oude entiteiten in Home Assistant zijn dan "niet beschikbaar" en mogen weg.</div>
+</section>
