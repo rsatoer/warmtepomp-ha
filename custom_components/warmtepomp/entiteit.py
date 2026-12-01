@@ -27,7 +27,6 @@ def apparaat_kamer(entry_id: str, kamer: Kamer) -> DeviceInfo:
         name=f"Warmtepomp {kamer.naam}",
         manufacturer="Zelfbouw",
         model=f"Kamer op groep {kamer.nr}",
-        via_device=(DOMAIN, entry_id),
     )
 
 
