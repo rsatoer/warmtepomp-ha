@@ -4,7 +4,7 @@ Stand van zaken, zodat een nieuwe chat of iemand anders verder kan zonder alles 
 
 ## Terugvalpunt
 
-De branch **`stand-blueprints-c10`** (tag **`blueprints-2026-12-01`**) is de stand van 1 december 2026, vóór de integratie:
+De branch **`stand-blueprints-c10`** is de stand van 1 december 2026, vóór de integratie. Op die branch wordt niets meer veranderd:
 
 - Home Assistant werkt met blueprints, packages en helpers (zie `README.md`).
 - De controller draait **C10**: regelen per kamer is ingebouwd, maar staat op **Woonkamer**. Er zijn nog geen stelmotoren.
