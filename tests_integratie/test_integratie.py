@@ -51,7 +51,13 @@ def ok(voorwaarde: bool, tekst: str) -> None:
 # ------------------------------------------------------------------ omgeving
 def maak_hass(map_: str) -> HomeAssistant:
     hass = HomeAssistant(map_)
-    s = hass.states.async_set
+    reg = er.async_get(hass)
+
+    def s(entity_id, state, attrs=None, **tijden):
+        """Een entiteit zoals uit de UI: met een vast nummer in het register."""
+        if reg.async_get(entity_id) is None:
+            reg.async_get_or_create(entity_id.split(".")[0], "test", entity_id, entity_id)
+        hass.states.async_set(entity_id, state, attrs, **tijden)
     for kamer, t, h in (("badkamer", 18.0, 70), ("slaapkamer", 17.5, 55), ("hobbykamer", 22.0, 45),
                         ("kinderkamer", 18.9, 50), ("woonkamer", 19.6, 49)):
         s(f"sensor.klimaat_{kamer}_temperature", t, {"device_class": "temperature"})
@@ -99,10 +105,22 @@ class NepEntries:
                     naam = NL["entity"][p.value][e._attr_translation_key]["name"]
                 assert e._attr_has_entity_name, "has_entity_name hoort aan te staan"
                 e.entity_id = f"{p.value}.{slug(apparaat + ' ' + (naam or ''))}"
-                er.async_get(self.hass).ids[(p.value, DOMAIN, e.unique_id)] = e.entity_id
+                reg = er.async_get(self.hass)
+                if reg.async_get_entity_id(p.value, DOMAIN, e.unique_id) is None:
+                    reg.async_get_or_create(p.value, DOMAIN, e.unique_id, e.entity_id)
+                else:
+                    e.entity_id = reg.async_get_entity_id(p.value, DOMAIN, e.unique_id)
                 await e.async_added_to_hass()
                 e.async_write_ha_state()
                 self.entiteiten.append(e)
+
+    def async_update_entry(self, entry, *, data=None, options=None, minor_version=None):
+        if data is not None:
+            entry.data = dict(data)
+        if options is not None:
+            entry.options = dict(options)
+        if minor_version is not None:
+            entry.minor_version = minor_version
 
     async def async_unload_platforms(self, entry, platforms):
         for e in self.entiteiten:
@@ -218,6 +236,10 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     r = await f.async_step_stand(invoer_uit_schema(r["data_schema"]))
     ok(r["type"] == "create_entry" and r["data"]["stand"] == "meekijken", "klaar: stand Meekijken")
     g = r["data"]["groepen"]
+    reg = er.async_get(hass)
+    ok("." not in g[0]["temp"] and er.async_resolve_entity_id(reg, g[0]["temp"]) == "sensor.klimaat_badkamer_temperature",
+       "bewaard als vast nummer, niet als entity-ID")
+    ok(all("." not in p for p in r["data"]["personen"]) and "." not in r["data"]["kamerregeling"], "ook personen en controller als vast nummer")
     ok(len(g) == 6 and [x["naam"] for x in g] == ["Badkamer", "Slaapkamer", "Hobbykamer", "Kinderkamer", "Woonkamer", "Keuken"],
        "zes groepen met hun namen")
     return r["data"]
@@ -431,6 +453,54 @@ async def test_configureren(hass: HomeAssistant, entry: ConfigEntry) -> None:
     ok(d["stand"][2] == 0 and d["doel"][2] == 0.0 and d["temp"][2] == 22.0, "groep 3: stand 0, temperatuur nog wel mee")
 
 
+async def test_hernoemen(hass: HomeAssistant, map_: str) -> None:
+    print("Hernoemen (andere ruimte of naam)")
+    reg = er.async_get(hass)
+    pad = Path(map_) / "warmtepomp_kamers.yaml"
+    for st in hass.states.async_all("sensor"):
+        if st.entity_id.startswith("sensor.klimaat_"):
+            hass.states.async_set(st.entity_id, st.state, st.attributes)
+    reg.async_hernoem("sensor.klimaat_badkamer_temperature", "sensor.badkamer_klimaat_badkamer_temperature")
+    hass.states.async_set("sensor.badkamer_klimaat_badkamer_temperature", 18.7, {"device_class": "temperature"})
+    await tijd(hass, 4)
+    ok(laatste(hass)["temp"][0] == 18.7, "sensor hernoemd: de integratie volgt de nieuwe ID")
+    hass.states.async_set("sensor.badkamer_klimaat_badkamer_temperature", 18.9, {"device_class": "temperature"})
+    await tijd(hass, 4)
+    ok(laatste(hass)["temp"][0] == 18.9, "en reageert op veranderingen van de nieuwe ID")
+    await tijd(hass, 6)
+    tekst = pad.read_text(encoding="utf-8")
+    ok("sensor.badkamer_klimaat_badkamer_temperature" in tekst and "sensor.klimaat_badkamer_temperature" not in tekst,
+       "dashboard bijgewerkt met de nieuwe sensor-ID")
+    therm = next(e for e in hass.config_entries.entiteiten if e.entity_id == "climate.warmtepomp_badkamer")
+    reg.async_hernoem("climate.warmtepomp_badkamer", "climate.badkamer_warmtepomp_badkamer")
+    therm.entity_id = "climate.badkamer_warmtepomp_badkamer"
+    await tijd(hass, 6)
+    tekst = pad.read_text(encoding="utf-8")
+    ok("climate.badkamer_warmtepomp_badkamer" in tekst and "climate.warmtepomp_badkamer\n" not in tekst,
+       "eigen thermostaat hernoemd: dashboard bijgewerkt")
+    f = cf.WarmtepompOptionsFlow()
+    f.hass = hass
+    f._entry = hass.config_entries_entry
+    r = await f.async_step_groep_1()
+    inv = invoer_uit_schema(r["data_schema"])
+    ok(inv["temp"] == "sensor.badkamer_klimaat_badkamer_temperature", "Configureren toont de nieuwe ID")
+
+
+async def test_migratie(hass: HomeAssistant) -> None:
+    print("Van 0.1.0 naar 0.1.1")
+    oud = {"dienst": "warmtepomp_esp_kamers", "kamerregeling": "sensor.schuur_ketelruimte_warmtepomp_esp_kamerregeling",
+           "vakantie": "switch.schuur_ketelruimte_warmtepomp_esp_vakantie", "personen": ["person.robert"],
+           "bewegingen": [], "groepen": [{"regelen": True, "naam": "Slaapkamer", "temp": "sensor.klimaat_slaapkamer_temperature",
+                                         "vocht": "sensor.klimaat_slaapkamer_humidity", "schema": None}]}
+    entry = ConfigEntry("e2", oud, minor_version=1)
+    ok(await warmtepomp.async_migrate_entry(hass, entry), "migratie gelukt")
+    reg = er.async_get(hass)
+    ok(entry.minor_version == 2 and "." not in entry.data["groepen"][0]["temp"]
+       and er.async_resolve_entity_id(reg, entry.data["groepen"][0]["temp"]) == "sensor.klimaat_slaapkamer_temperature",
+       "entity-ID's omgezet naar vaste nummers")
+    ok(entry.data["groepen"][0]["schema"] is None and entry.data["dienst"] == "warmtepomp_esp_kamers", "de rest blijft")
+
+
 async def main() -> None:
     with tempfile.TemporaryDirectory() as map_:
         hass = maak_hass(map_)
@@ -440,6 +510,8 @@ async def main() -> None:
         await test_stand_en_reparaties(hass, entry)
         await test_dashboard(hass, map_)
         await test_configureren(hass, entry)
+        await test_hernoemen(hass, map_)
+        await test_migratie(hass)
     ok(NL == EN, "en.json gelijk aan nl.json (Nederlandse namen, dus Nederlandse entity_id's)")
     print(f"\n{TELLER[0]} controles. ALLES OK")
 

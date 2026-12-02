@@ -7,7 +7,9 @@ ConfigFlowResult = dict
 
 
 class ConfigEntry:
-    def __init__(self, entry_id, data, options=None, title="Warmtepomp"):
+    def __init__(self, entry_id, data, options=None, title="Warmtepomp", version=1, minor_version=2):
+        self.version = version
+        self.minor_version = minor_version
         self.entry_id = entry_id
         self.data = dict(data)
         self.options = dict(options or {})

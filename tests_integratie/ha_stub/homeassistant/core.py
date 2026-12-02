@@ -100,8 +100,28 @@ class Config:
         return os.path.join(self.config_dir, *delen)
 
 
+class Bus:
+    def __init__(self):
+        self._l: list = []
+
+    def async_listen(self, event_type, func):
+        item = (event_type, func)
+        self._l.append(item)
+
+        def weg():
+            if item in self._l:
+                self._l.remove(item)
+        return weg
+
+    def async_fire(self, event_type, data):
+        for t, f in list(self._l):
+            if t == event_type:
+                f(Event(data))
+
+
 class HomeAssistant:
     def __init__(self, config_dir="/tmp"):
+        self.bus = Bus()
         self.states = StateMachine(self)
         self.services = ServiceRegistry()
         self.config = Config(config_dir)

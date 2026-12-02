@@ -43,12 +43,16 @@ Aan is comfort, uit is laag. Zonder schema geldt altijd de comforttemperatuur.
 
 ## Wat je krijgt
 
+Home Assistant 2026 zet de ruimte voor de entity-ID. De ID's hieronder zijn voor de woonkamer in de ruimte Woonkamer; bij jou kunnen ze anders zijn.
+
 | Entiteit | Wat |
 | --- | --- |
-| `climate.warmtepomp_<kamer>` | De thermostaat. Automatisch volgt het weekschema. Draai je eraan, dan gaat hij naar Handmatig met die temperatuur, tot je zelf weer Automatisch kiest. Uit: de klep mag dicht, de controller bewaakt de bodemtemperatuur en het vocht. |
-| `sensor.warmtepomp_<kamer>_doel_nu` | Wat de kamer nu vraagt, met de reden (comfort, laag, toeslag, vakantie, handmatig, uit) |
-| `sensor.warmtepomp_<kamer>_dauwpunt` | Het dauwpunt uit temperatuur en vocht |
-| `select.warmtepomp_kamers_stand` | De stand van het onderdeel Kamers |
+| `climate.woonkamer_warmtepomp_woonkamer` | De thermostaat. Automatisch volgt het weekschema. Draai je eraan, dan gaat hij naar Handmatig met die temperatuur, tot je zelf weer Automatisch kiest. Uit: de klep mag dicht, de controller bewaakt de bodemtemperatuur en het vocht. |
+| `sensor.woonkamer_warmtepomp_woonkamer_doel_nu` | Wat de kamer nu vraagt, met de reden (comfort, laag, toeslag, vakantie, handmatig, uit) |
+| `sensor.woonkamer_warmtepomp_woonkamer_dauwpunt` | Het dauwpunt uit temperatuur en vocht |
+| `select.<ruimte>_warmtepomp_kamers_stand` | De stand van het onderdeel Kamers (apparaat Warmtepomp) |
+
+Hernoemen mag. De integratie onthoudt sensoren, schema's, personen en de controller op hun vaste nummer in Home Assistant, niet op hun ID. Krijgt een sensor of thermostaat een andere naam of ruimte, dan werkt alles gewoon door en past het dashboardbestand zich vanzelf aan.
 
 Elke kamer is een apparaat (*Warmtepomp Badkamer* enzovoort), zodat je het een ruimte kunt geven.
 
@@ -93,7 +97,7 @@ De integratie schrijft het bestand `/config/warmtepomp_kamers.yaml` en houdt het
 
 2. Herstart Home Assistant. In de zijbalk staat nu **Kamers**.
 
-Wijzig je later kamers, dan past het dashboard zich aan (pagina verversen). Een voorbeeld staat in `dashboard/kamers_voorbeeld.yaml`. Wil je het dashboard zelf aanpassen, kopieer de inhoud dan naar een eigen dashboard (Bewerken > Ruwe configuratie).
+Wijzig je later kamers, of krijgt een entiteit een andere ID, dan past het dashboard zich aan (pagina verversen). Een voorbeeld staat in `dashboard/kamers_voorbeeld.yaml`. Wil je het dashboard zelf aanpassen, kopieer de inhoud dan naar een eigen dashboard (Bewerken > Ruwe configuratie).
 
 ## Testen (Meekijken)
 

@@ -26,6 +26,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
+from .verwijzing import naar_id
 from .const import (
     DOMAIN,
     G_BODEM,
@@ -148,6 +149,8 @@ class KamerRegeling:
         self.fout: str | None = None
         self._luisteraars: list[Callable[[], None]] = []
         self._weg: list[Callable[[], None]] = []
+        self._volg_weg: Callable[[], None] | None = None
+        self._gevolgd: list[str] = []
         self._gepland: Callable[[], None] | None = None
         self._gestart = False
 
@@ -159,19 +162,19 @@ class KamerRegeling:
     def kamer(self, nr: int) -> Kamer:
         return self.kamers[nr - 1]
 
+    def eid(self, ref: str | None) -> str | None:
+        """De huidige entity-ID van een bewaarde verwijzing."""
+        return naar_id(self.hass, ref)
+
     def gevolgde_entiteiten(self) -> list[str]:
-        """Alles waarop het doel of de gegevens rusten."""
-        ids: list[str] = []
+        """Alles waarop het doel of de gegevens rusten (huidige entity-ID's)."""
+        refs: list[str | None] = []
         for k in self.kamers:
-            for sleutel in (G_TEMP, G_VOCHT, G_SCHEMA):
-                if k.cfg.get(sleutel):
-                    ids.append(k.cfg[sleutel])
-        for sleutel in (K_VAKANTIE, K_KAMERREGELING):
-            if self.cfg.get(sleutel):
-                ids.append(self.cfg[sleutel])
-        ids += list(self.cfg.get(K_PERSONEN) or [])
-        ids += list(self.cfg.get(K_BEWEGINGEN) or [])
-        return sorted(set(ids))
+            refs += [k.cfg.get(G_TEMP), k.cfg.get(G_VOCHT), k.cfg.get(G_SCHEMA)]
+        refs += [self.cfg.get(K_VAKANTIE), self.cfg.get(K_KAMERREGELING)]
+        refs += list(self.cfg.get(K_PERSONEN) or [])
+        refs += list(self.cfg.get(K_BEWEGINGEN) or [])
+        return sorted({e for e in (self.eid(r) for r in refs) if e})
 
     # ------------------------------------------------------------ luisteraars
     @callback
@@ -198,12 +201,12 @@ class KamerRegeling:
         st = self.hass.states.get
         self.thuis = any(
             (s := st(p)) is not None and s.state == STATE_HOME
-            for p in self.cfg.get(K_PERSONEN) or []
+            for p in (self.eid(r) for r in self.cfg.get(K_PERSONEN) or []) if p
         )
         minuten = float(self.cfg.get(K_BEWEGING_MIN, STANDAARD_BEWEGING_MIN) or 0)
         self.beweging = False
         for b in self.cfg.get(K_BEWEGINGEN) or []:
-            s = st(b)
+            s = st(e) if (e := self.eid(b)) else None
             if s is None:
                 continue
             if s.state == STATE_ON or (
@@ -212,9 +215,9 @@ class KamerRegeling:
                 and (nu - s.last_changed).total_seconds() < minuten * 60
             ):
                 self.beweging = True
-        vak = self.cfg.get(K_VAKANTIE)
+        vak = self.eid(self.cfg.get(K_VAKANTIE))
         self.vakantie = bool(vak) and (s := st(vak)) is not None and s.state == STATE_ON
-        kr = self.cfg.get(K_KAMERREGELING)
+        kr = self.eid(self.cfg.get(K_KAMERREGELING))
         s = st(kr) if kr else None
         self.controller_tekst = (
             s.state if s is not None and s.state not in (STATE_UNKNOWN, STATE_UNAVAILABLE) else None
@@ -224,8 +227,8 @@ class KamerRegeling:
 
     def _bereken_kamer(self, k: Kamer, nu: datetime) -> None:
         st = self.hass.states.get
-        ts = st(k.cfg[G_TEMP]) if k.cfg.get(G_TEMP) else None
-        vs = st(k.cfg[G_VOCHT]) if k.cfg.get(G_VOCHT) else None
+        ts = st(e) if (e := self.eid(k.cfg.get(G_TEMP))) else None
+        vs = st(e) if (e := self.eid(k.cfg.get(G_VOCHT))) else None
         k.temp = _getal(ts)
         k.vocht = _getal(vs)
         if k.vocht is not None and not 0 < k.vocht <= 100:
@@ -258,7 +261,7 @@ class KamerRegeling:
         laag = float(k.cfg.get(G_LAAG) or comfort)
         schema = k.cfg.get(G_SCHEMA)
         if schema:
-            s = st(schema)
+            s = st(e) if (e := self.eid(schema)) else None
             if s is None or s.state in (STATE_UNKNOWN, STATE_UNAVAILABLE):
                 binnen, reden = True, "comfort (weekschema onbekend)"
             elif s.state == STATE_ON:
@@ -323,20 +326,33 @@ class KamerRegeling:
         await self.async_ververs()
 
     # ------------------------------------------------------------ starten
-    async def async_start(self) -> None:
-        @callback
-        def _veranderd(_event: Event) -> None:
-            self.wijziging()
+    @callback
+    def _veranderd(self, _event: Event) -> None:
+        self.wijziging()
 
+    @callback
+    def herabonneer(self) -> bool:
+        """Na hernoemen opnieuw de juiste entiteiten volgen. True als er iets veranderde."""
         ids = self.gevolgde_entiteiten()
+        if ids == self._gevolgd and (self._volg_weg is not None or not ids):
+            return False
+        if self._volg_weg is not None:
+            self._volg_weg()
+            self._volg_weg = None
+        self._gevolgd = ids
         if ids:
-            self._weg.append(async_track_state_change_event(self.hass, ids, _veranderd))
+            self._volg_weg = async_track_state_change_event(self.hass, ids, self._veranderd)
+        self.wijziging()
+        return True
+
+    async def async_start(self) -> None:
+        self._gestart = True
+        self.herabonneer()
         self._weg.append(
             async_track_time_interval(
                 self.hass, self._tik, STUUR_INTERVAL, name="warmtepomp kamers"
             )
         )
-        self._gestart = True
         self.bereken()
         # De thermostaten zetten eerst hun bewaarde stand terug; daarna sturen.
         self.wijziging()
@@ -353,6 +369,10 @@ class KamerRegeling:
         for weg in self._weg:
             weg()
         self._weg.clear()
+        if self._volg_weg is not None:
+            self._volg_weg()
+            self._volg_weg = None
+        self._gevolgd = []
 
     async def async_ververs(self) -> None:
         """Rekenen, de entiteiten bijwerken, de controller controleren en sturen."""

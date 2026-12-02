@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 import re
 from typing import Any
 
@@ -17,6 +16,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import selector as sel
 
+from .verwijzing import cfg_naar_ids, cfg_naar_vast
 from .const import (
     DOMAIN,
     G_BODEM,
@@ -265,6 +265,8 @@ class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
     """Wizard: controller, zes groepen, aanwezigheid, stand."""
 
     VERSION = 1
+    # 2: verwijzingen als vaste nummers uit het entiteitenregister (0.1.1)
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {K_GROEPEN: []}
@@ -336,7 +338,7 @@ class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             stand = user_input.get(K_STAND)
             self._data[K_STAND] = stand if stand in STANDEN else STAND_MEEKIJKEN
-            return self.async_create_entry(title="Warmtepomp", data=self._data)
+            return self.async_create_entry(title="Warmtepomp", data=cfg_naar_vast(self.hass, self._data))
         return self.async_show_form(step_id="stand", data_schema=schema_stand(STAND_MEEKIJKEN), last_step=True)
 
 
@@ -345,7 +347,11 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
     """Achteraf één onderdeel wijzigen. Daarna herlaadt de integratie zichzelf."""
 
     def _cfg(self) -> dict[str, Any]:
-        return copy.deepcopy({**self.config_entry.data, **self.config_entry.options})
+        """De instellingen met de huidige entity-ID's, om te tonen en te wijzigen."""
+        return cfg_naar_ids(self.hass, {**self.config_entry.data, **self.config_entry.options})
+
+    def _opslaan(self, cfg: dict[str, Any]) -> ConfigFlowResult:
+        return self.async_create_entry(data=cfg_naar_vast(self.hass, cfg))
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
@@ -371,7 +377,7 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
             waarden, fouten = controller_uit_invoer(user_input)
             if not fouten:
                 cfg.update(waarden)
-                return self.async_create_entry(data=cfg)
+                return self._opslaan(cfg)
         return self.async_show_form(
             step_id="controller", data_schema=schema_controller(self.hass, user_input or cfg), errors=fouten
         )
@@ -387,7 +393,7 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
             if not fouten:
                 groepen[nr - 1] = g
                 cfg[K_GROEPEN] = groepen
-                return self.async_create_entry(data=cfg)
+                return self._opslaan(cfg)
             w = {**user_input}
         else:
             w = groepen[nr - 1]
@@ -418,5 +424,5 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
         cfg = self._cfg()
         if user_input is not None:
             cfg.update(aanwezigheid_uit_invoer(user_input))
-            return self.async_create_entry(data=cfg)
+            return self._opslaan(cfg)
         return self.async_show_form(step_id="aanwezigheid", data_schema=schema_aanwezigheid(cfg))
