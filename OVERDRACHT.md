@@ -81,4 +81,5 @@ Gemaakte keuzes (interview 1 december 2026):
 - Reparaties: controller niet gevonden, Regelen terwijl de controller op Woonkamer staat, Meekijken of Uit terwijl de controller op Per kamer staat.
 - Dashboard: de integratie schrijft `/config/warmtepomp_kamers.yaml`; een YAML-dashboard in `configuration.yaml` wijst ernaar (zie `dashboard/Kamers.md`).
 - Sinds HA 2026.11 is HACS ingebouwd als Marketplace (Add from link). Zonder releases installeert de Marketplace de nieuwste commit van `main`.
+- 0.1.1 (2 december 2026): verwijzingen naar andere entiteiten worden bewaard als vast nummer uit het entiteitenregister (UUID), want HA 2026 zet ruimte en apparaat in de entity-ID. Migratie van 0.1.0 in `async_migrate_entry` (MINOR_VERSION 2). Na hernoemen volgt de regeling de nieuwe ID en wordt het dashboardbestand opnieuw geschreven.
 - HA 2026.11: climate gebruikt `native_current_temperature`, `native_target_temperature` en `native_temperature_unit`; validatie loopt via Probatio (`import voluptuous` blijft werken).

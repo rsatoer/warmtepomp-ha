@@ -6,15 +6,21 @@ toeslag en vakantie; de kamers gaan elke minuut naar de controller.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
 
 from .dashboard import async_schrijf_dashboard
 from .kamers import KamerRegeling
+from .verwijzing import cfg_naar_vast
+
+_LOGGER = logging.getLogger(__name__)
 
 PLATFORMS: list[Platform] = [Platform.CLIMATE, Platform.SENSOR, Platform.SELECT]
 
@@ -26,6 +32,21 @@ def instellingen(entry: ConfigEntry) -> dict[str, Any]:
     return {**entry.data, **entry.options}
 
 
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """0.1.0 bewaarde entity-ID's; vanaf 0.1.1 de vaste nummers uit het register."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        hass.config_entries.async_update_entry(
+            entry,
+            data=cfg_naar_vast(hass, dict(entry.data)),
+            options=cfg_naar_vast(hass, dict(entry.options)) if entry.options else entry.options,
+            minor_version=2,
+        )
+        _LOGGER.info("Warmtepomp: verwijzingen omgezet naar vaste nummers")
+    return True
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -> bool:
     regeling = KamerRegeling(hass, entry.entry_id, instellingen(entry))
     entry.runtime_data = regeling
@@ -33,11 +54,36 @@ async def async_setup_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -
     await regeling.async_start()
     entry.async_on_unload(regeling.async_stop)
 
+    gepland: list[Callable[[], None]] = []
+
     async def _dashboard(_nu: Any) -> None:
+        gepland.clear()
         await async_schrijf_dashboard(hass, entry)
 
+    @callback
+    def _dashboard_later(seconden: float) -> None:
+        if not gepland:
+            gepland.append(async_call_later(hass, seconden, _dashboard))
+
+    @callback
+    def _register_gewijzigd(event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        """Een entiteit is hernoemd, gemaakt of verwijderd."""
+        data = event.data
+        if data["action"] == "update" and "old_entity_id" not in data:
+            return
+        regeling.herabonneer()
+        _dashboard_later(5)
+
+    @callback
+    def _stop_gepland() -> None:
+        for weg in gepland:
+            weg()
+        gepland.clear()
+
+    entry.async_on_unload(hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, _register_gewijzigd))
+    entry.async_on_unload(_stop_gepland)
     # Even wachten tot alle entiteiten hun naam in het register hebben.
-    entry.async_on_unload(async_call_later(hass, 10, _dashboard))
+    _dashboard_later(10)
     return True
 
 

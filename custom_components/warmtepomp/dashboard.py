@@ -101,8 +101,8 @@ def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], lis
         e
         for e in (
             zoek("select", f"{eid}_stand_kamers"),
-            regeling.cfg.get(K_KAMERREGELING),
-            regeling.cfg.get(K_VAKANTIE),
+            regeling.eid(regeling.cfg.get(K_KAMERREGELING)),
+            regeling.eid(regeling.cfg.get(K_VAKANTIE)),
         )
         if e
     ]
@@ -111,8 +111,8 @@ def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], lis
         rij = {
             "naam": k.naam,
             "thermostaat": zoek("climate", f"{eid}_g{k.nr}_thermostaat"),
-            "temp": k.cfg.get(G_TEMP),
-            "vocht": k.cfg.get(G_VOCHT),
+            "temp": regeling.eid(k.cfg.get(G_TEMP)),
+            "vocht": regeling.eid(k.cfg.get(G_VOCHT)),
             "dauwpunt": zoek("sensor", f"{eid}_g{k.nr}_dauwpunt"),
             "doel": zoek("sensor", f"{eid}_g{k.nr}_doel"),
         }
