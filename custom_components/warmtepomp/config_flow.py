@@ -38,6 +38,7 @@ from .const import (
     K_GROEPEN,
     K_KAMERREGELING,
     K_KOELVRAAG,
+    K_MELDING,
     K_PERSONEN,
     K_STAND,
     K_STAND_WOONKAMER,
@@ -141,14 +142,20 @@ def voorstel_groep(hass: HomeAssistant, nr: int, eerder: list[dict[str, Any]]) -
     return g
 
 
+def _meldingsdiensten(hass: HomeAssistant) -> list[str]:
+    return sorted(d for d in hass.services.async_services_for_domain("notify") if d not in ("notify", "send_message"))
+
+
 def voorstel_aanwezigheid(hass: HomeAssistant) -> dict[str, Any]:
     personen = sorted(s.entity_id for s in hass.states.async_all("person"))
+    telefoons = [d for d in _meldingsdiensten(hass) if d.startswith("mobile_app_")]
     beweging = _zoek(hass, "binary_sensor", bevat=["woonkamer"], device_class=["motion", "occupancy", "presence"])
     return {
         K_PERSONEN: personen,
         K_BEWEGINGEN: [beweging] if beweging else [],
         K_BEWEGING_MIN: STANDAARD_BEWEGING_MIN,
         K_VAKANTIE_TEMP: _getal_van(hass, "input_number.woonkamer_vakantie", STANDAARD_VAKANTIE_TEMP),
+        K_MELDING: telefoons[0] if len(telefoons) == 1 else None,
     }
 
 
@@ -213,7 +220,10 @@ def schema_groep(g: dict[str, Any]) -> vol.Schema:
     )
 
 
-def schema_aanwezigheid(w: dict[str, Any]) -> vol.Schema:
+def schema_aanwezigheid(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
+    diensten = _meldingsdiensten(hass)
+    if w.get(K_MELDING) and w[K_MELDING] not in diensten:
+        diensten.append(w[K_MELDING])
     return vol.Schema(
         {
             vol.Optional(K_PERSONEN, description=_voorstel(w.get(K_PERSONEN))): _entiteit("person", meer=True),
@@ -222,6 +232,9 @@ def schema_aanwezigheid(w: dict[str, Any]) -> vol.Schema:
             ),
             vol.Required(K_BEWEGING_MIN, default=float(w.get(K_BEWEGING_MIN, STANDAARD_BEWEGING_MIN))): _getal(0, 240, 5, "min"),
             vol.Required(K_VAKANTIE_TEMP, default=float(w.get(K_VAKANTIE_TEMP, STANDAARD_VAKANTIE_TEMP))): _getal(TEMP_MIN, 20, 0.5, "°C"),
+            vol.Optional(K_MELDING, description=_voorstel(w.get(K_MELDING))): sel.SelectSelector(
+                sel.SelectSelectorConfig(options=diensten, custom_value=True, mode=sel.SelectSelectorMode.DROPDOWN)
+            ),
         }
     )
 
@@ -290,6 +303,7 @@ def aanwezigheid_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
         K_BEWEGINGEN: list(invoer.get(K_BEWEGINGEN) or []),
         K_BEWEGING_MIN: int(invoer[K_BEWEGING_MIN]),
         K_VAKANTIE_TEMP: float(invoer[K_VAKANTIE_TEMP]),
+        K_MELDING: str(invoer.get(K_MELDING) or "").strip().removeprefix("notify.") or None,
     }
 
 
@@ -368,7 +382,7 @@ class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
             self._data.update(aanwezigheid_uit_invoer(user_input))
             return await self.async_step_stand()
         return self.async_show_form(
-            step_id="aanwezigheid", data_schema=schema_aanwezigheid(voorstel_aanwezigheid(self.hass)),
+            step_id="aanwezigheid", data_schema=schema_aanwezigheid(self.hass, voorstel_aanwezigheid(self.hass)),
             last_step=False,
         )
 
@@ -466,4 +480,4 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
         if user_input is not None:
             cfg.update(aanwezigheid_uit_invoer(user_input))
             return self._opslaan(cfg)
-        return self.async_show_form(step_id="aanwezigheid", data_schema=schema_aanwezigheid(cfg))
+        return self.async_show_form(step_id="aanwezigheid", data_schema=schema_aanwezigheid(self.hass, cfg))

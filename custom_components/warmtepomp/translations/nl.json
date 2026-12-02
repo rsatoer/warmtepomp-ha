@@ -195,18 +195,20 @@
       },
       "aanwezigheid": {
         "title": "Aanwezigheid en vakantie",
-        "description": "Iemand thuis of beweging geeft de toeslag die je per kamer hebt ingesteld (alleen binnen het weekschema).",
+        "description": "Iemand thuis of beweging geeft de toeslag die je per kamer hebt ingesteld (alleen binnen het weekschema). Vakantie geldt voor het hele huis: kies je op één thermostaat de voorinstelling Vakantie, dan gaat alles op vakantie.",
         "data": {
           "personen": "Wie telt als thuis",
           "bewegingen": "Bewegingssensoren",
           "beweging_minuten": "Beweging telt mee",
-          "vakantie_temp": "Vakantietemperatuur"
+          "vakantie_temp": "Vakantietemperatuur",
+          "melding": "Melding naar je telefoon"
         },
         "data_description": {
           "personen": "Personen in Home Assistant. Thuis is iemand die op Thuis staat.",
           "bewegingen": "Beweging telt ook als thuis, bijvoorbeeld als alleen Flinn thuis is.",
           "beweging_minuten": "Zo lang na de laatste beweging telt het nog als thuis.",
-          "vakantie_temp": "Voor alle kamers die regelen, zolang de schakelaar Vakantie aan staat."
+          "vakantie_temp": "Voor alle kamers die regelen, zolang Vakantie aan staat. Draai je op vakantie aan een thermostaat, dan verschuift deze temperatuur.",
+          "melding": "De meldingsdienst van je telefoon (zonder notify.), bijvoorbeeld mobile_app_pixel_8. Je krijgt een melding als Vakantie aan of uit gaat. Leeg: alleen een melding in Home Assistant."
         }
       },
       "stand": {
@@ -431,18 +433,20 @@
       },
       "aanwezigheid": {
         "title": "Aanwezigheid en vakantie",
-        "description": "Iemand thuis of beweging geeft de toeslag die je per kamer hebt ingesteld (alleen binnen het weekschema).",
+        "description": "Iemand thuis of beweging geeft de toeslag die je per kamer hebt ingesteld (alleen binnen het weekschema). Vakantie geldt voor het hele huis: kies je op één thermostaat de voorinstelling Vakantie, dan gaat alles op vakantie.",
         "data": {
           "personen": "Wie telt als thuis",
           "bewegingen": "Bewegingssensoren",
           "beweging_minuten": "Beweging telt mee",
-          "vakantie_temp": "Vakantietemperatuur"
+          "vakantie_temp": "Vakantietemperatuur",
+          "melding": "Melding naar je telefoon"
         },
         "data_description": {
           "personen": "Personen in Home Assistant. Thuis is iemand die op Thuis staat.",
           "bewegingen": "Beweging telt ook als thuis, bijvoorbeeld als alleen Flinn thuis is.",
           "beweging_minuten": "Zo lang na de laatste beweging telt het nog als thuis.",
-          "vakantie_temp": "Voor alle kamers die regelen, zolang de schakelaar Vakantie aan staat."
+          "vakantie_temp": "Voor alle kamers die regelen, zolang Vakantie aan staat. Draai je op vakantie aan een thermostaat, dan verschuift deze temperatuur.",
+          "melding": "De meldingsdienst van je telefoon (zonder notify.), bijvoorbeeld mobile_app_pixel_8. Je krijgt een melding als Vakantie aan of uit gaat. Leeg: alleen een melding in Home Assistant."
         }
       }
     },
@@ -506,7 +510,7 @@
       }
     },
     "climate": {
-      "woonkamer": {
+      "kamer": {
         "state_attributes": {
           "preset_mode": {
             "state": {

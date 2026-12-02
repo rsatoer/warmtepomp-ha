@@ -49,6 +49,7 @@ from .const import (
     K_GROEPEN,
     K_KAMERREGELING,
     K_KOELVRAAG,
+    K_MELDING,
     K_PERSONEN,
     K_STAND,
     K_STAND_WOONKAMER,
@@ -409,9 +410,47 @@ class KamerRegeling:
     # ------------------------------------------------------------ starten
     @callback
     def _veranderd(self, event: Event) -> None:
-        if event.data.get("entity_id") == self.eid(self.cfg.get(K_KOELVRAAG)):
+        eid = event.data.get("entity_id")
+        if eid == self.eid(self.cfg.get(K_KOELVRAAG)):
             self._koelvraag_gewijzigd(event)
+        if eid == self.eid(self.cfg.get(K_VAKANTIE)):
+            self._vakantie_gewijzigd(event)
         self.wijziging()
+
+    @callback
+    def _vakantie_gewijzigd(self, event: Event) -> None:
+        """Vakantie aan of uit, waar dan ook: een melding."""
+        oud, nieuw = event.data.get("old_state"), event.data.get("new_state")
+        if oud is None or nieuw is None or oud.state not in ("on", "off") or nieuw.state not in ("on", "off"):
+            return
+        if oud.state == nieuw.state:
+            return
+        aan = nieuw.state == "on"
+        temp = float(self.cfg.get(K_VAKANTIE_TEMP, STANDAARD_VAKANTIE_TEMP))
+        if aan:
+            tekst = (
+                f"Vakantie staat aan: alle kamers die regelen krijgen {temp:.1f} °C. "
+                "Terug van vakantie: kies bij één thermostaat de voorinstelling Geen, of een stand."
+            ).replace(".0 °C", " °C").replace(".5 °C", ",5 °C")
+        else:
+            tekst = "Vakantie staat uit: alle kamers staan weer op hun eigen stand en temperatuur."
+        self.hass.async_create_task(self._async_meld("Warmtepomp: vakantie " + ("aan" if aan else "uit"), tekst))
+
+    async def _async_meld(self, titel: str, tekst: str) -> None:
+        hass = self.hass
+        try:
+            if hass.services.has_service("persistent_notification", "create"):
+                await hass.services.async_call(
+                    "persistent_notification", "create",
+                    {"title": titel, "message": tekst, "notification_id": "warmtepomp_vakantie"}, blocking=True,
+                )
+            dienst = str(self.cfg.get(K_MELDING) or "").removeprefix("notify.")
+            if dienst and hass.services.has_service("notify", dienst):
+                await hass.services.async_call("notify", dienst, {"title": titel, "message": tekst}, blocking=True)
+            elif dienst:
+                _LOGGER.warning("Meldingsdienst notify.%s niet gevonden", dienst)
+        except Exception as err:  # noqa: BLE001 - een melding mag de regeling nooit stoppen
+            _LOGGER.warning("Melding sturen lukt niet: %s", err)
 
     @callback
     def _koelvraag_gewijzigd(self, event: Event) -> None:

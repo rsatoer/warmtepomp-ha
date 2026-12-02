@@ -62,6 +62,11 @@ views:
         - auto
         - heat
         - 'off'
+      - type: climate-preset-modes
+        style: dropdown
+        preset_modes:
+        - geen
+        - vakantie
     - type: entities
       entities:
       - entity: sensor.klimaat_badkamer_temperature
@@ -89,6 +94,11 @@ views:
         - auto
         - heat
         - 'off'
+      - type: climate-preset-modes
+        style: dropdown
+        preset_modes:
+        - geen
+        - vakantie
     - type: entities
       entities:
       - entity: sensor.klimaat_slaapkamer_temperature
@@ -116,6 +126,11 @@ views:
         - auto
         - heat
         - 'off'
+      - type: climate-preset-modes
+        style: dropdown
+        preset_modes:
+        - geen
+        - vakantie
     - type: entities
       entities:
       - entity: sensor.klimaat_hobbykamer_temperature
@@ -143,6 +158,11 @@ views:
         - auto
         - heat
         - 'off'
+      - type: climate-preset-modes
+        style: dropdown
+        preset_modes:
+        - geen
+        - vakantie
     - type: entities
       entities:
       - entity: sensor.klimaat_kinderkamer_temperature
@@ -170,6 +190,11 @@ views:
         - auto
         - heat
         - 'off'
+      - type: climate-preset-modes
+        style: dropdown
+        preset_modes:
+        - geen
+        - vakantie
     - type: entities
       entities:
       - entity: sensor.klimaat_woonkamer_temperature
