@@ -1,4 +1,4 @@
-"""Per kamer: het dauwpunt en het doel met de reden."""
+"""Per kamer: het dauwpunt en het doel met de reden. Woonkamer: wat naar de UVR gaat."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import WarmtepompConfigEntry
-from .entiteit import KamerEntiteit
+from .entiteit import KamerEntiteit, apparaat_integratie
 from .kamers import KamerRegeling
 
 
@@ -28,6 +28,7 @@ async def async_setup_entry(
             nieuw.append(Dauwpunt(regeling, entry.entry_id, k.nr))
         if k.regelt:
             nieuw.append(Doel(regeling, entry.entry_id, k.nr))
+    nieuw.append(NaarDeUVR(regeling, entry.entry_id))
     async_add_entities(nieuw)
 
 
@@ -68,3 +69,54 @@ class Doel(KamerEntiteit, SensorEntity):
         k = self.kamer
         self._attr_native_value = k.doel
         self._attr_extra_state_attributes = {"reden": k.reden}
+
+
+class NaarDeUVR(SensorEntity):
+    """Wat de woonkamer naar de UVR stuurt (Regelen) of zou sturen (Meekijken).
+
+    Bij Meekijken staat erbij wat de controller nu heeft (van de oude
+    automatisering) en of dat gelijk is. Zo zie je vóór het overstappen of de
+    integratie hetzelfde doet.
+    """
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "naar_de_uvr"
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_suggested_display_precision = 1
+    _attr_icon = "mdi:thermometer-auto"
+
+    def __init__(self, regeling: KamerRegeling, entry_id: str) -> None:
+        self.regeling = regeling
+        self._attr_unique_id = f"{entry_id}_naar_de_uvr"
+        self._attr_device_info = apparaat_integratie(entry_id)
+        self._ververs()
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.regeling.luister(self._bijwerken))
+
+    @callback
+    def _bijwerken(self) -> None:
+        self._ververs()
+        self.async_write_ha_state()
+
+    @callback
+    def _ververs(self) -> None:
+        r = self.regeling
+        n = r.naar_uvr
+        self._attr_native_value = n.gewenst
+        gelijk = None
+        if n.gewenst is not None and r.uvr_nu is not None:
+            gelijk = abs(n.gewenst - r.uvr_nu) <= 0.05
+        self._attr_extra_state_attributes = {
+            "stand": r.stand_woonkamer,
+            "reden": n.reden,
+            "gemeten": n.gemeten,
+            "verwarmen_toegestaan": n.verwarmen,
+            "koelvraag": n.koelvraag,
+            "nu_op_de_controller": r.uvr_nu,
+            "gelijk": gelijk,
+            "fout": r.sturen.fout,
+        }

@@ -14,7 +14,7 @@ from homeassistant.config_entries import (
     OptionsFlowWithReload,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import selector as sel
+from homeassistant.helpers import entity_registry as er, selector as sel
 
 from .verwijzing import cfg_naar_ids, cfg_naar_vast
 from .const import (
@@ -33,17 +33,24 @@ from .const import (
     K_BEWEGING_MIN,
     K_BEWEGINGEN,
     K_DIENST,
+    K_GEMETEN,
+    K_GEWENST,
     K_GROEPEN,
     K_KAMERREGELING,
+    K_KOELVRAAG,
     K_PERSONEN,
     K_STAND,
+    K_STAND_WOONKAMER,
     K_VAKANTIE,
     K_VAKANTIE_TEMP,
+    K_VERWARMEN,
+    K_WOONKAMER_GROEP,
     STAND_MEEKIJKEN,
     STANDAARD_BEWEGING_MIN,
     STANDAARD_DIENST,
     STANDAARD_GROEPEN,
     STANDAARD_VAKANTIE_TEMP,
+    STANDAARD_WOONKAMER_GROEP,
     STANDEN,
     TEMP_MAX,
     TEMP_MIN,
@@ -66,16 +73,22 @@ def _eerste(ids: list[str], voorkeur: str = "") -> str | None:
 
 def _zoek(hass: HomeAssistant, domein: str, *, eindigt: str = "", bevat: list[str] | None = None,
           device_class: list[str] | None = None, voorkeur: str = "") -> str | None:
+    kandidaten = {s.entity_id: s.attributes.get("device_class") for s in hass.states.async_all(domein)}
+    if not device_class:
+        # Ook wat (nog) geen toestand heeft, bijvoorbeeld vlak na het opstarten.
+        for e in er.async_get(hass).entities.values():
+            if e.entity_id.split(".")[0] == domein:
+                kandidaten.setdefault(e.entity_id, None)
     gevonden = []
-    for s in hass.states.async_all(domein):
-        eid = s.entity_id.lower()
+    for entity_id, klasse in kandidaten.items():
+        eid = entity_id.lower()
         if eindigt and not eid.endswith(eindigt):
             continue
         if bevat and not any(w in eid for w in bevat):
             continue
-        if device_class and s.attributes.get("device_class") not in device_class:
+        if device_class and klasse not in device_class:
             continue
-        gevonden.append(s.entity_id)
+        gevonden.append(entity_id)
     return _eerste(gevonden, voorkeur)
 
 
@@ -97,6 +110,11 @@ def voorstel_controller(hass: HomeAssistant) -> dict[str, Any]:
         K_DIENST: STANDAARD_DIENST if STANDAARD_DIENST in diensten else (diensten[0] if diensten else STANDAARD_DIENST),
         K_KAMERREGELING: _zoek(hass, "sensor", eindigt="_kamerregeling", voorkeur="warmtepomp"),
         K_VAKANTIE: _zoek(hass, "switch", eindigt="_vakantie", bevat=["warmtepomp"]),
+        K_GEMETEN: _zoek(hass, "number", eindigt="_gemeten_temperatuur_woonkamer", voorkeur="warmtepomp"),
+        K_GEWENST: _zoek(hass, "number", eindigt="_gewenste_temperatuur_woonkamer", voorkeur="warmtepomp"),
+        K_VERWARMEN: _zoek(hass, "switch", eindigt="_verwarmen_toegestaan", bevat=["warmtepomp"]),
+        K_KOELVRAAG: _zoek(hass, "switch", eindigt="_koelvraag", bevat=["warmtepomp"]),
+        K_WOONKAMER_GROEP: STANDAARD_WOONKAMER_GROEP,
     }
 
 
@@ -167,6 +185,13 @@ def schema_controller(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
             ),
             vol.Optional(K_KAMERREGELING, description=_voorstel(w.get(K_KAMERREGELING))): _entiteit("sensor"),
             vol.Optional(K_VAKANTIE, description=_voorstel(w.get(K_VAKANTIE))): _entiteit(["switch", "input_boolean"]),
+            vol.Required(K_WOONKAMER_GROEP, default=str(w.get(K_WOONKAMER_GROEP) or STANDAARD_WOONKAMER_GROEP)):
+                sel.SelectSelector(sel.SelectSelectorConfig(options=[str(n) for n in range(1, GROEPEN + 1)],
+                                                            mode=sel.SelectSelectorMode.DROPDOWN)),
+            vol.Optional(K_GEMETEN, description=_voorstel(w.get(K_GEMETEN))): _entiteit("number"),
+            vol.Optional(K_GEWENST, description=_voorstel(w.get(K_GEWENST))): _entiteit("number"),
+            vol.Optional(K_VERWARMEN, description=_voorstel(w.get(K_VERWARMEN))): _entiteit("switch"),
+            vol.Optional(K_KOELVRAAG, description=_voorstel(w.get(K_KOELVRAAG))): _entiteit("switch"),
         }
     )
 
@@ -201,13 +226,16 @@ def schema_aanwezigheid(w: dict[str, Any]) -> vol.Schema:
     )
 
 
-def schema_stand(stand: str) -> vol.Schema:
+def schema_stand(stand: str, stand_woonkamer: str) -> vol.Schema:
+    def keuze() -> sel.SelectSelector:
+        return sel.SelectSelector(
+            sel.SelectSelectorConfig(options=list(STANDEN), translation_key="stand", mode=sel.SelectSelectorMode.LIST)
+        )
+
     return vol.Schema(
         {
-            vol.Required(K_STAND, default=stand): sel.SelectSelector(
-                sel.SelectSelectorConfig(options=list(STANDEN), translation_key="stand",
-                                         mode=sel.SelectSelectorMode.LIST)
-            )
+            vol.Required(K_STAND, default=stand): keuze(),
+            vol.Required(K_STAND_WOONKAMER, default=stand_woonkamer): keuze(),
         }
     )
 
@@ -219,10 +247,19 @@ def controller_uit_invoer(invoer: dict[str, Any]) -> tuple[dict[str, Any], dict[
         dienst = dienst[len("esphome."):]
     if not re.fullmatch(r"[a-z0-9_]+", dienst):
         return {}, {K_DIENST: "dienst_ongeldig"}
+    try:
+        groep = int(invoer.get(K_WOONKAMER_GROEP) or STANDAARD_WOONKAMER_GROEP)
+    except (TypeError, ValueError):
+        groep = STANDAARD_WOONKAMER_GROEP
     return {
         K_DIENST: dienst,
         K_KAMERREGELING: invoer.get(K_KAMERREGELING) or None,
         K_VAKANTIE: invoer.get(K_VAKANTIE) or None,
+        K_WOONKAMER_GROEP: groep if 1 <= groep <= GROEPEN else STANDAARD_WOONKAMER_GROEP,
+        K_GEMETEN: invoer.get(K_GEMETEN) or None,
+        K_GEWENST: invoer.get(K_GEWENST) or None,
+        K_VERWARMEN: invoer.get(K_VERWARMEN) or None,
+        K_KOELVRAAG: invoer.get(K_KOELVRAAG) or None,
     }, {}
 
 
@@ -266,7 +303,8 @@ class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
 
     VERSION = 1
     # 2: verwijzingen als vaste nummers uit het entiteitenregister (0.1.1)
-    MINOR_VERSION = 2
+    # 3: woonkamer naar de UVR (0.2.0)
+    MINOR_VERSION = 3
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {K_GROEPEN: []}
@@ -336,10 +374,13 @@ class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_stand(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            stand = user_input.get(K_STAND)
-            self._data[K_STAND] = stand if stand in STANDEN else STAND_MEEKIJKEN
+            for sleutel in (K_STAND, K_STAND_WOONKAMER):
+                stand = user_input.get(sleutel)
+                self._data[sleutel] = stand if stand in STANDEN else STAND_MEEKIJKEN
             return self.async_create_entry(title="Warmtepomp", data=cfg_naar_vast(self.hass, self._data))
-        return self.async_show_form(step_id="stand", data_schema=schema_stand(STAND_MEEKIJKEN), last_step=True)
+        return self.async_show_form(
+            step_id="stand", data_schema=schema_stand(STAND_MEEKIJKEN, STAND_MEEKIJKEN), last_step=True
+        )
 
 
 # ---------------------------------------------------------------- configureren

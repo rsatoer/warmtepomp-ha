@@ -15,9 +15,22 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .const import G_SCHEMA, G_TEMP, G_VOCHT, K_BEWEGINGEN, K_GROEPEN, K_KAMERREGELING, K_PERSONEN, K_VAKANTIE
+from .const import (
+    G_SCHEMA,
+    G_TEMP,
+    G_VOCHT,
+    K_BEWEGINGEN,
+    K_GEMETEN,
+    K_GEWENST,
+    K_GROEPEN,
+    K_KAMERREGELING,
+    K_KOELVRAAG,
+    K_PERSONEN,
+    K_VAKANTIE,
+    K_VERWARMEN,
+)
 
-ENKEL = (K_KAMERREGELING, K_VAKANTIE)
+ENKEL = (K_KAMERREGELING, K_VAKANTIE, K_GEMETEN, K_GEWENST, K_VERWARMEN, K_KOELVRAAG)
 LIJST = (K_PERSONEN, K_BEWEGINGEN)
 PER_GROEP = (G_TEMP, G_VOCHT, G_SCHEMA)
 

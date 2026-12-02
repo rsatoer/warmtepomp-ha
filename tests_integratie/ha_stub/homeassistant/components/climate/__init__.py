@@ -14,6 +14,7 @@ class HVACMode(StrEnum):
 
 class ClimateEntityFeature(IntFlag):
     TARGET_TEMPERATURE = 1
+    PRESET_MODE = 16
     TURN_OFF = 128
     TURN_ON = 256
 
@@ -29,6 +30,9 @@ class ClimateEntity(Entity):
     _attr_native_current_temperature = None
     _attr_native_target_temperature = None
     _attr_target_temperature_step = None
+    _attr_preset_mode = None
+    _attr_preset_modes = None
+    _attr_supported_features = 0
 
     def __init_subclass__(cls, **kw):
         super().__init_subclass__(**kw)
@@ -45,5 +49,9 @@ class ClimateEntity(Entity):
              "current_humidity": self._attr_current_humidity,
              "hvac_modes": [m.value for m in self._attr_hvac_modes],
              "min_temp": self._attr_min_temp, "max_temp": self._attr_max_temp}
+        if self._attr_supported_features & ClimateEntityFeature.PRESET_MODE:
+            assert self._attr_preset_mode in self._attr_preset_modes
+            a["preset_mode"] = self._attr_preset_mode
+            a["preset_modes"] = list(self._attr_preset_modes)
         a.update(self.extra_state_attributes or {})
         return a

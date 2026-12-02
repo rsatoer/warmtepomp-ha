@@ -6,6 +6,12 @@ class Platform(StrEnum):
     CLIMATE = "climate"
     SENSOR = "sensor"
     SELECT = "select"
+    NUMBER = "number"
+
+
+class EntityCategory(StrEnum):
+    CONFIG = "config"
+    DIAGNOSTIC = "diagnostic"
 
 
 class UnitOfTemperature(StrEnum):

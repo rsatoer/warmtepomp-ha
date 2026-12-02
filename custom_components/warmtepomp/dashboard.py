@@ -18,7 +18,18 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from .const import DASHBOARD_BESTAND, DOMAIN, G_TEMP, G_VOCHT, K_KAMERREGELING, K_VAKANTIE
+from .const import (
+    DASHBOARD_BESTAND,
+    DOMAIN,
+    G_TEMP,
+    G_VOCHT,
+    K_KAMERREGELING,
+    K_KOELVRAAG,
+    K_VAKANTIE,
+    K_VERWARMEN,
+    PRESET_GEEN,
+    PRESET_VAKANTIE,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -32,13 +43,13 @@ KOP = (
 def maak_dashboard(algemeen: list[str], kamers: list[dict[str, Any]]) -> dict[str, Any]:
     """Bouw de dashboardconfiguratie.
 
-    algemeen: entiteiten bovenaan (stand, kamerregeling, vakantie).
-    kamers: per kamer naam, thermostaat, temp, vocht, dauwpunt en doel
-    (een entity_id of None).
+    algemeen: entiteiten bovenaan (standen, naar de UVR, vakantie, controller).
+    kamers: per kamer naam, thermostaat, temp, vocht, dauwpunt, doel, comfort,
+    laag en toeslag (een entity_id of None), en of het de woonkamer is.
     """
     kaarten: list[dict[str, Any]] = []
     if algemeen:
-        kaarten.append({"type": "entities", "title": "Regeling per kamer", "entities": algemeen})
+        kaarten.append({"type": "entities", "title": "Warmtepomp", "entities": algemeen})
     for k in kamers:
         rijen = []
         for sleutel, naam in (
@@ -46,12 +57,23 @@ def maak_dashboard(algemeen: list[str], kamers: list[dict[str, Any]]) -> dict[st
             ("vocht", "Luchtvochtigheid"),
             ("dauwpunt", "Dauwpunt"),
             ("doel", "Doel nu"),
+            ("comfort", "Comfort"),
+            ("laag", "Laag"),
+            ("toeslag", "Toeslag als er iemand thuis is"),
         ):
             if k.get(sleutel):
                 rijen.append({"entity": k[sleutel], "name": naam})
         stapel: list[dict[str, Any]] = []
         if k.get("thermostaat"):
-            stapel.append({"type": "thermostat", "entity": k["thermostaat"], "name": k["naam"]})
+            kaart_t: dict[str, Any] = {"type": "thermostat", "entity": k["thermostaat"], "name": k["naam"]}
+            if k.get("woonkamer"):
+                kaart_t["features"] = [
+                    {"type": "climate-hvac-modes", "hvac_modes": ["auto", "heat", "cool", "off"]},
+                    {"type": "climate-preset-modes", "style": "dropdown", "preset_modes": [PRESET_GEEN, PRESET_VAKANTIE]},
+                ]
+            else:
+                kaart_t["features"] = [{"type": "climate-hvac-modes", "hvac_modes": ["auto", "heat", "off"]}]
+            stapel.append(kaart_t)
         if rijen:
             kaart: dict[str, Any] = {"type": "entities", "entities": rijen}
             if not k.get("thermostaat"):
@@ -101,8 +123,13 @@ def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], lis
         e
         for e in (
             zoek("select", f"{eid}_stand_kamers"),
+            zoek("select", f"{eid}_stand_woonkamer"),
+            zoek("sensor", f"{eid}_naar_de_uvr"),
             regeling.eid(regeling.cfg.get(K_KAMERREGELING)),
             regeling.eid(regeling.cfg.get(K_VAKANTIE)),
+            zoek("number", f"{eid}_vakantie_temp"),
+            regeling.eid(regeling.cfg.get(K_VERWARMEN)),
+            regeling.eid(regeling.cfg.get(K_KOELVRAAG)),
         )
         if e
     ]
@@ -115,9 +142,15 @@ def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], lis
             "vocht": regeling.eid(k.cfg.get(G_VOCHT)),
             "dauwpunt": zoek("sensor", f"{eid}_g{k.nr}_dauwpunt"),
             "doel": zoek("sensor", f"{eid}_g{k.nr}_doel"),
+            "comfort": zoek("number", f"{eid}_g{k.nr}_comfort"),
+            "laag": zoek("number", f"{eid}_g{k.nr}_laag"),
+            "toeslag": zoek("number", f"{eid}_g{k.nr}_toeslag"),
+            "woonkamer": k.nr == regeling.woonkamer_groep,
         }
         if rij["thermostaat"] or rij["temp"]:
             kamers.append(rij)
+    # De woonkamer (de huisthermostaat) bovenaan
+    kamers.sort(key=lambda r: 0 if r["woonkamer"] else 1)
     return algemeen, kamers
 
 
