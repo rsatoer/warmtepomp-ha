@@ -3,16 +3,26 @@
     "step": {
       "user": {
         "title": "Controller",
-        "description": "De integratie stuurt elke minuut de kamers naar de controller (C10 of nieuwer). Wat de controller ermee doet, stel je op de website van de controller in (Geavanceerd, Regeling per kamer). Zolang die op **Woonkamer** staat, of er geen stelmotoren zijn, verandert er niets aan de warmtepomp.",
+        "description": "De integratie stuurt elke minuut de kamers naar de controller (C10 of nieuwer). Wat de controller ermee doet, stel je op de website van de controller in (Geavanceerd, Regeling per kamer). Zolang die op **Woonkamer** staat, of er geen stelmotoren zijn, verandert er niets aan de warmtepomp.\n\nDe woonkamer gaat pas naar de UVR als je *Woonkamer: stand* op **Regelen** zet. Tot dan doen de oude automatiseringen dat.",
         "data": {
           "dienst": "Actie van de controller",
           "kamerregeling": "Sensor Kamerregeling van de controller",
-          "vakantie": "Schakelaar Vakantie"
+          "vakantie": "Schakelaar Vakantie",
+          "woonkamer_groep": "Welke groep is de woonkamer",
+          "gemeten": "Gemeten temperatuur woonkamer (controller)",
+          "gewenst": "Gewenste temperatuur woonkamer (controller)",
+          "verwarmen": "Verwarmen toegestaan (controller)",
+          "koelvraag": "Koelvraag (controller)"
         },
         "data_description": {
           "dienst": "Meestal warmtepomp_esp_kamers (in Home Assistant: esphome.warmtepomp_esp_kamers).",
           "kamerregeling": "Hiermee ziet de integratie of de controller op Woonkamer of Per kamer staat, en waarschuwt hij als dat niet klopt met de stand van Kamers.",
-          "vakantie": "De schakelaar Vakantie van de controller. Staat hij aan, dan krijgen alle kamers de vakantietemperatuur."
+          "vakantie": "De schakelaar Vakantie van de controller. Staat hij aan, dan krijgen alle kamers de vakantietemperatuur.",
+          "woonkamer_groep": "De thermostaat van deze groep is de huisthermostaat: zijn doel gaat naar de UVR. Meestal groep 5.",
+          "gemeten": "Hierheen gaat de temperatuur van de woonkamersensor (bij Woonkamer: Regelen).",
+          "gewenst": "Hierheen gaat het doel van de woonkamer, tussen 15 en 25 °C (bij Woonkamer: Regelen).",
+          "verwarmen": "Staat aan, behalve als de woonkamer op Koelen staat.",
+          "koelvraag": "Aan als de woonkamer op Koelen staat. Zet iemand hem op de controller aan of uit, dan volgt de woonkamer."
         }
       },
       "groep_1": {
@@ -200,10 +210,11 @@
         }
       },
       "stand": {
-        "title": "Stand van Kamers",
-        "description": "**Uit:** de integratie stuurt niets naar de controller.\n**Meekijken:** de kamers gaan naar de controller; jij kijkt of alles klopt. Staat de controller toch op Per kamer, dan krijg je een waarschuwing.\n**Regelen:** de kamers gaan naar de controller en je zet op de website van de controller Regeling op Per kamer. Staat die nog op Woonkamer, dan krijg je een waarschuwing.\n\nDe stand wijzig je later met de keuzelijst *Kamers: stand* van het apparaat Warmtepomp.",
+        "title": "Standen",
+        "description": "Per onderdeel een stand. Kies voor allebei **Meekijken**.\n\n**Kamers.** Uit: niets naar de controller. Meekijken: de kamers gaan naar de controller, die ze toont. Regelen: je zet op de website van de controller Regeling op Per kamer.\n\n**Woonkamer.** Uit: niets. Meekijken: de integratie rekent uit wat hij naar de UVR zou sturen en vergelijkt dat met wat de oude automatisering stuurt (sensor *Woonkamer naar de UVR*). Regelen: de integratie stuurt de woonkamer echt naar de UVR; zet dan de automatiseringen *Warmtepomp woonkamer* en *Warmtepomp thermostaat* uit.\n\nJe wijzigt de standen later met de keuzelijsten van het apparaat Warmtepomp.",
         "data": {
-          "stand": "Stand"
+          "stand": "Kamers",
+          "stand_woonkamer": "Woonkamer"
         }
       }
     },
@@ -228,16 +239,26 @@
       },
       "controller": {
         "title": "Controller",
-        "description": "De integratie stuurt elke minuut de kamers naar de controller (C10 of nieuwer). Wat de controller ermee doet, stel je op de website van de controller in (Geavanceerd, Regeling per kamer). Zolang die op **Woonkamer** staat, of er geen stelmotoren zijn, verandert er niets aan de warmtepomp.",
+        "description": "De integratie stuurt elke minuut de kamers naar de controller (C10 of nieuwer). Wat de controller ermee doet, stel je op de website van de controller in (Geavanceerd, Regeling per kamer). Zolang die op **Woonkamer** staat, of er geen stelmotoren zijn, verandert er niets aan de warmtepomp.\n\nDe woonkamer gaat pas naar de UVR als je *Woonkamer: stand* op **Regelen** zet. Tot dan doen de oude automatiseringen dat.",
         "data": {
           "dienst": "Actie van de controller",
           "kamerregeling": "Sensor Kamerregeling van de controller",
-          "vakantie": "Schakelaar Vakantie"
+          "vakantie": "Schakelaar Vakantie",
+          "woonkamer_groep": "Welke groep is de woonkamer",
+          "gemeten": "Gemeten temperatuur woonkamer (controller)",
+          "gewenst": "Gewenste temperatuur woonkamer (controller)",
+          "verwarmen": "Verwarmen toegestaan (controller)",
+          "koelvraag": "Koelvraag (controller)"
         },
         "data_description": {
           "dienst": "Meestal warmtepomp_esp_kamers (in Home Assistant: esphome.warmtepomp_esp_kamers).",
           "kamerregeling": "Hiermee ziet de integratie of de controller op Woonkamer of Per kamer staat, en waarschuwt hij als dat niet klopt met de stand van Kamers.",
-          "vakantie": "De schakelaar Vakantie van de controller. Staat hij aan, dan krijgen alle kamers de vakantietemperatuur."
+          "vakantie": "De schakelaar Vakantie van de controller. Staat hij aan, dan krijgen alle kamers de vakantietemperatuur.",
+          "woonkamer_groep": "De thermostaat van deze groep is de huisthermostaat: zijn doel gaat naar de UVR. Meestal groep 5.",
+          "gemeten": "Hierheen gaat de temperatuur van de woonkamersensor (bij Woonkamer: Regelen).",
+          "gewenst": "Hierheen gaat het doel van de woonkamer, tussen 15 en 25 °C (bij Woonkamer: Regelen).",
+          "verwarmen": "Staat aan, behalve als de woonkamer op Koelen staat.",
+          "koelvraag": "Aan als de woonkamer op Koelen staat. Zet iemand hem op de controller aan of uit, dan volgt de woonkamer."
         }
       },
       "groep_1": {
@@ -449,6 +470,14 @@
           "meekijken": "Meekijken",
           "regelen": "Regelen"
         }
+      },
+      "stand_woonkamer": {
+        "name": "Woonkamer: stand",
+        "state": {
+          "uit": "Uit",
+          "meekijken": "Meekijken",
+          "regelen": "Regelen"
+        }
       }
     },
     "sensor": {
@@ -457,6 +486,35 @@
       },
       "doel": {
         "name": "Doel nu"
+      },
+      "naar_de_uvr": {
+        "name": "Woonkamer naar de UVR"
+      }
+    },
+    "number": {
+      "comfort": {
+        "name": "Comfort"
+      },
+      "laag": {
+        "name": "Laag"
+      },
+      "toeslag": {
+        "name": "Toeslag"
+      },
+      "vakantie_temp": {
+        "name": "Vakantietemperatuur"
+      }
+    },
+    "climate": {
+      "woonkamer": {
+        "state_attributes": {
+          "preset_mode": {
+            "state": {
+              "geen": "Geen",
+              "vakantie": "Vakantie"
+            }
+          }
+        }
       }
     }
   },
@@ -472,6 +530,18 @@
     "controller_regelt_per_kamer": {
       "title": "Warmtepomp: controller regelt per kamer",
       "description": "Kamers staat op **{stand}**, maar op de controller staat Regeling op **Per kamer**. Met stelmotoren regelt de controller dan echt met deze gegevens. Zet Kamers op Regelen als dat de bedoeling is, of zet op de website van de controller Regeling op Woonkamer."
+    },
+    "woonkamer_oude_automatisering_aan": {
+      "title": "Warmtepomp: oude automatisering staat nog aan",
+      "description": "Woonkamer staat op **Regelen**, maar deze automatiseringen staan nog aan: {automatiseringen}. Zet ze uit (Instellingen > Automatiseringen en scènes, niet verwijderen), anders sturen ze en de integratie allebei de woonkamer. Terug kan altijd: zet ze weer aan en Woonkamer op Meekijken."
+    },
+    "woonkamer_niemand": {
+      "title": "Warmtepomp: niemand stuurt de woonkamer",
+      "description": "Woonkamer staat op **{stand}**, en de automatisering *Warmtepomp woonkamer* staat uit of bestaat niet. Dan krijgt de UVR geen gewenste en gemeten temperatuur en valt hij na een kwartier terug op de RAS. Zet Woonkamer op Regelen, of zet de automatisering weer aan."
+    },
+    "woonkamer_controller_onvolledig": {
+      "title": "Warmtepomp: woonkamer kan niet naar de controller",
+      "description": "Woonkamer staat op **Regelen**, maar dit ontbreekt: {ontbreekt}. Kies de entiteiten van de controller via Configureren > Controller, en controleer dat de woonkamergroep regelt."
     }
   }
 }

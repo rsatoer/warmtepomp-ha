@@ -50,7 +50,10 @@ Home Assistant 2026 zet de ruimte voor de entity-ID. De ID's hieronder zijn voor
 | `climate.woonkamer_warmtepomp_woonkamer` | De thermostaat. Automatisch volgt het weekschema. Draai je eraan, dan gaat hij naar Handmatig met die temperatuur, tot je zelf weer Automatisch kiest. Uit: de klep mag dicht, de controller bewaakt de bodemtemperatuur en het vocht. |
 | `sensor.woonkamer_warmtepomp_woonkamer_doel_nu` | Wat de kamer nu vraagt, met de reden (comfort, laag, toeslag, vakantie, handmatig, uit) |
 | `sensor.woonkamer_warmtepomp_woonkamer_dauwpunt` | Het dauwpunt uit temperatuur en vocht |
+| `number.woonkamer_warmtepomp_woonkamer_comfort`, `_laag`, `_toeslag` | Comfort, laag en toeslag van de kamer, te verschuiven op het dashboard (vanaf 0.2.0) |
 | `select.<ruimte>_warmtepomp_kamers_stand` | De stand van het onderdeel Kamers (apparaat Warmtepomp) |
+
+Vanaf 0.2.0 kan de woonkamer ook naar de UVR: zie `dashboard/Woonkamer.md`.
 
 Hernoemen mag. De integratie onthoudt sensoren, schema's, personen en de controller op hun vaste nummer in Home Assistant, niet op hun ID. Krijgt een sensor of thermostaat een andere naam of ruimte, dan werkt alles gewoon door en past het dashboardbestand zich vanzelf aan.
 

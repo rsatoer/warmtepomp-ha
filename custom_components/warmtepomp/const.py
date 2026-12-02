@@ -45,6 +45,25 @@ G_TOESLAG = "toeslag"
 G_BODEM = "bodem"
 G_VOCHTGRENS = "vochtgrens"
 
+# Woonkamer naar de UVR (fase I2): entiteiten van de controller
+K_GEMETEN = "gemeten"
+K_GEWENST = "gewenst"
+K_VERWARMEN = "verwarmen"
+K_KOELVRAAG = "koelvraag"
+K_WOONKAMER_GROEP = "woonkamer_groep"
+K_STAND_WOONKAMER = "stand_woonkamer"
+STANDAARD_WOONKAMER_GROEP = 5
+# Wat de UVR als gewenste temperatuur krijgt, net als de oude blueprint
+UVR_MIN = 15.0
+UVR_MAX = 25.0
+# De gemeten temperatuur minstens zo vaak sturen; de controller laat hem na
+# 15 minuten zonder nieuwe waarde vallen.
+GEMETEN_ELKE = timedelta(minutes=5)
+# De automatiseringen die I2 vervangt (bestandsnaam van de blueprint)
+OUDE_BLUEPRINTS = ("warmtepomp_woonkamer.yaml", "warmtepomp_thermostaat.yaml")
+PRESET_GEEN = "geen"
+PRESET_VAKANTIE = "vakantie"
+
 # Stand van het onderdeel Kamers
 STAND_UIT = "uit"
 STAND_MEEKIJKEN = "meekijken"
@@ -55,6 +74,7 @@ STANDEN = [STAND_UIT, STAND_MEEKIJKEN, STAND_REGELEN]
 MODUS_AUTO = "auto"
 MODUS_HANDMATIG = "handmatig"
 MODUS_UIT = "uit"
+MODUS_KOELEN = "koelen"  # alleen de woonkamer: koelvraag aan, verwarmen uit
 
 STANDAARD_DIENST = "warmtepomp_esp_kamers"
 STANDAARD_BEWEGING_MIN = 30

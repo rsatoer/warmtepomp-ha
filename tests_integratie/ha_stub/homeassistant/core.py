@@ -89,11 +89,15 @@ class ServiceRegistry:
         if not self.has_service(domain, service):
             raise KeyError(f"{domain}.{service}")
         self.aanroepen.append((domain, service, data))
+        func = self._d[domain][service]
+        if callable(func):
+            func(data)
 
 
 class Config:
     def __init__(self, map_):
         self.config_dir = map_
+        self.components: set[str] = set()
 
     def path(self, *delen):
         import os

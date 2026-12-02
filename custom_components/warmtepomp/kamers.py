@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 import logging
 import math
 from typing import Any
@@ -27,6 +27,7 @@ from homeassistant.helpers.event import (
 from homeassistant.util import dt as dt_util
 
 from .verwijzing import naar_id
+from .woonkamer import NaarUVR, WoonkamerSturen, bereken_naar_uvr, getal, oude_automatiseringen
 from .const import (
     DOMAIN,
     G_BODEM,
@@ -43,14 +44,22 @@ from .const import (
     K_BEWEGING_MIN,
     K_BEWEGINGEN,
     K_DIENST,
+    K_GEMETEN,
+    K_GEWENST,
     K_GROEPEN,
     K_KAMERREGELING,
+    K_KOELVRAAG,
     K_PERSONEN,
     K_STAND,
+    K_STAND_WOONKAMER,
     K_VAKANTIE,
     K_VAKANTIE_TEMP,
+    K_VERWARMEN,
+    K_WOONKAMER_GROEP,
+    GEMETEN_ELKE,
     MODUS_AUTO,
     MODUS_HANDMATIG,
+    MODUS_KOELEN,
     MODUS_UIT,
     SENSOR_OUD,
     STAND_MEEKIJKEN,
@@ -59,6 +68,7 @@ from .const import (
     STANDAARD_BEWEGING_MIN,
     STANDAARD_DIENST,
     STANDAARD_VAKANTIE_TEMP,
+    STANDAARD_WOONKAMER_GROEP,
     STANDEN,
     STUUR_INTERVAL,
     STUUR_WACHT,
@@ -68,9 +78,15 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+WACHT_NA_START = timedelta(minutes=2)
+
 ISSUE_NIET_GEVONDEN = "controller_niet_gevonden"
 ISSUE_OP_WOONKAMER = "controller_op_woonkamer"
 ISSUE_REGELT_AL = "controller_regelt_per_kamer"
+ISSUE_OUDE_AAN = "woonkamer_oude_automatisering_aan"
+ISSUE_NIEMAND = "woonkamer_niemand"
+ISSUE_ONVOLLEDIG = "woonkamer_controller_onvolledig"
+ALLE_ISSUES = (ISSUE_NIET_GEVONDEN, ISSUE_OP_WOONKAMER, ISSUE_REGELT_AL, ISSUE_OUDE_AAN, ISSUE_NIEMAND, ISSUE_ONVOLLEDIG)
 
 
 def dauwpunt(temp: float | None, vocht: float | None) -> float | None:
@@ -140,6 +156,14 @@ class KamerRegeling:
         self.kamers = [Kamer(nr=i + 1, cfg=dict(groepen[i])) for i in range(GROEPEN)]
         stand = cfg.get(K_STAND, STAND_MEEKIJKEN)
         self.stand: str = stand if stand in STANDEN else STAND_MEEKIJKEN
+        stand = cfg.get(K_STAND_WOONKAMER, STAND_MEEKIJKEN)
+        self.stand_woonkamer: str = stand if stand in STANDEN else STAND_MEEKIJKEN
+        self.woonkamer_groep = int(cfg.get(K_WOONKAMER_GROEP) or STANDAARD_WOONKAMER_GROEP)
+        self.naar_uvr = NaarUVR()
+        self.uvr_nu: float | None = None
+        self.sturen = WoonkamerSturen(hass)
+        # Zet een gewijzigde instelling vast in de config entry (door __init__ ingevuld).
+        self.bewaar: Callable[[dict[str, Any]], None] | None = None
         self.thuis = False
         self.beweging = False
         self.vakantie = False
@@ -153,6 +177,7 @@ class KamerRegeling:
         self._gevolgd: list[str] = []
         self._gepland: Callable[[], None] | None = None
         self._gestart = False
+        self._start_op: datetime | None = None
 
     # ------------------------------------------------------------ instellingen
     @property
@@ -161,6 +186,22 @@ class KamerRegeling:
 
     def kamer(self, nr: int) -> Kamer:
         return self.kamers[nr - 1]
+
+    @property
+    def woonkamer(self) -> Kamer | None:
+        """De kamer die naar de UVR gaat (de huisthermostaat), als die regelt."""
+        if not 1 <= self.woonkamer_groep <= GROEPEN:
+            return None
+        k = self.kamer(self.woonkamer_groep)
+        return k if k.regelt else None
+
+    def controller_ids(self) -> dict[str, str | None]:
+        return {
+            "gemeten": self.eid(self.cfg.get(K_GEMETEN)),
+            "gewenst": self.eid(self.cfg.get(K_GEWENST)),
+            "verwarmen": self.eid(self.cfg.get(K_VERWARMEN)),
+            "koelvraag": self.eid(self.cfg.get(K_KOELVRAAG)),
+        }
 
     def eid(self, ref: str | None) -> str | None:
         """De huidige entity-ID van een bewaarde verwijzing."""
@@ -172,6 +213,7 @@ class KamerRegeling:
         for k in self.kamers:
             refs += [k.cfg.get(G_TEMP), k.cfg.get(G_VOCHT), k.cfg.get(G_SCHEMA)]
         refs += [self.cfg.get(K_VAKANTIE), self.cfg.get(K_KAMERREGELING)]
+        refs += [self.cfg.get(K_GEWENST), self.cfg.get(K_KOELVRAAG)]
         refs += list(self.cfg.get(K_PERSONEN) or [])
         refs += list(self.cfg.get(K_BEWEGINGEN) or [])
         return sorted({e for e in (self.eid(r) for r in refs) if e})
@@ -224,6 +266,9 @@ class KamerRegeling:
         )
         for k in self.kamers:
             self._bereken_kamer(k, nu)
+        w = self.woonkamer
+        self.naar_uvr = bereken_naar_uvr(w) if w is not None else NaarUVR()
+        self.uvr_nu = getal(self.hass, self.eid(self.cfg.get(K_GEWENST)))
 
     def _bereken_kamer(self, k: Kamer, nu: datetime) -> None:
         st = self.hass.states.get
@@ -249,9 +294,10 @@ class KamerRegeling:
             k.stand = 2
             return
         k.stand = 1
+        koel = "koelen, " if k.modus == MODUS_KOELEN else ""
         if self.vakantie:
             k.doel = _begrens(float(self.cfg.get(K_VAKANTIE_TEMP, STANDAARD_VAKANTIE_TEMP)))
-            k.reden = "vakantie"
+            k.reden = koel + "vakantie"
             return
         if k.modus == MODUS_HANDMATIG and k.handmatig is not None:
             k.doel = _begrens(k.handmatig)
@@ -270,6 +316,7 @@ class KamerRegeling:
                 binnen, reden = False, "laag (buiten het weekschema)"
         else:
             binnen, reden = True, "vaste temperatuur (geen weekschema)"
+        reden = koel + reden
         if not binnen:
             k.doel, k.reden = _begrens(laag), reden
             return
@@ -308,6 +355,40 @@ class KamerRegeling:
         self.wijziging()
 
     @callback
+    def zet_stand_woonkamer(self, stand: str) -> None:
+        if stand in STANDEN and stand != self.stand_woonkamer:
+            _LOGGER.info("Woonkamer: stand %s", stand)
+            self.stand_woonkamer = stand
+            self.sturen.gemeten_op = None
+            self.wijziging()
+
+    @callback
+    def zet_instelling(self, nr: int | None, sleutel: str, waarde: Any) -> None:
+        """Een instelling wijzigen vanaf het dashboard en bewaren (zonder herladen)."""
+        if nr is None:
+            self.cfg[sleutel] = waarde
+        else:
+            groepen = [dict(g) for g in (self.cfg.get(K_GROEPEN) or [])]
+            while len(groepen) < GROEPEN:
+                groepen.append({})
+            groepen[nr - 1][sleutel] = waarde
+            self.cfg[K_GROEPEN] = groepen
+            self.kamer(nr).cfg[sleutel] = waarde
+        if self.bewaar is not None:
+            self.bewaar(self.cfg)
+        self.bereken()
+        self._meld()
+        self.wijziging()
+
+    async def async_zet_vakantie(self, aan: bool) -> None:
+        """De schakelaar Vakantie van de controller (voor het hele huis)."""
+        eid = self.eid(self.cfg.get(K_VAKANTIE))
+        if eid:
+            await self.hass.services.async_call(
+                eid.split(".")[0], "turn_on" if aan else "turn_off", {"entity_id": eid}, blocking=True
+            )
+
+    @callback
     def zet_stand(self, stand: str) -> None:
         if stand in STANDEN and stand != self.stand:
             _LOGGER.info("Kamers: stand %s", stand)
@@ -327,8 +408,29 @@ class KamerRegeling:
 
     # ------------------------------------------------------------ starten
     @callback
-    def _veranderd(self, _event: Event) -> None:
+    def _veranderd(self, event: Event) -> None:
+        if event.data.get("entity_id") == self.eid(self.cfg.get(K_KOELVRAAG)):
+            self._koelvraag_gewijzigd(event)
         self.wijziging()
+
+    @callback
+    def _koelvraag_gewijzigd(self, event: Event) -> None:
+        """Koelvraag ergens anders aan of uit gezet: de woonkamer volgt (bij Regelen)."""
+        nieuw = event.data.get("new_state")
+        w = self.woonkamer
+        if self.stand_woonkamer != STAND_REGELEN or w is None or nieuw is None or nieuw.state not in ("on", "off"):
+            return
+        aan = nieuw.state == "on"
+        if self.sturen.koel_gezet is not None and aan == self.sturen.koel_gezet:
+            self.sturen.koel_gezet = None  # dat was de integratie zelf
+            return
+        if aan and w.modus != MODUS_KOELEN:
+            w.modus = MODUS_KOELEN
+        elif not aan and w.modus == MODUS_KOELEN:
+            w.modus = MODUS_AUTO
+        else:
+            return
+        _LOGGER.info("Woonkamer volgt de koelvraag van de controller: %s", w.modus)
 
     @callback
     def herabonneer(self) -> bool:
@@ -347,6 +449,7 @@ class KamerRegeling:
 
     async def async_start(self) -> None:
         self._gestart = True
+        self._start_op = dt_util.utcnow()
         self.herabonneer()
         self._weg.append(
             async_track_time_interval(
@@ -379,8 +482,12 @@ class KamerRegeling:
         self.bereken()
         self._meld()
         self._controleer_controller()
+        self._controleer_woonkamer()
         if self.stand != STAND_UIT:
             await self.async_stuur()
+        if self.stand_woonkamer == STAND_REGELEN and self.woonkamer is not None:
+            await self.sturen.async_stuur(self.naar_uvr, self.controller_ids(), dt_util.utcnow(), GEMETEN_ELKE)
+            self.uvr_nu = getal(self.hass, self.eid(self.cfg.get(K_GEWENST)))
 
     async def async_stuur(self) -> None:
         if not self.hass.services.has_service("esphome", self.dienst):
@@ -422,6 +529,25 @@ class KamerRegeling:
         )
 
     @callback
+    def _controleer_woonkamer(self) -> None:
+        """Waarschuw als de oude automatiseringen en de stand Woonkamer niet kloppen."""
+        if self._start_op is not None and dt_util.utcnow() - self._start_op < WACHT_NA_START:
+            return  # automatiseringen zijn na een herstart misschien nog niet geladen
+        oude = oude_automatiseringen(self.hass)
+        regelen = self.stand_woonkamer == STAND_REGELEN
+        aan = [naam for _eid, naam, is_aan, _bp in oude or [] if is_aan]
+        self._issue(ISSUE_OUDE_AAN, regelen and bool(aan), {"automatiseringen": ", ".join(aan)})
+        oude_woonkamer_aan = any(
+            is_aan for _eid, _naam, is_aan, bp in oude or [] if bp == "warmtepomp_woonkamer.yaml"
+        )
+        self._issue(ISSUE_NIEMAND, oude is not None and not regelen and not oude_woonkamer_aan,
+                    {"stand": self.stand_woonkamer.capitalize()})
+        ids = self.controller_ids()
+        ontbreekt = [n for n, e in ids.items() if not e or self.hass.states.get(e) is None]
+        self._issue(ISSUE_ONVOLLEDIG, regelen and (bool(ontbreekt) or self.woonkamer is None),
+                    {"ontbreekt": ", ".join(ontbreekt) or "de woonkamergroep regelt niet"})
+
+    @callback
     def _issue(self, issue_id: str, actief: bool, plaats: dict[str, str]) -> None:
         if actief:
             ir.async_create_issue(
@@ -438,5 +564,5 @@ class KamerRegeling:
 
     @callback
     def wis_issues(self) -> None:
-        for issue_id in (ISSUE_NIET_GEVONDEN, ISSUE_OP_WOONKAMER, ISSUE_REGELT_AL):
+        for issue_id in ALLE_ISSUES:
             ir.async_delete_issue(self.hass, DOMAIN, issue_id)

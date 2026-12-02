@@ -8,76 +8,33 @@ views:
   icon: mdi:home-thermometer
   cards:
   - type: entities
-    title: Regeling per kamer
+    title: Warmtepomp
     entities:
     - select.warmtepomp_kamers_stand
+    - select.warmtepomp_woonkamer_stand
+    - sensor.warmtepomp_woonkamer_naar_de_uvr
     - sensor.schuur_ketelruimte_warmtepomp_esp_kamerregeling
     - switch.schuur_ketelruimte_warmtepomp_esp_vakantie
-  - type: vertical-stack
-    cards:
-    - type: thermostat
-      entity: climate.warmtepomp_badkamer
-      name: Badkamer
-    - type: entities
-      entities:
-      - entity: sensor.klimaat_badkamer_temperature
-        name: Temperatuur
-      - entity: sensor.klimaat_badkamer_humidity
-        name: Luchtvochtigheid
-      - entity: sensor.warmtepomp_badkamer_dauwpunt
-        name: Dauwpunt
-      - entity: sensor.warmtepomp_badkamer_doel_nu
-        name: Doel nu
-  - type: vertical-stack
-    cards:
-    - type: thermostat
-      entity: climate.warmtepomp_slaapkamer
-      name: Slaapkamer
-    - type: entities
-      entities:
-      - entity: sensor.klimaat_slaapkamer_temperature
-        name: Temperatuur
-      - entity: sensor.klimaat_slaapkamer_humidity
-        name: Luchtvochtigheid
-      - entity: sensor.warmtepomp_slaapkamer_dauwpunt
-        name: Dauwpunt
-      - entity: sensor.warmtepomp_slaapkamer_doel_nu
-        name: Doel nu
-  - type: vertical-stack
-    cards:
-    - type: thermostat
-      entity: climate.warmtepomp_hobbykamer
-      name: Hobbykamer
-    - type: entities
-      entities:
-      - entity: sensor.klimaat_hobbykamer_temperature
-        name: Temperatuur
-      - entity: sensor.klimaat_hobbykamer_humidity
-        name: Luchtvochtigheid
-      - entity: sensor.warmtepomp_hobbykamer_dauwpunt
-        name: Dauwpunt
-      - entity: sensor.warmtepomp_hobbykamer_doel_nu
-        name: Doel nu
-  - type: vertical-stack
-    cards:
-    - type: thermostat
-      entity: climate.warmtepomp_kinderkamer
-      name: Kinderkamer
-    - type: entities
-      entities:
-      - entity: sensor.klimaat_kinderkamer_temperature
-        name: Temperatuur
-      - entity: sensor.klimaat_kinderkamer_humidity
-        name: Luchtvochtigheid
-      - entity: sensor.warmtepomp_kinderkamer_dauwpunt
-        name: Dauwpunt
-      - entity: sensor.warmtepomp_kinderkamer_doel_nu
-        name: Doel nu
+    - number.warmtepomp_vakantietemperatuur
+    - switch.schuur_ketelruimte_warmtepomp_esp_verwarmen_toegestaan
+    - switch.schuur_ketelruimte_warmtepomp_esp_koelvraag
   - type: vertical-stack
     cards:
     - type: thermostat
       entity: climate.warmtepomp_woonkamer
       name: Woonkamer
+      features:
+      - type: climate-hvac-modes
+        hvac_modes:
+        - auto
+        - heat
+        - cool
+        - 'off'
+      - type: climate-preset-modes
+        style: dropdown
+        preset_modes:
+        - geen
+        - vakantie
     - type: entities
       entities:
       - entity: sensor.klimaat_woonkamer_temperature
@@ -88,11 +45,131 @@ views:
         name: Dauwpunt
       - entity: sensor.warmtepomp_woonkamer_doel_nu
         name: Doel nu
+      - entity: number.warmtepomp_woonkamer_comfort
+        name: Comfort
+      - entity: number.warmtepomp_woonkamer_laag
+        name: Laag
+      - entity: number.warmtepomp_woonkamer_toeslag
+        name: Toeslag als er iemand thuis is
+  - type: vertical-stack
+    cards:
+    - type: thermostat
+      entity: climate.warmtepomp_badkamer
+      name: Badkamer
+      features:
+      - type: climate-hvac-modes
+        hvac_modes:
+        - auto
+        - heat
+        - 'off'
+    - type: entities
+      entities:
+      - entity: sensor.klimaat_badkamer_temperature
+        name: Temperatuur
+      - entity: sensor.klimaat_badkamer_humidity
+        name: Luchtvochtigheid
+      - entity: sensor.warmtepomp_badkamer_dauwpunt
+        name: Dauwpunt
+      - entity: sensor.warmtepomp_badkamer_doel_nu
+        name: Doel nu
+      - entity: number.warmtepomp_badkamer_comfort
+        name: Comfort
+      - entity: number.warmtepomp_badkamer_laag
+        name: Laag
+      - entity: number.warmtepomp_badkamer_toeslag
+        name: Toeslag als er iemand thuis is
+  - type: vertical-stack
+    cards:
+    - type: thermostat
+      entity: climate.warmtepomp_slaapkamer
+      name: Slaapkamer
+      features:
+      - type: climate-hvac-modes
+        hvac_modes:
+        - auto
+        - heat
+        - 'off'
+    - type: entities
+      entities:
+      - entity: sensor.klimaat_slaapkamer_temperature
+        name: Temperatuur
+      - entity: sensor.klimaat_slaapkamer_humidity
+        name: Luchtvochtigheid
+      - entity: sensor.warmtepomp_slaapkamer_dauwpunt
+        name: Dauwpunt
+      - entity: sensor.warmtepomp_slaapkamer_doel_nu
+        name: Doel nu
+      - entity: number.warmtepomp_slaapkamer_comfort
+        name: Comfort
+      - entity: number.warmtepomp_slaapkamer_laag
+        name: Laag
+      - entity: number.warmtepomp_slaapkamer_toeslag
+        name: Toeslag als er iemand thuis is
+  - type: vertical-stack
+    cards:
+    - type: thermostat
+      entity: climate.warmtepomp_hobbykamer
+      name: Hobbykamer
+      features:
+      - type: climate-hvac-modes
+        hvac_modes:
+        - auto
+        - heat
+        - 'off'
+    - type: entities
+      entities:
+      - entity: sensor.klimaat_hobbykamer_temperature
+        name: Temperatuur
+      - entity: sensor.klimaat_hobbykamer_humidity
+        name: Luchtvochtigheid
+      - entity: sensor.warmtepomp_hobbykamer_dauwpunt
+        name: Dauwpunt
+      - entity: sensor.warmtepomp_hobbykamer_doel_nu
+        name: Doel nu
+      - entity: number.warmtepomp_hobbykamer_comfort
+        name: Comfort
+      - entity: number.warmtepomp_hobbykamer_laag
+        name: Laag
+      - entity: number.warmtepomp_hobbykamer_toeslag
+        name: Toeslag als er iemand thuis is
+  - type: vertical-stack
+    cards:
+    - type: thermostat
+      entity: climate.warmtepomp_kinderkamer
+      name: Kinderkamer
+      features:
+      - type: climate-hvac-modes
+        hvac_modes:
+        - auto
+        - heat
+        - 'off'
+    - type: entities
+      entities:
+      - entity: sensor.klimaat_kinderkamer_temperature
+        name: Temperatuur
+      - entity: sensor.klimaat_kinderkamer_humidity
+        name: Luchtvochtigheid
+      - entity: sensor.warmtepomp_kinderkamer_dauwpunt
+        name: Dauwpunt
+      - entity: sensor.warmtepomp_kinderkamer_doel_nu
+        name: Doel nu
+      - entity: number.warmtepomp_kinderkamer_comfort
+        name: Comfort
+      - entity: number.warmtepomp_kinderkamer_laag
+        name: Laag
+      - entity: number.warmtepomp_kinderkamer_toeslag
+        name: Toeslag als er iemand thuis is
   - type: vertical-stack
     cards:
     - type: thermostat
       entity: climate.warmtepomp_keuken
       name: Keuken
+      features:
+      - type: climate-hvac-modes
+        hvac_modes:
+        - auto
+        - heat
+        - 'off'
     - type: entities
       entities:
       - entity: sensor.klimaat_woonkamer_temperature
@@ -103,10 +180,18 @@ views:
         name: Dauwpunt
       - entity: sensor.warmtepomp_keuken_doel_nu
         name: Doel nu
+      - entity: number.warmtepomp_keuken_comfort
+        name: Comfort
+      - entity: number.warmtepomp_keuken_laag
+        name: Laag
+      - entity: number.warmtepomp_keuken_toeslag
+        name: Toeslag als er iemand thuis is
   - type: history-graph
     title: Temperatuur per kamer (48 uur)
     hours_to_show: 48
     entities:
+    - entity: sensor.klimaat_woonkamer_temperature
+      name: Woonkamer
     - entity: sensor.klimaat_badkamer_temperature
       name: Badkamer
     - entity: sensor.klimaat_slaapkamer_temperature
@@ -115,5 +200,3 @@ views:
       name: Hobbykamer
     - entity: sensor.klimaat_kinderkamer_temperature
       name: Kinderkamer
-    - entity: sensor.klimaat_woonkamer_temperature
-      name: Woonkamer

@@ -7,6 +7,7 @@ toeslag en vakantie; de kamers gaan elke minuut naar de controller.
 from __future__ import annotations
 
 from collections.abc import Callable
+import copy
 import logging
 from typing import Any
 
@@ -18,11 +19,20 @@ from homeassistant.helpers.event import async_call_later
 
 from .dashboard import async_schrijf_dashboard
 from .kamers import KamerRegeling
+from .const import (
+    K_GEMETEN,
+    K_GEWENST,
+    K_KOELVRAAG,
+    K_STAND_WOONKAMER,
+    K_VERWARMEN,
+    K_WOONKAMER_GROEP,
+    STAND_MEEKIJKEN,
+)
 from .verwijzing import cfg_naar_vast
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.CLIMATE, Platform.SENSOR, Platform.SELECT]
+PLATFORMS: list[Platform] = [Platform.CLIMATE, Platform.SENSOR, Platform.SELECT, Platform.NUMBER]
 
 type WarmtepompConfigEntry = ConfigEntry[KamerRegeling]
 
@@ -44,12 +54,31 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             minor_version=2,
         )
         _LOGGER.info("Warmtepomp: verwijzingen omgezet naar vaste nummers")
+    if entry.minor_version < 3:
+        # I2: de entiteiten van de controller voor de woonkamer erbij zoeken.
+        from .config_flow import voorstel_controller  # noqa: PLC0415
+
+        gevonden = voorstel_controller(hass)
+        extra = {k: gevonden[k] for k in (K_GEMETEN, K_GEWENST, K_VERWARMEN, K_KOELVRAAG, K_WOONKAMER_GROEP)}
+        extra[K_STAND_WOONKAMER] = STAND_MEEKIJKEN
+        extra = cfg_naar_vast(hass, extra)
+        data = {**entry.data, **extra}
+        options = {**entry.options, **extra} if entry.options else entry.options
+        hass.config_entries.async_update_entry(entry, data=data, options=options, minor_version=3)
+        _LOGGER.info("Warmtepomp: woonkamer toegevoegd (stand Meekijken)")
     return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -> bool:
     regeling = KamerRegeling(hass, entry.entry_id, instellingen(entry))
     entry.runtime_data = regeling
+
+    @callback
+    def _bewaar(cfg: dict[str, Any]) -> None:
+        """Instelling vanaf het dashboard: in de opties bewaren, zonder herladen."""
+        hass.config_entries.async_update_entry(entry, options=copy.deepcopy(cfg))
+
+    regeling.bewaar = _bewaar
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await regeling.async_start()
     entry.async_on_unload(regeling.async_stop)
@@ -96,7 +125,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     from homeassistant.helpers import issue_registry as ir  # noqa: PLC0415
 
     from .const import DOMAIN  # noqa: PLC0415
-    from .kamers import ISSUE_NIET_GEVONDEN, ISSUE_OP_WOONKAMER, ISSUE_REGELT_AL  # noqa: PLC0415
+    from .kamers import ALLE_ISSUES  # noqa: PLC0415
 
-    for issue_id in (ISSUE_NIET_GEVONDEN, ISSUE_OP_WOONKAMER, ISSUE_REGELT_AL):
+    for issue_id in ALLE_ISSUES:
         ir.async_delete_issue(hass, DOMAIN, issue_id)
