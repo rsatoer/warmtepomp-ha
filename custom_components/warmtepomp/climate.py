@@ -3,12 +3,17 @@
 Automatisch: het weekschema (comfort of laag), met toeslag als er iemand thuis
 is en de vakantietemperatuur als de schakelaar Vakantie aan staat.
 Draai je aan de thermostaat, dan gaat hij naar Handmatig met die temperatuur,
-tot je zelf weer Automatisch kiest. Staat Vakantie aan, dan verschuift draaien
-de vakantietemperatuur. Uit: de klep mag dicht, de controller bewaakt de
-bodemtemperatuur en het vocht.
+tot je zelf weer Automatisch kiest. Uit: de klep mag dicht, de controller
+bewaakt de bodemtemperatuur en het vocht.
+
+Vakantie hoort bij de mensen, niet bij een kamer: de voorinstelling Vakantie
+op één thermostaat zet het hele huis op vakantie (de schakelaar Vakantie van
+de controller). Draaien op vakantie verschuift de vakantietemperatuur. Kies je
+op vakantie bij één thermostaat Geen of een stand, dan is iedereen terug: de
+vakantie gaat uit en elke kamer staat weer zoals vóór de vakantie.
 
 De woonkamer (fase I2) is de huisthermostaat: hij heeft ook Koelen
-(koelvraag aan, verwarmen uit) en de voorinstelling Vakantie.
+(koelvraag aan, verwarmen uit).
 """
 
 from __future__ import annotations
@@ -76,17 +81,17 @@ class KamerThermostaat(KamerEntiteit, RestoreEntity, ClimateEntity):
     _attr_target_temperature_step = 0.5
     _attr_precision = 0.1
 
+    _attr_translation_key = "kamer"
+    _attr_supported_features = BASIS | ClimateEntityFeature.PRESET_MODE
+    _attr_preset_modes = [PRESET_GEEN, PRESET_VAKANTIE]
+
     def __init__(self, regeling: KamerRegeling, entry_id: str, nr: int) -> None:
         super().__init__(regeling, entry_id, nr, "thermostaat")
         self.is_woonkamer = nr == regeling.woonkamer_groep
         if self.is_woonkamer:
-            self._attr_translation_key = "woonkamer"
             self._attr_hvac_modes = [HVACMode.AUTO, HVACMode.HEAT, HVACMode.COOL, HVACMode.OFF]
-            self._attr_supported_features = BASIS | ClimateEntityFeature.PRESET_MODE
-            self._attr_preset_modes = [PRESET_GEEN, PRESET_VAKANTIE]
         else:
             self._attr_hvac_modes = [HVACMode.AUTO, HVACMode.HEAT, HVACMode.OFF]
-            self._attr_supported_features = BASIS
         self._ververs()
 
     async def async_added_to_hass(self) -> None:
@@ -113,8 +118,7 @@ class KamerThermostaat(KamerEntiteit, RestoreEntity, ClimateEntity):
         self._attr_native_current_temperature = k.temp
         self._attr_current_humidity = k.vocht
         self._attr_native_target_temperature = k.doel if k.modus != MODUS_UIT else None
-        if self.is_woonkamer:
-            self._attr_preset_mode = PRESET_VAKANTIE if r.vakantie else PRESET_GEEN
+        self._attr_preset_mode = PRESET_VAKANTIE if r.vakantie else PRESET_GEEN
         attrs: dict[str, Any] = {
             "groep": k.nr,
             "reden": k.reden,
@@ -151,6 +155,9 @@ class KamerThermostaat(KamerEntiteit, RestoreEntity, ClimateEntity):
         modus = HVAC_NAAR_MODUS[HVACMode(hvac_mode)]
         if modus == MODUS_KOELEN and not self.is_woonkamer:
             return
+        if self.regeling.vakantie:
+            # Een stand kiezen op vakantie: iedereen is terug, de vakantie gaat uit.
+            await self.regeling.async_zet_vakantie(False)
         k = self.kamer
         handmatig = k.handmatig
         if modus == MODUS_HANDMATIG and handmatig is None:

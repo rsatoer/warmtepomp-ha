@@ -72,7 +72,10 @@ def maak_dashboard(algemeen: list[str], kamers: list[dict[str, Any]]) -> dict[st
                     {"type": "climate-preset-modes", "style": "dropdown", "preset_modes": [PRESET_GEEN, PRESET_VAKANTIE]},
                 ]
             else:
-                kaart_t["features"] = [{"type": "climate-hvac-modes", "hvac_modes": ["auto", "heat", "off"]}]
+                kaart_t["features"] = [
+                    {"type": "climate-hvac-modes", "hvac_modes": ["auto", "heat", "off"]},
+                    {"type": "climate-preset-modes", "style": "dropdown", "preset_modes": [PRESET_GEEN, PRESET_VAKANTIE]},
+                ]
             stapel.append(kaart_t)
         if rijen:
             kaart: dict[str, Any] = {"type": "entities", "entities": rijen}

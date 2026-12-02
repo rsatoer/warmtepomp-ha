@@ -103,6 +103,9 @@ def maak_hass(map_: str) -> HomeAssistant:
             hass.states.async_set(data["entity_id"], "on" if aan else "off", st.attributes if st else None)
         return f
 
+    hass.services.async_register("persistent_notification", "create")
+    hass.services.async_register("notify", "mobile_app_pixel")
+    hass.services.async_register("notify", "send_message")
     hass.services.async_register("number", "set_value", nummer)
     hass.services.async_register("switch", "turn_on", schakel(True))
     hass.services.async_register("switch", "turn_off", schakel(False))
@@ -173,6 +176,8 @@ async def tijd(hass: HomeAssistant, seconden: float) -> None:
         moment = min(momenten)
         if moment > eind:
             dt_util.NU[0] = eind
+            for _ in range(3):
+                await asyncio.sleep(0)  # meldingen (taken) laten lopen
             return
         dt_util.NU[0] = moment
         for x in later:
@@ -262,6 +267,7 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     ok(inv["personen"] == ["person.robert", "person.salina"], "personen voorgesteld")
     ok(inv["bewegingen"] == ["binary_sensor.beweging_woonkamer"], "bewegingssensor woonkamer voorgesteld")
     ok(inv["vakantie_temp"] == 15.0, "vakantietemperatuur uit de helper")
+    ok(inv["melding"] == "mobile_app_pixel", "telefoon voor meldingen voorgesteld (de enige mobile_app)")
     r = await f.async_step_aanwezigheid(inv)
     ok(r["step_id"] == "stand", "stap stand")
     controleer_vertaling("config", "stand", r)
@@ -279,7 +285,8 @@ async def test_wizard(hass: HomeAssistant) -> dict:
 
 
 def laatste(hass: HomeAssistant) -> dict:
-    return hass.services.aanroepen[-1][2]
+    """De laatste gegevens die naar de controller gingen (actie kamers)."""
+    return [d for (a, b, d) in hass.services.aanroepen if a == "esphome" and b.endswith("_kamers")][-1]
 
 
 async def test_regeling(hass: HomeAssistant, data: dict, map_: str) -> ConfigEntry:
@@ -659,6 +666,59 @@ async def test_woonkamer(hass: HomeAssistant, entry: ConfigEntry) -> None:
             ok(issue in t["issues"], f"{taal}: tekst voor {issue}")
 
 
+def meldingen(hass: HomeAssistant, van: int = 0) -> list:
+    return [(a, b, d) for (a, b, d) in hass.services.aanroepen[van:] if a in ("persistent_notification", "notify")]
+
+
+async def test_vakantie(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    print("Vakantie voor het hele huis")
+    st = hass.states.get
+    vak = "switch.schuur_ketelruimte_warmtepomp_esp_vakantie"
+    thermo = {e.entity_id: e for e in hass.config_entries.entiteiten if e.entity_id.startswith("climate.")}
+    ok(all(st(t).attributes["preset_modes"] == ["geen", "vakantie"] for t in thermo), "elke thermostaat heeft de voorinstelling Vakantie")
+    bad = thermo["climate.warmtepomp_badkamer"]
+    slaap = thermo["climate.warmtepomp_slaapkamer"]
+    await slaap.async_set_hvac_mode("heat")
+    await slaap.async_set_temperature(temperature=17.0)
+    await tijd(hass, 4)
+    voor = {t: st(t).state for t in thermo}
+    n = len(hass.services.aanroepen)
+    await bad.async_set_preset_mode("vakantie")
+    await tijd(hass, 4)
+    ok(st(vak).state == "on", "Vakantie op de badkamer: de schakelaar van de controller gaat aan")
+    ok(all(st(t).attributes["preset_mode"] == "vakantie" for t in thermo), "alle thermostaten tonen Vakantie")
+    ok({t: st(t).state for t in thermo} == voor, "de standen van de kamers blijven bewaard")
+    m = meldingen(hass, n)
+    ok(len(m) == 2 and m[0][0] == "persistent_notification" and m[1][:2] == ("notify", "mobile_app_pixel"),
+       "melding in Home Assistant en op de telefoon")
+    ok("16 °C" in m[1][2]["message"] and m[1][2]["title"] == "Warmtepomp: vakantie aan", f"melding noemt de vakantietemperatuur: {m[1][2]['message']}")
+    ok(laatste(hass)["doel"][0] == 16.0 and laatste(hass)["doel"][1] == 16.0, "alle kamers op 16")
+    n = len(hass.services.aanroepen)
+    await thermo["climate.warmtepomp_kinderkamer"].async_set_hvac_mode("auto")
+    await tijd(hass, 4)
+    ok(st(vak).state == "off", "stand kiezen op een andere thermostaat: vakantie uit voor het hele huis")
+    ok(st("climate.warmtepomp_slaapkamer").state == "heat" and st("climate.warmtepomp_slaapkamer").attributes["temperature"] == 17.0,
+       "slaapkamer weer op Heat 17, zoals voor de vakantie")
+    ok(st("climate.warmtepomp_badkamer").state == "auto" and all(st(t).attributes["preset_mode"] == "geen" for t in thermo),
+       "badkamer weer op Auto, overal voorinstelling Geen")
+    m = meldingen(hass, n)
+    ok(len(m) == 2 and m[1][2]["title"] == "Warmtepomp: vakantie uit", "melding vakantie uit")
+    n = len(hass.services.aanroepen)
+    hass.states.async_set(vak, "on")  # op de controllerwebsite aangezet
+    await tijd(hass, 4)
+    ok(len(meldingen(hass, n)) == 2 and all(st(t).attributes["preset_mode"] == "vakantie" for t in thermo),
+       "vakantie van buiten aan: ook een melding, thermostaten volgen")
+    await slaap.async_set_preset_mode("geen")
+    await tijd(hass, 4)
+    ok(st(vak).state == "off", "voorinstelling Geen op de slaapkamer: vakantie uit")
+    await slaap.async_set_hvac_mode("auto")
+    n = len(hass.services.aanroepen)
+    hass.states.async_set(vak, "unavailable")
+    hass.states.async_set(vak, "off")
+    await tijd(hass, 4)
+    ok(not meldingen(hass, n), "controller even weg en terug: geen melding")
+
+
 async def test_migratie(hass: HomeAssistant) -> None:
     print("Van 0.1.0 naar 0.1.1")
     oud = {"dienst": "warmtepomp_esp_kamers", "kamerregeling": "sensor.schuur_ketelruimte_warmtepomp_esp_kamerregeling",
@@ -691,6 +751,7 @@ async def main() -> None:
         await test_dashboard(hass, map_)
         await test_configureren(hass, entry)
         await test_woonkamer(hass, entry)
+        await test_vakantie(hass, entry)
         await test_hernoemen(hass, map_)
         await test_migratie(hass)
     ok(NL == EN, "en.json gelijk aan nl.json (Nederlandse namen, dus Nederlandse entity_id's)")

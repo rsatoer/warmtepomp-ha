@@ -31,6 +31,7 @@ K_PERSONEN = "personen"
 K_BEWEGINGEN = "bewegingen"
 K_BEWEGING_MIN = "beweging_minuten"
 K_VAKANTIE_TEMP = "vakantie_temp"
+K_MELDING = "melding"  # meldingsdienst van de telefoon, bijvoorbeeld mobile_app_pixel
 K_STAND = "stand"
 
 # Per groep

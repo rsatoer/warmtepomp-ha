@@ -69,6 +69,19 @@ Het doel per kamer:
 | Buiten het weekschema | Laag |
 | Uit | De controller houdt de kamer minstens op de bodemtemperatuur |
 
+### Vakantie (vanaf 0.2.1)
+
+Vakantie hoort bij de mensen, niet bij een kamer. Elke thermostaat heeft de voorinstelling **Vakantie**:
+
+| Op één thermostaat | Gevolg voor het hele huis |
+| --- | --- |
+| Voorinstelling **Vakantie** | Alle kamers op vakantie (de schakelaar Vakantie van de controller), alle thermostaten tonen Vakantie, melding |
+| Voorinstelling **Geen** | Vakantie uit; elke kamer staat weer op zijn eigen stand en temperatuur van vóór de vakantie, melding |
+| Op vakantie een **stand** kiezen (Auto, Heat, Cool, Off) | Ook terug van vakantie: vakantie uit, en deze kamer krijgt de gekozen stand |
+| Op vakantie aan de **knop** draaien | Verschuift de vakantietemperatuur; vakantie blijft aan |
+
+De melding komt in Home Assistant (de bel) en, als je bij Configureren > Aanwezigheid en vakantie een telefoon kiest, ook op je telefoon. Ook als Vakantie op de controllerwebsite aan of uit gaat.
+
 Een sensor die onbereikbaar is, of waarvan temperatuur en vocht samen 6 uur niets nieuws hebben gemeld, gaat als "weg" naar de controller (melding 16 als de kamer regelt).
 
 ## Stand: Uit, Meekijken, Regelen

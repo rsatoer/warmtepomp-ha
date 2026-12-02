@@ -20,7 +20,7 @@ Vanaf versie 0.2.0 kan de integratie de woonkamer naar de UVR sturen. Dat doen n
 | **Heat** | Handmatig | De temperatuur van de knop, dag en nacht |
 | **Cool** | Koelen | Koelvraag aan, verwarmen uit. De UVR koelt nog niet: kies dit nog niet in de winter. |
 | **Off** | (bestond niet) | De UVR krijgt 15 °C (de bodemtemperatuur, minstens 15) |
-| Voorinstelling **Vakantie** | Vakantie | Zet de schakelaar Vakantie van de controller aan; alle kamers krijgen de vakantietemperatuur |
+| Voorinstelling **Vakantie** | Vakantie | Zet de schakelaar Vakantie van de controller aan; alle kamers krijgen de vakantietemperatuur. Vanaf 0.2.1 op elke thermostaat, zie *Vakantie* in `Kamers.md` |
 
 Comfort, laag en toeslag staan per kamer als getallen bij het apparaat van de kamer (*Comfort*, *Laag*, *Toeslag*). De vakantietemperatuur staat bij het apparaat *Warmtepomp*. Een wijziging wordt meteen bewaard; ze vervangen de helpers `input_number.woonkamer_...`.
 
