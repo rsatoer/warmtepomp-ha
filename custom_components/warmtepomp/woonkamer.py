@@ -69,7 +69,9 @@ def getal(hass: HomeAssistant, entity_id: str | None) -> float | None:
 
 
 @callback
-def oude_automatiseringen(hass: HomeAssistant) -> list[tuple[str, str, bool, str]] | None:
+def oude_automatiseringen(
+    hass: HomeAssistant, blueprints: tuple[str, ...] = OUDE_BLUEPRINTS
+) -> list[tuple[str, str, bool, str]] | None:
     """De automatiseringen van de oude blueprints: (entity_id, naam, aan, blueprint).
 
     None als de automatiseringen (nog) niet te bekijken zijn.
@@ -83,7 +85,7 @@ def oude_automatiseringen(hass: HomeAssistant) -> list[tuple[str, str, bool, str
     uit = []
     for s in hass.states.async_all("automation"):
         pad = blueprint_in_automation(hass, s.entity_id) or ""
-        for naam in OUDE_BLUEPRINTS:
+        for naam in blueprints:
             if pad.endswith(naam):
                 uit.append((s.entity_id, str(s.attributes.get("friendly_name") or s.entity_id), s.state == "on", naam))
     return uit

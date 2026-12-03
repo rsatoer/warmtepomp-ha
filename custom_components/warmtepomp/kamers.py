@@ -49,7 +49,6 @@ from .const import (
     K_GROEPEN,
     K_KAMERREGELING,
     K_KOELVRAAG,
-    K_MELDING,
     K_PERSONEN,
     K_STAND,
     K_STAND_WOONKAMER,
@@ -163,6 +162,8 @@ class KamerRegeling:
         self.naar_uvr = NaarUVR()
         self.uvr_nu: float | None = None
         self.sturen = WoonkamerSturen(hass)
+        # De meldingen (fase I3a), door __init__ ingevuld.
+        self.meldingen: Any = None
         # Zet een gewijzigde instelling vast in de config entry (door __init__ ingevuld).
         self.bewaar: Callable[[dict[str, Any]], None] | None = None
         self.thuis = False
@@ -434,23 +435,8 @@ class KamerRegeling:
             ).replace(".0 °C", " °C").replace(".5 °C", ",5 °C")
         else:
             tekst = "Vakantie staat uit: alle kamers staan weer op hun eigen stand en temperatuur."
-        self.hass.async_create_task(self._async_meld("Warmtepomp: vakantie " + ("aan" if aan else "uit"), tekst))
-
-    async def _async_meld(self, titel: str, tekst: str) -> None:
-        hass = self.hass
-        try:
-            if hass.services.has_service("persistent_notification", "create"):
-                await hass.services.async_call(
-                    "persistent_notification", "create",
-                    {"title": titel, "message": tekst, "notification_id": "warmtepomp_vakantie"}, blocking=True,
-                )
-            dienst = str(self.cfg.get(K_MELDING) or "").removeprefix("notify.")
-            if dienst and hass.services.has_service("notify", dienst):
-                await hass.services.async_call("notify", dienst, {"title": titel, "message": tekst}, blocking=True)
-            elif dienst:
-                _LOGGER.warning("Meldingsdienst notify.%s niet gevonden", dienst)
-        except Exception as err:  # noqa: BLE001 - een melding mag de regeling nooit stoppen
-            _LOGGER.warning("Melding sturen lukt niet: %s", err)
+        if self.meldingen is not None:
+            self.meldingen.vakantie(aan, tekst)
 
     @callback
     def _koelvraag_gewijzigd(self, event: Event) -> None:

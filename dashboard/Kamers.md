@@ -80,9 +80,9 @@ Vakantie hoort bij de mensen, niet bij een kamer. Elke thermostaat heeft de voor
 | Op vakantie een **stand** kiezen (Auto, Heat, Cool, Off) | Ook terug van vakantie: vakantie uit, en deze kamer krijgt de gekozen stand |
 | Op vakantie aan de **knop** draaien | Verschuift de vakantietemperatuur; vakantie blijft aan |
 
-De melding komt in Home Assistant (de bel) en, als je bij Configureren > Aanwezigheid en vakantie een telefoon kiest, ook op je telefoon. Ook als Vakantie op de controllerwebsite aan of uit gaat.
+De melding komt in Home Assistant (de bel) en, als je bij Configureren > Meldingen een telefoon kiest, ook op je telefoon. Ook als Vakantie op de controllerwebsite aan of uit gaat. Vanaf 0.3.0 staat de telefoon bij Meldingen (was: Aanwezigheid en vakantie); zie `Meldingen.md`.
 
-Een sensor die onbereikbaar is, of waarvan temperatuur en vocht samen 6 uur niets nieuws hebben gemeld, gaat als "weg" naar de controller (melding 16 als de kamer regelt).
+Een sensor die onbereikbaar is, of waarvan temperatuur en vocht samen 6 uur niets nieuws hebben gemeld, gaat als "weg" naar de controller (melding 16 als de kamer regelt). Vanaf 0.3.0 meldt de integratie dat zelf na 15 minuten, met de batterij en het vocht erbij (zie `Meldingen.md`).
 
 ## Stand: Uit, Meekijken, Regelen
 

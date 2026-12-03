@@ -30,8 +30,11 @@ from .const import (
     G_VOCHT,
     G_VOCHTGRENS,
     GROEPEN,
+    K_BATTERIJ_GRENS,
+    K_BEVESTIGEN,
     K_BEWEGING_MIN,
     K_BEWEGINGEN,
+    K_CONTROLLER_MELDING,
     K_DIENST,
     K_GEMETEN,
     K_GEWENST,
@@ -39,23 +42,42 @@ from .const import (
     K_KAMERREGELING,
     K_KOELVRAAG,
     K_MELDING,
+    K_MELDING_ACTIEF,
+    K_OFFLINE_MIN,
+    K_ONDERHOUD_BEZIG,
     K_PERSONEN,
+    K_SOORTEN,
     K_STAND,
+    K_STAND_MELDINGEN,
     K_STAND_WOONKAMER,
+    K_STIL_TOT,
+    K_STIL_VAN,
+    K_TAAL,
+    K_TTS,
     K_VAKANTIE,
     K_VAKANTIE_TEMP,
     K_VERWARMEN,
     K_WOONKAMER_GROEP,
+    SOORTEN,
+    SPEAKERS,
     STAND_MEEKIJKEN,
+    STANDAARD_BATTERIJ_GRENS,
     STANDAARD_BEWEGING_MIN,
     STANDAARD_DIENST,
     STANDAARD_GROEPEN,
+    STANDAARD_OFFLINE_MIN,
+    STANDAARD_SOORTEN,
+    STANDAARD_STIL_TOT,
+    STANDAARD_STIL_VAN,
+    STANDAARD_TAAL,
     STANDAARD_VAKANTIE_TEMP,
     STANDAARD_WOONKAMER_GROEP,
     STANDEN,
     TEMP_MAX,
     TEMP_MIN,
     ZOEKWOORDEN,
+    k_speaker,
+    k_speaker_beweging,
 )
 
 ONDERDEEL = "onderdeel"
@@ -148,14 +170,38 @@ def _meldingsdiensten(hass: HomeAssistant) -> list[str]:
 
 def voorstel_aanwezigheid(hass: HomeAssistant) -> dict[str, Any]:
     personen = sorted(s.entity_id for s in hass.states.async_all("person"))
-    telefoons = [d for d in _meldingsdiensten(hass) if d.startswith("mobile_app_")]
     beweging = _zoek(hass, "binary_sensor", bevat=["woonkamer"], device_class=["motion", "occupancy", "presence"])
     return {
         K_PERSONEN: personen,
         K_BEWEGINGEN: [beweging] if beweging else [],
         K_BEWEGING_MIN: STANDAARD_BEWEGING_MIN,
         K_VAKANTIE_TEMP: _getal_van(hass, "input_number.woonkamer_vakantie", STANDAARD_VAKANTIE_TEMP),
+    }
+
+
+def voorstel_meldingen(hass: HomeAssistant) -> dict[str, Any]:
+    telefoons = [d for d in _meldingsdiensten(hass) if d.startswith("mobile_app_")]
+    return {
         K_MELDING: telefoons[0] if len(telefoons) == 1 else None,
+        K_SOORTEN: list(STANDAARD_SOORTEN),
+        K_BATTERIJ_GRENS: STANDAARD_BATTERIJ_GRENS,
+        K_OFFLINE_MIN: STANDAARD_OFFLINE_MIN,
+        K_CONTROLLER_MELDING: _zoek(hass, "sensor", eindigt="_melding", bevat=["warmtepomp"]),
+        K_MELDING_ACTIEF: _zoek(hass, "binary_sensor", eindigt="_melding_actief", bevat=["warmtepomp"]),
+        K_ONDERHOUD_BEZIG: _zoek(hass, "binary_sensor", eindigt="_onderhoud_bezig", bevat=["warmtepomp"]),
+        K_BEVESTIGEN: _zoek(hass, "button", eindigt="_melding_bevestigen", bevat=["warmtepomp"]),
+    }
+
+
+def voorstel_speakers(hass: HomeAssistant) -> dict[str, Any]:
+    """De spraakdienst en de stille uren; de speakers kies je zelf."""
+    tts = sorted(s.entity_id for s in hass.states.async_all("tts"))
+    tts.sort(key=lambda e: 0 if "google" in e else 1)
+    return {
+        K_TTS: tts[0] if tts else None,
+        K_TAAL: STANDAARD_TAAL,
+        K_STIL_VAN: STANDAARD_STIL_VAN,
+        K_STIL_TOT: STANDAARD_STIL_TOT,
     }
 
 
@@ -221,9 +267,6 @@ def schema_groep(g: dict[str, Any]) -> vol.Schema:
 
 
 def schema_aanwezigheid(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
-    diensten = _meldingsdiensten(hass)
-    if w.get(K_MELDING) and w[K_MELDING] not in diensten:
-        diensten.append(w[K_MELDING])
     return vol.Schema(
         {
             vol.Optional(K_PERSONEN, description=_voorstel(w.get(K_PERSONEN))): _entiteit("person", meer=True),
@@ -232,14 +275,52 @@ def schema_aanwezigheid(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
             ),
             vol.Required(K_BEWEGING_MIN, default=float(w.get(K_BEWEGING_MIN, STANDAARD_BEWEGING_MIN))): _getal(0, 240, 5, "min"),
             vol.Required(K_VAKANTIE_TEMP, default=float(w.get(K_VAKANTIE_TEMP, STANDAARD_VAKANTIE_TEMP))): _getal(TEMP_MIN, 20, 0.5, "°C"),
-            vol.Optional(K_MELDING, description=_voorstel(w.get(K_MELDING))): sel.SelectSelector(
-                sel.SelectSelectorConfig(options=diensten, custom_value=True, mode=sel.SelectSelectorMode.DROPDOWN)
-            ),
         }
     )
 
 
-def schema_stand(stand: str, stand_woonkamer: str) -> vol.Schema:
+def schema_meldingen(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
+    diensten = _meldingsdiensten(hass)
+    if w.get(K_MELDING) and w[K_MELDING] not in diensten:
+        diensten.append(w[K_MELDING])
+    soorten = w.get(K_SOORTEN)
+    return vol.Schema(
+        {
+            vol.Optional(K_MELDING, description=_voorstel(w.get(K_MELDING))): sel.SelectSelector(
+                sel.SelectSelectorConfig(options=diensten, custom_value=True, mode=sel.SelectSelectorMode.DROPDOWN)
+            ),
+            vol.Optional(K_SOORTEN, default=list(STANDAARD_SOORTEN if soorten is None else soorten)): sel.SelectSelector(
+                sel.SelectSelectorConfig(options=list(SOORTEN), multiple=True, translation_key="melding_soorten",
+                                         mode=sel.SelectSelectorMode.LIST)
+            ),
+            vol.Required(K_BATTERIJ_GRENS, default=float(w.get(K_BATTERIJ_GRENS, STANDAARD_BATTERIJ_GRENS))):
+                _getal(5, 50, 5, "%"),
+            vol.Required(K_OFFLINE_MIN, default=float(w.get(K_OFFLINE_MIN, STANDAARD_OFFLINE_MIN))):
+                _getal(1, 60, 1, "min"),
+            vol.Optional(K_CONTROLLER_MELDING, description=_voorstel(w.get(K_CONTROLLER_MELDING))): _entiteit("sensor"),
+            vol.Optional(K_MELDING_ACTIEF, description=_voorstel(w.get(K_MELDING_ACTIEF))): _entiteit("binary_sensor"),
+            vol.Optional(K_ONDERHOUD_BEZIG, description=_voorstel(w.get(K_ONDERHOUD_BEZIG))): _entiteit("binary_sensor"),
+            vol.Optional(K_BEVESTIGEN, description=_voorstel(w.get(K_BEVESTIGEN))): _entiteit("button"),
+        }
+    )
+
+
+def schema_speakers(w: dict[str, Any]) -> vol.Schema:
+    velden: dict[Any, Any] = {
+        vol.Optional(K_TTS, description=_voorstel(w.get(K_TTS))): _entiteit("tts"),
+        vol.Required(K_TAAL, default=str(w.get(K_TAAL) or STANDAARD_TAAL)): sel.TextSelector(),
+        vol.Required(K_STIL_VAN, default=str(w.get(K_STIL_VAN) or STANDAARD_STIL_VAN)): sel.TimeSelector(),
+        vol.Required(K_STIL_TOT, default=str(w.get(K_STIL_TOT) or STANDAARD_STIL_TOT)): sel.TimeSelector(),
+    }
+    for n in range(1, SPEAKERS + 1):
+        velden[vol.Optional(k_speaker(n), description=_voorstel(w.get(k_speaker(n))))] = _entiteit("media_player")
+        velden[vol.Optional(k_speaker_beweging(n), description=_voorstel(w.get(k_speaker_beweging(n))))] = _entiteit(
+            "binary_sensor", ["motion", "occupancy", "presence"]
+        )
+    return vol.Schema(velden)
+
+
+def schema_stand(stand: str, stand_woonkamer: str, stand_meldingen: str) -> vol.Schema:
     def keuze() -> sel.SelectSelector:
         return sel.SelectSelector(
             sel.SelectSelectorConfig(options=list(STANDEN), translation_key="stand", mode=sel.SelectSelectorMode.LIST)
@@ -249,6 +330,7 @@ def schema_stand(stand: str, stand_woonkamer: str) -> vol.Schema:
         {
             vol.Required(K_STAND, default=stand): keuze(),
             vol.Required(K_STAND_WOONKAMER, default=stand_woonkamer): keuze(),
+            vol.Required(K_STAND_MELDINGEN, default=stand_meldingen): keuze(),
         }
     )
 
@@ -303,8 +385,35 @@ def aanwezigheid_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
         K_BEWEGINGEN: list(invoer.get(K_BEWEGINGEN) or []),
         K_BEWEGING_MIN: int(invoer[K_BEWEGING_MIN]),
         K_VAKANTIE_TEMP: float(invoer[K_VAKANTIE_TEMP]),
-        K_MELDING: str(invoer.get(K_MELDING) or "").strip().removeprefix("notify.") or None,
     }
+
+
+def meldingen_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
+    return {
+        K_MELDING: str(invoer.get(K_MELDING) or "").strip().removeprefix("notify.") or None,
+        K_SOORTEN: [s for s in invoer.get(K_SOORTEN) or [] if s in SOORTEN],
+        K_BATTERIJ_GRENS: int(invoer[K_BATTERIJ_GRENS]),
+        K_OFFLINE_MIN: int(invoer[K_OFFLINE_MIN]),
+        K_CONTROLLER_MELDING: invoer.get(K_CONTROLLER_MELDING) or None,
+        K_MELDING_ACTIEF: invoer.get(K_MELDING_ACTIEF) or None,
+        K_ONDERHOUD_BEZIG: invoer.get(K_ONDERHOUD_BEZIG) or None,
+        K_BEVESTIGEN: invoer.get(K_BEVESTIGEN) or None,
+    }
+
+
+def speakers_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
+    uit: dict[str, Any] = {
+        K_TTS: invoer.get(K_TTS) or None,
+        K_TAAL: str(invoer.get(K_TAAL) or STANDAARD_TAAL).strip() or STANDAARD_TAAL,
+        K_STIL_VAN: str(invoer.get(K_STIL_VAN) or STANDAARD_STIL_VAN),
+        K_STIL_TOT: str(invoer.get(K_STIL_TOT) or STANDAARD_STIL_TOT),
+    }
+    for n in range(1, SPEAKERS + 1):
+        speaker = invoer.get(k_speaker(n)) or None
+        uit[k_speaker(n)] = speaker
+        # Een bewegingssensor zonder speaker heeft geen zin
+        uit[k_speaker_beweging(n)] = (invoer.get(k_speaker_beweging(n)) or None) if speaker else None
+    return uit
 
 
 def _plaats(nr: int, g: dict[str, Any]) -> dict[str, str]:
@@ -313,12 +422,13 @@ def _plaats(nr: int, g: dict[str, Any]) -> dict[str, str]:
 
 # ---------------------------------------------------------------- wizard
 class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Wizard: controller, zes groepen, aanwezigheid, stand."""
+    """Wizard: controller, zes groepen, aanwezigheid, meldingen, speakers, stand."""
 
     VERSION = 1
     # 2: verwijzingen als vaste nummers uit het entiteitenregister (0.1.1)
     # 3: woonkamer naar de UVR (0.2.0)
-    MINOR_VERSION = 3
+    # 4: meldingen (0.3.0)
+    MINOR_VERSION = 4
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {K_GROEPEN: []}
@@ -380,20 +490,38 @@ class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_aanwezigheid(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             self._data.update(aanwezigheid_uit_invoer(user_input))
-            return await self.async_step_stand()
+            return await self.async_step_meldingen()
         return self.async_show_form(
             step_id="aanwezigheid", data_schema=schema_aanwezigheid(self.hass, voorstel_aanwezigheid(self.hass)),
             last_step=False,
         )
 
+    async def async_step_meldingen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            self._data.update(meldingen_uit_invoer(user_input))
+            return await self.async_step_speakers()
+        return self.async_show_form(
+            step_id="meldingen", data_schema=schema_meldingen(self.hass, voorstel_meldingen(self.hass)),
+            last_step=False,
+        )
+
+    async def async_step_speakers(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            self._data.update(speakers_uit_invoer(user_input))
+            return await self.async_step_stand()
+        return self.async_show_form(
+            step_id="speakers", data_schema=schema_speakers(voorstel_speakers(self.hass)), last_step=False
+        )
+
     async def async_step_stand(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            for sleutel in (K_STAND, K_STAND_WOONKAMER):
+            for sleutel in (K_STAND, K_STAND_WOONKAMER, K_STAND_MELDINGEN):
                 stand = user_input.get(sleutel)
                 self._data[sleutel] = stand if stand in STANDEN else STAND_MEEKIJKEN
             return self.async_create_entry(title="Warmtepomp", data=cfg_naar_vast(self.hass, self._data))
         return self.async_show_form(
-            step_id="stand", data_schema=schema_stand(STAND_MEEKIJKEN, STAND_MEEKIJKEN), last_step=True
+            step_id="stand", data_schema=schema_stand(STAND_MEEKIJKEN, STAND_MEEKIJKEN, STAND_MEEKIJKEN),
+            last_step=True,
         )
 
 
@@ -420,6 +548,8 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
             uit = "" if g.get(G_REGELEN) else " (geen regeling)"
             opties.append(sel.SelectOptionDict(value=f"groep_{nr}", label=f"Groep {nr}: {naam}{uit}"))
         opties.append(sel.SelectOptionDict(value="aanwezigheid", label="Aanwezigheid en vakantie"))
+        opties.append(sel.SelectOptionDict(value="meldingen", label="Meldingen"))
+        opties.append(sel.SelectOptionDict(value="speakers", label="Speakers en stille uren"))
         schema = vol.Schema(
             {vol.Required(ONDERDEEL): sel.SelectSelector(sel.SelectSelectorConfig(options=opties, mode=sel.SelectSelectorMode.LIST))}
         )
@@ -481,3 +611,17 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
             cfg.update(aanwezigheid_uit_invoer(user_input))
             return self._opslaan(cfg)
         return self.async_show_form(step_id="aanwezigheid", data_schema=schema_aanwezigheid(self.hass, cfg))
+
+    async def async_step_meldingen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        cfg = self._cfg()
+        if user_input is not None:
+            cfg.update(meldingen_uit_invoer(user_input))
+            return self._opslaan(cfg)
+        return self.async_show_form(step_id="meldingen", data_schema=schema_meldingen(self.hass, cfg))
+
+    async def async_step_speakers(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        cfg = self._cfg()
+        if user_input is not None:
+            cfg.update(speakers_uit_invoer(user_input))
+            return self._opslaan(cfg)
+        return self.async_show_form(step_id="speakers", data_schema=schema_speakers(cfg))

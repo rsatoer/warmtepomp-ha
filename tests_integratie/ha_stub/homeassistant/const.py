@@ -7,6 +7,7 @@ class Platform(StrEnum):
     SENSOR = "sensor"
     SELECT = "select"
     NUMBER = "number"
+    BUTTON = "button"
 
 
 class EntityCategory(StrEnum):

@@ -15,6 +15,11 @@ class RegistryEntry:
     entity_id: str
     platform: str
     unique_id: str
+    device_id: str | None = None
+
+    @property
+    def domain(self):
+        return self.entity_id.split(".")[0]
 
 
 class _Entries(dict):
@@ -27,8 +32,8 @@ class Register:
         self.hass = hass
         self.entities = _Entries()
 
-    def async_get_or_create(self, domain, platform, unique_id, entity_id):
-        e = RegistryEntry(uuid.uuid4().hex, entity_id, platform, unique_id)
+    def async_get_or_create(self, domain, platform, unique_id, entity_id, device_id=None):
+        e = RegistryEntry(uuid.uuid4().hex, entity_id, platform, unique_id, device_id)
         self.entities[entity_id] = e
         self.hass.bus.async_fire(EVENT_ENTITY_REGISTRY_UPDATED, {"action": "create", "entity_id": entity_id})
         return e
@@ -65,3 +70,7 @@ def async_resolve_entity_id(registry, entity_id_or_uuid):
         return entity_id_or_uuid
     e = registry.entities.get_entry(entity_id_or_uuid)
     return e.entity_id if e is not None else None
+
+
+def async_entries_for_device(registry, device_id, include_disabled_entities=False):
+    return [e for e in registry.entities.values() if e.device_id == device_id]

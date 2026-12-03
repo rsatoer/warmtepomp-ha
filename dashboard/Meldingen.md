@@ -1,0 +1,117 @@
+# Integratie Warmtepomp: meldingen (I3a)
+
+Vanaf versie 0.3.0 kan de integratie de meldingen versturen. Nu doen de automatisering **Warmtepomp meldingen** en het script **Melding warmtepomp** dat. De integratie doet hetzelfde, en meer:
+
+- kamermeldingen: sensor weg, batterij bijna leeg, vocht te hoog;
+- speakers die pas iets zeggen als er iemand is.
+
+## Welke meldingen
+
+| Soort | Wanneer | Telefoon | Home Assistant | Speakers |
+| --- | --- | --- | --- | --- |
+| Storing (controller) | Hoge druk, Lage druk en de andere storingen, met wat je kunt doen | ✓ met voorrang | ✓ | ✓ |
+| C.M.I. onbereikbaar | De controller hoort de C.M.I. niet | ✓ | ✓ | ✓ |
+| Controller offline | Home Assistant hoort de controller 5 minuten niet (instelbaar) | ✓ | ✓ | ✓ |
+| Onderhoud, filter 1 en 2 | Onderhoud te laat, filter schoonmaken | ✓ | ✓ | – |
+| P1-meter onbereikbaar | | – | ✓ | – |
+| Opgelost / weer online | De melding is weg | ✓ | melding verdwijnt | – |
+| Sensor weg | Een klimaatsensor 15 minuten onbereikbaar, of 6 uur niets gemeld | ✓ | ✓ | – |
+| Batterij bijna leeg | De batterij van een klimaatsensor onder 15 % (instelbaar); weer goed boven 25 % | ✓ | ✓ | – |
+| Klep reageert niet | Van de controller, pas met stelmotoren | ✓ | ✓ | – |
+| Vocht te hoog | Een half uur boven de vochtgrens van de kamer; weer normaal 5 % eronder | ✓ | ✓ | – |
+| Te koud | 3 uur lang 1,5 graad onder het doel. **Staat standaard uit** | ✓ | ✓ | – |
+| Vakantie | Vakantie aan of uit | ✓ | ✓ | – |
+
+- Elke soort kun je aan- of uitzetten bij **Configureren > Meldingen > Welke meldingen**.
+- Woonkamer en keuken hebben dezelfde sensor, en krijgen dus samen één melding ("sensor Woonkamer en Keuken weg").
+- De batterij zoekt de integratie zelf: de batterijsensor van hetzelfde apparaat als de klimaatsensor.
+
+## Speakers: pas als er iemand is
+
+Een speaker spreekt een storing alleen uit als er iemand bij is, en nooit in de stille uren (standaard 22:00 tot 07:30).
+
+| Situatie | Wat de speaker doet |
+| --- | --- |
+| Overdag, beweging in de kamer van de speaker | Meteen uitspreken |
+| Overdag, geen beweging (ook 's avonds als jullie thuis zijn) | Wachten tot de bewegingssensor van die kamer iets ziet |
+| Speaker zonder eigen bewegingssensor | Wachten op beweging ergens in huis |
+| Storing in de nacht | Wachten tot na 07:30 én beweging (als jullie opstaan) |
+| Opgelost of bevestigd voordat iemand er is | Niets zeggen |
+| Onderhoudsklus bezig op de controller | Stil |
+| Home Assistant herstart | Wat nog wacht, blijft wachten |
+
+Elke speaker zegt een melding één keer. De knop **Meldingen: bevestigen** laat alles wat nog wacht vervallen, en drukt ook *Melding bevestigen* van de controller in (buzzer stil). Bevestig je op de controllerwebsite of met de knop op de controller zelf, dan ziet Home Assistant dat niet. Druk dan ook even op Meldingen: bevestigen.
+
+## Instellen
+
+**Instellingen > Apparaten en diensten > Warmtepomp > tandwieltje.**
+
+| Onderdeel | Wat je kiest |
+| --- | --- |
+| **Meldingen** | Telefoon (de meldingsdienst, bijv. `mobile_app_...`). Welke meldingen. Batterijgrens. Na hoeveel minuten de controller offline is. De vier entiteiten van de controller (worden zelf gevonden). |
+| **Speakers en stille uren** | Spraakdienst (bijv. `tts.google_translate_en_com`) en taal `nl`. Stil vanaf en tot. Tot vier speakers, elk met de bewegingssensor van die kamer. |
+
+Voorstel voor de speakers (niet die van Flinn):
+
+| Speaker | Bewegingssensor |
+| --- | --- |
+| Woonkamer | Beweging woonkamer |
+| Slaapkamer | Leeg (dan telt beweging ergens in huis), of een sensor in de slaapkamer als je die hebt |
+| Hobbykamer | Beweging hobbykamer |
+
+Nieuwe telefoon? Kies hem bij Meldingen. Staat er een telefoon die niet meer bestaat, dan zie je een waarschuwing bij Reparaties.
+
+## Stand Meldingen
+
+Keuzelijst **Meldingen: stand** bij het apparaat *Warmtepomp*.
+
+| Stand | Meldingen van de controller | Kamers en vakantie |
+| --- | --- | --- |
+| Uit | Niets | Niets |
+| **Meekijken** | Alleen in de sensor *Meldingen: laatste*; de oude automatisering verstuurt ze | Wel versturen (de oude automatisering kent die niet) |
+| Regelen | Versturen, met de speakers | Versturen |
+
+## Entiteiten (bij het apparaat Warmtepomp)
+
+| Entiteit | Wat |
+| --- | --- |
+| **Meldingen: stand** | Uit, Meekijken, Regelen |
+| **Meldingen: laatste** | De titel van de laatste melding. Attributen: tekst, soort, tijd, *verstuurd* (dashboard, telefoon, speakers of "alleen getoond"), *wachtend* (wat de speakers nog moeten zeggen) en *stille uren nu* |
+| **Meldingen: test** | Meteen een testmelding naar Home Assistant, je telefoon en alle speakers (ook in de stille uren, je drukt er zelf op) |
+| **Meldingen: bevestigen** | Wat nog wacht vervalt; de buzzer van de controller gaat uit |
+
+Het dashboardbestand (`Kamers.md`) krijgt een kaart **Meldingen** met deze vier.
+
+## Waarschuwingen (Reparaties)
+
+| Waarschuwing | Wanneer |
+| --- | --- |
+| Oude meldingen staan nog aan | Meldingen op Regelen, en *Warmtepomp meldingen* staat nog aan (dan krijg je alles dubbel) |
+| Niemand verstuurt de meldingen | Meldingen op Uit of Meekijken, en *Warmtepomp meldingen* staat uit |
+| Telefoon niet gevonden | De gekozen meldingsdienst bestaat niet (meer) |
+
+## Overstappen
+
+### 1. Bijwerken en instellen
+
+1. Werk de integratie bij naar **0.3.0** (Marketplace) en herstart Home Assistant. De integratie zoekt zelf de entiteiten van de controller. Meldingen gaat op **Meekijken**. Je telefoon blijft.
+2. **Configureren > Speakers en stille uren**: kies de spraakdienst, de speakers en hun bewegingssensoren (zie het voorstel hierboven).
+3. **Configureren > Meldingen**: kijk of de telefoon en de vier controller-entiteiten kloppen.
+4. Druk op **Meldingen: test**. Je hoort de speakers, je krijgt een bericht op je telefoon en een melding in Home Assistant.
+
+Let op: in Meekijken gaan kamer- en vakantiemeldingen al naar je telefoon. Is er nu al een batterij bijna leeg, dan krijg je dat meteen.
+
+### 2. Een paar dagen meekijken
+
+Komt er een melding van de controller, dan verstuurt de oude automatisering hem zoals altijd. In **Meldingen: laatste** zie je dezelfde melding met *alleen getoond (Meekijken)*.
+
+### 3. Overschakelen
+
+1. Zet de automatisering **Warmtepomp meldingen** uit: Instellingen > Automatiseringen en scènes. Niet verwijderen.
+2. Zet **Meldingen: stand** op **Regelen**.
+
+Het script *Melding warmtepomp* wordt dan niet meer gebruikt. Laat het staan tot alles goed werkt.
+
+### Terug
+
+Zet *Warmtepomp meldingen* weer aan en Meldingen op **Meekijken**.

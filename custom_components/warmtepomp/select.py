@@ -1,4 +1,4 @@
-"""De stand van de onderdelen Kamers en Woonkamer: Uit, Meekijken of Regelen."""
+"""De stand van de onderdelen Kamers, Woonkamer en Meldingen: Uit, Meekijken of Regelen."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from . import WarmtepompConfigEntry
 from .const import STANDEN
 from .entiteit import apparaat_integratie
 from .kamers import KamerRegeling
+from .meldingen import Meldingen
 
 
 async def async_setup_entry(
@@ -21,6 +22,7 @@ async def async_setup_entry(
     async_add_entities([
         StandKamers(entry.runtime_data, entry.entry_id),
         StandWoonkamer(entry.runtime_data, entry.entry_id),
+        StandMeldingen(entry.runtime_data.meldingen, entry.entry_id),
     ])
 
 
@@ -97,4 +99,41 @@ class StandWoonkamer(RestoreEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         self.regeling.zet_stand_woonkamer(option)
         self._attr_current_option = self.regeling.stand_woonkamer
+        self.async_write_ha_state()
+
+
+class StandMeldingen(RestoreEntity, SelectEntity):
+    """Uit: geen meldingen. Meekijken: wat van de controller komt alleen tonen
+    (de oude automatisering verstuurt het), kamers en vakantie wel versturen.
+    Regelen: alles versturen; de oude automatisering hoort dan uit te staan."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "stand_meldingen"
+    _attr_options = list(STANDEN)
+    _attr_icon = "mdi:bell-cog-outline"
+
+    def __init__(self, meldingen: Meldingen, entry_id: str) -> None:
+        self.meldingen = meldingen
+        self._attr_unique_id = f"{entry_id}_stand_meldingen"
+        self._attr_device_info = apparaat_integratie(entry_id)
+        self._attr_current_option = meldingen.stand
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        vorige = await self.async_get_last_state()
+        if vorige is not None and vorige.state in STANDEN:
+            self.meldingen.zet_stand(vorige.state)
+        self._attr_current_option = self.meldingen.stand
+        self.async_on_remove(self.meldingen.luister(self._bijwerken))
+
+    @callback
+    def _bijwerken(self) -> None:
+        if self._attr_current_option != self.meldingen.stand:
+            self._attr_current_option = self.meldingen.stand
+            self.async_write_ha_state()
+
+    async def async_select_option(self, option: str) -> None:
+        self.meldingen.zet_stand(option)
+        self._attr_current_option = self.meldingen.stand
         self.async_write_ha_state()

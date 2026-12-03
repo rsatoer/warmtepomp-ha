@@ -1,4 +1,7 @@
-"""Per kamer: het dauwpunt en het doel met de reden. Woonkamer: wat naar de UVR gaat."""
+"""Per kamer: het dauwpunt en het doel met de reden. Woonkamer: wat naar de UVR gaat.
+
+Meldingen: de laatste melding, met wat er nog wacht op de speakers.
+"""
 
 from __future__ import annotations
 
@@ -14,6 +17,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import WarmtepompConfigEntry
 from .entiteit import KamerEntiteit, apparaat_integratie
 from .kamers import KamerRegeling
+from .meldingen import Meldingen
 
 
 async def async_setup_entry(
@@ -29,6 +33,7 @@ async def async_setup_entry(
         if k.regelt:
             nieuw.append(Doel(regeling, entry.entry_id, k.nr))
     nieuw.append(NaarDeUVR(regeling, entry.entry_id))
+    nieuw.append(LaatsteMelding(regeling.meldingen, entry.entry_id))
     async_add_entities(nieuw)
 
 
@@ -119,4 +124,53 @@ class NaarDeUVR(SensorEntity):
             "nu_op_de_controller": r.uvr_nu,
             "gelijk": gelijk,
             "fout": r.sturen.fout,
+        }
+
+
+class LaatsteMelding(SensorEntity):
+    """De laatste melding: titel als waarde, de rest als attributen.
+
+    Met wachtend: wat de speakers nog moeten zeggen zodra er iemand is.
+    """
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "laatste_melding"
+    _attr_icon = "mdi:bell-outline"
+
+    def __init__(self, meldingen: Meldingen, entry_id: str) -> None:
+        self.meldingen = meldingen
+        self._attr_unique_id = f"{entry_id}_laatste_melding"
+        self._attr_device_info = apparaat_integratie(entry_id)
+        self._ververs()
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.meldingen.luister(self._bijwerken))
+
+    @callback
+    def _bijwerken(self) -> None:
+        self._ververs()
+        self.async_write_ha_state()
+
+    @callback
+    def _ververs(self) -> None:
+        m = self.meldingen
+        laatste = m.laatste or {}
+        titel = laatste.get("titel")
+        self._attr_native_value = titel[:255] if titel else None
+        plekken = m.speaker_slots()
+        wachtend = [
+            f"{w['titel']} ({', '.join(plekken[n][0] for n in w['speakers'] if n in plekken)})"
+            for w in m.wachtrij
+        ]
+        self._attr_extra_state_attributes = {
+            "tekst": laatste.get("tekst"),
+            "soort": laatste.get("soort"),
+            "niveau": laatste.get("niveau"),
+            "tijd": laatste.get("tijd"),
+            "verstuurd": laatste.get("verstuurd"),
+            "wachtend": wachtend,
+            "stille_uren_nu": m.stil_nu(),
+            "stand": m.stand,
         }

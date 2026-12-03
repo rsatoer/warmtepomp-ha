@@ -11,7 +11,8 @@ Eén integratie die stap voor stap de blueprints, packages en helpers vervangt.
 | --- | --- | --- | --- |
 | I1 | 0.1 | Kamers: thermostaat per kamer met weekschema, toeslag en vakantie; de kamers naar de controller | `dashboard/Kamers.md` |
 | I2 | 0.2 | Woonkamer naar de UVR; vervangt de blueprints woonkamer en thermostaat (na overstappen). 0.2.1: vakantie op elke thermostaat met melding, eigen logo | `dashboard/Woonkamer.md` |
-| I3 | later | Boiler, energie en meldingen | |
+| I3a | 0.3 | Meldingen: controller, kamers (sensor weg, batterij, vocht) en vakantie; speakers pas bij beweging; vervangt de blueprint meldingen en het script (na overstappen) | `dashboard/Meldingen.md` |
+| I3b | later | Boiler en energiecontract, met de controller-update C11 (boiler als buffer) | |
 
 Installeren via **Instellingen > Marketplace > Add from link** met `rsatoer/warmtepomp-ha`.
 

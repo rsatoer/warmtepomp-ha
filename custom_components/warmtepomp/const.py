@@ -104,3 +104,54 @@ ZOEKWOORDEN: list[list[str]] = [
 
 # Het dashboardbestand in de map /config
 DASHBOARD_BESTAND = "warmtepomp_kamers.yaml"
+
+# Meldingen (fase I3a)
+K_STAND_MELDINGEN = "stand_meldingen"
+K_SOORTEN = "melding_soorten"
+K_BATTERIJ_GRENS = "batterij_grens"
+K_OFFLINE_MIN = "offline_minuten"
+# Entiteiten van de controller
+K_CONTROLLER_MELDING = "controller_melding"  # tekstsensor Melding
+K_MELDING_ACTIEF = "melding_actief"  # binaire sensor, ook om offline te zien
+K_ONDERHOUD_BEZIG = "onderhoud_bezig"  # tijdens een onderhoudsklus geen speakers
+K_BEVESTIGEN = "bevestigen"  # knop Melding bevestigen
+# Speakers
+K_TTS = "tts"
+K_TAAL = "taal"
+K_STIL_VAN = "stil_van"
+K_STIL_TOT = "stil_tot"
+SPEAKERS = 4
+
+
+def k_speaker(n: int) -> str:
+    return f"speaker_{n}"
+
+
+def k_speaker_beweging(n: int) -> str:
+    return f"speaker_{n}_beweging"
+
+
+SOORT_CONTROLLER = "controller"  # storingen, C.M.I., onderhoud, filters, offline
+SOORT_KAMER_SENSOR = "kamer_sensor"  # sensor weg, batterij leeg, klep reageert niet
+SOORT_KAMER_VOCHT = "kamer_vocht"
+SOORT_KAMER_KOUD = "kamer_koud"
+SOORT_VAKANTIE = "vakantie"
+SOORT_TEST = "test"
+SOORTEN = [SOORT_CONTROLLER, SOORT_KAMER_SENSOR, SOORT_KAMER_VOCHT, SOORT_KAMER_KOUD, SOORT_VAKANTIE]
+STANDAARD_SOORTEN = [SOORT_CONTROLLER, SOORT_KAMER_SENSOR, SOORT_KAMER_VOCHT, SOORT_VAKANTIE]
+
+STANDAARD_BATTERIJ_GRENS = 15
+STANDAARD_OFFLINE_MIN = 5
+STANDAARD_TAAL = "nl"
+STANDAARD_STIL_VAN = "22:00:00"
+STANDAARD_STIL_TOT = "07:30:00"
+# Pas melden als het zo lang duurt (een Zigbee-sensor kan even haperen)
+SENSOR_WEG_NA = timedelta(minutes=15)
+VOCHT_DUUR = timedelta(minutes=30)  # gelijk aan de controller (vocht_duur)
+VOCHT_TERUG = 5.0  # procent onder de grens is het weer goed
+BATTERIJ_TERUG = 10  # procent boven de grens is de batterij weer goed
+TE_KOUD_MARGE = 1.5  # graden onder het doel
+TE_KOUD_TERUG = 0.5
+TE_KOUD_DUUR = timedelta(hours=3)  # de vloer warmt traag op na de nacht
+# De automatisering die I3a vervangt (bestandsnaam van de blueprint)
+OUDE_MELDINGEN = ("warmtepomp_meldingen.yaml",)
