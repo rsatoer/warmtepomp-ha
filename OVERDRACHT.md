@@ -57,6 +57,7 @@ Eén integratie in deze repository (via HACS), die de blueprints, packages en he
 | I3a | Meldingen (vervangt de blueprint meldingen en het script melding versturen) |
 | C11 | Controller: boiler als buffer (stopregel bij afname van het net, gemeten vermogen) |
 | I3b | Boiler en energiecontract (vervangt de blueprint boiler en de packages energiecontract en boiler); daarna de oude automatiseringen weg |
+| P1 | Eigen pagina **Warmtepomp** in de zijbalk (via de integratie, `panel_custom`): overzicht en alle instellingen op één plek, in de stijl van de controllerwebsite. Na I3b. |
 
 Per onderdeel een stand Uit, Meekijken of Regelen. Oude automatiseringen kun je uitzetten (niet verwijderen) om terug te kunnen.
 
@@ -85,6 +86,7 @@ Gemaakte keuzes I3 (interview 3 december 2026):
   - Opties, standaard uit: boilerkaart op het dashboard, laadlogboek (laatste 20), opruimhulp (Reparaties: wat aan oude automatiseringen, helpers en packages weg kan).
   - Melding boilerplan elke dag, standaard aan (handig in het begin, later uit te zetten).
 - Panelen terugregelen (SMA beperken als de boiler vol is): later, niet in I3.
+- Gekozen 4 december 2026: geen app (add-on), de integratie blijft. Wel later een eigen pagina in de zijbalk (P1), na I3b, zodat de instellingen dan vaststaan.
 
 ## Testen
 
