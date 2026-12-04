@@ -37,9 +37,9 @@ int main(){
   assert(inlog("Laadvermogen gemeten: 4.0 kW")); assert(std::fabs(c.laad_w()-3650.0f)<1.0f);
   printf("1b. laadvermogen gemeten: 4,0 kW, gemiddeld 3,65 kW: ok\n");
 
-  // 2. buffer: de wasmachine gaat aan na 7 minuten laden (1,5 kW van het net)
-  p1w=1500; loop(11*60000); assert(zon()); printf("2a. 13 min laden, waarvan 11 min afname: nog niet stoppen (minimale looptijd 20): ok\n");
-  loop(9*60000); assert(!zon()); assert(inlog("Zonneladen gestopt: 1.5 kW van het net (boiler als buffer)"));
+  // 2. buffer: de wasmachine gaat aan na 7 minuten laden. Overschot 3,65 - 2,5 = 1,15 kW, onder 2,0
+  p1w=2500; loop(11*60000); assert(zon()); printf("2a. 13 min laden, waarvan 11 min te weinig overschot: nog niet stoppen (minimale looptijd 20): ok\n");
+  loop(9*60000); assert(!zon()); assert(inlog("(boiler als buffer)")); assert(inlog("onder 2.0 kW"));
   printf("2b. na de minimale looptijd gestopt (boiler als buffer): ok\n");
 
   // 3. wasmachine klaar, de zon is er weer: doorladen tot vol (na 10 min genoeg)
@@ -51,13 +51,15 @@ int main(){
   printf("4. korte piek van 3 min: blijft laden: ok\n");
   A=0x0600; s6=520; p1w=-3500; loop(10*60000); assert(!zon());
 
-  // 5. start pas als de zon het laden dekt: 3,65 - 0,5 = 3,15 kW nodig, 2,8 kW is te weinig
-  s6=460; klok=12*60; p1w=0; loop(65*60000); p1w=-2800; loop(15*60000); assert(!zon());
-  printf("5a. 2,8 kW teruglevering: geen start (nodig 3,15 kW): ok\n");
-  p1w=-3300; loop(11*60000); assert(zon()); printf("5b. 3,3 kW: start: ok\n");
+  // 5. starten bij 2,5 kW, een beetje van het net bijhalen mag
+  s6=460; klok=12*60; p1w=0; loop(65*60000); p1w=-2300; loop(15*60000); assert(!zon());
+  printf("5a. 2,3 kW teruglevering: geen start (grens 2,5): ok\n");
+  p1w=-2600; loop(11*60000); assert(zon()); printf("5b. 2,6 kW: start: ok\n");
+  A=LAADT; p1w=1050; loop(40*60000); assert(zon());
+  printf("5c. laden haalt 1,05 kW van het net (overschot 2,6 kW): laadt door: ok\n");
 
-  // 6. buffer uit: afname stopt niet (alleen de oude regel: zon onder 1 kW)
-  n_buf.state=0; A=LAADT; p1w=1500; loop(40*60000); assert(zon());
-  printf("6. buffer uit: 1,5 kW afname, laadt door (zoals C10): ok\n");
+  // 6. buffer uit: alleen de oude regel (overschot onder 1 kW)
+  n_buf.state=0; p1w=2500; loop(40*60000); assert(zon());
+  printf("6. buffer uit: overschot 1,15 kW, laadt door (zoals C10): ok\n");
   printf("ALLES OK\n");
 }

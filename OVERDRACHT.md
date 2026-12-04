@@ -82,6 +82,7 @@ Gemaakte keuzes I3 (interview 3 december 2026):
   - Geen instelling Salderen: de planning blijft zoals nu. In plaats daarvan **boiler als buffer**: zonneladen op de P1-meter (de controller doet dat al: start bij 2,5 kW teruglevering na 10 min, boiler onder 48 °C) stopt voortaan als er 5 min meer dan 0,5 kW van het net komt, pas na minstens 20 min draaien (compressor); daarna weer laden bij genoeg zon tot vol. Het vermogen van de warmtepomp wordt gemeten met de P1-meter (nu vast 3,5 kW). Dat moet in de controller (C11), zodat het ook zonder HA werkt. Verwachting: ongeveer 1,5 kWh stroom per dag buffer.
   - In de winter komt er weinig zon: de verwachting van Forecast.Solar beslist, geen vaste maandregel.
   - Negatieve prijs (alleen Dynamisch): extra laden.
+  - Wat is het goedkoopst: zon met een beetje bijhalen, 's nachts, of een negatieve of heel lage prijs. De integratie rekent het elke dag uit (prijzen en zonverwachting) en zet `zon_start_kw` op de controller hoger of lager. Vuistregel: zon wint als het deel eigen zon groter is dan (dagprijs − nachtprijs) / (dagprijs − terugleverwaarde).
   - Opties, standaard uit: boilerkaart op het dashboard, laadlogboek (laatste 20), opruimhulp (Reparaties: wat aan oude automatiseringen, helpers en packages weg kan).
   - Melding boilerplan elke dag, standaard aan (handig in het begin, later uit te zetten).
 - Panelen terugregelen (SMA beperken als de boiler vol is): later, niet in I3.
@@ -107,7 +108,6 @@ Gemaakte keuzes I3 (interview 3 december 2026):
 
 ## Controller C11 (gebouwd 4 december 2026)
 
-- Boiler als buffer (instelling `buffer`, standaard aan, website Basis > Boiler laden): zonneladen stopt als het huis tijdens het laden `buffer_stop_min` (5) minuten meer dan `buffer_stop_kw` (0,5 kW) van het net haalt, maar pas na `buffer_min_loop` (20) minuten laden. Daarna laadt hij door tot vol als er weer 10 minuten genoeg zon is (de bestaande regel na een onderbreking).
-- Starten met de buffer aan: pas als de teruglevering het laden dekt, dus minstens het laadvermogen min `buffer_stop_kw` (bij 3,5 kW: 3,0 kW), en minstens `zon_start_kw`. Zonder deze regel zou hij bij 2,5 kW starten, 1 kW van het net halen en na 25 minuten weer stoppen.
+- Boiler als buffer (instelling `buffer`, standaard aan, website Basis > Boiler laden). Het **overschot** is de teruglevering plus het laadvermogen: de zonnestroom die er voor de boiler is. Starten blijft bij `zon_start_kw` (2,5 kW); het verschil met het laadvermogen komt van het net, en dat mag (keuze Robert: na salderen goedkoper dan 's nachts laden). Zakt het overschot `buffer_stop_min` (5) minuten onder `zon_start_kw` min `buffer_stop_kw` (marge 0,5, dus 2,0 kW), dan stopt hij, maar pas na `buffer_min_loop` (20) minuten laden. Daarna laadt hij door tot vol als er weer 10 minuten genoeg zon is. Buffer uit: zoals C10 (stop als het overschot 5 min onder `zon_stop_kw` zakt).
 - Laadvermogen: de controller meet het zelf met de P1-meter (P1 vlak voor het laden en na 5 minuten laden; tussen 1 en 6 kW; gemiddeld met 30 % nieuw). Begint na een herstart weer op 3,5 kW. Sensor *Laadvermogen boiler (gemeten)*; in de status als `boil.lw`.
 - Test: `tests/test_c11.cpp`.

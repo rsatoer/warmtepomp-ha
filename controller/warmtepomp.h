@@ -67,11 +67,12 @@
 //          met alleen veilige pinnen per chip en nooit een pin dubbel.
 //          Relaisbord: aan bij hoog of laag. Voorbereid voor de ESP32-S3:
 //          de kleur voor een RGB-led (led_rgb()).
-// Stap C11: boiler als buffer. Zonneladen stopt als het huis tijdens het laden
-// buffer_stop_min minuten meer dan buffer_stop_kw van het net haalt, maar pas
-// na buffer_min_loop minuten laden. Starten pas als de teruglevering het laden
-// dekt (laadvermogen min buffer_stop_kw, minstens zon_start_kw). Het
-// laadvermogen meet de controller zelf met de P1-meter (start 3,5 kW).
+// Stap C11: boiler als buffer. Het overschot is de teruglevering plus het
+// laadvermogen: de zonnestroom die er voor de boiler is. Starten bij
+// zon_start_kw (een beetje van het net bijhalen mag). Zakt het overschot
+// buffer_stop_min minuten onder zon_start_kw min buffer_stop_kw (de marge),
+// dan stopt hij, maar pas na buffer_min_loop minuten laden. Het laadvermogen
+// meet de controller zelf met de P1-meter (start 3,5 kW).
 // Stap C10: regelen per kamer. De integratie (of een test vanuit HA) stuurt
 //          met de actie "kamers" per groep: temperatuur, vocht, doel, stand
 //          (0 = geen kamer, 1 = regelen, 2 = uit), bodem, vochtgrens en naam.
@@ -2307,14 +2308,6 @@ class Core {
     laad_w_ = 0.7f * laad_w_ + 0.3f * d;
     log('b', "Laadvermogen gemeten: %.1f kW, gemiddeld nu %.1f kW", d / 1000.0f, laad_w_ / 1000.0f);
   }
-  // C11: boiler als buffer. Start pas als de teruglevering het laden (bijna)
-  // dekt: minstens het laadvermogen min de stopgrens.
-  float zon_start_w_() const {
-    float w = num("zon_start_kw", 2.5f) * 1000.0f;
-    if (num("buffer", 1) >= 0.5f)
-      w = std::fmax(w, laad_w_ - num("buffer_stop_kw", 0.5f) * 1000.0f);
-    return w;
-  }
   bool zon_tick_(uint32_t nu) {
     bool p1 = p1_bereikbaar() && !std::isnan(p1_w_);
     meet_laadvermogen_(nu, p1);
@@ -2326,7 +2319,7 @@ class Core {
       if (zon_onderbroken_ && (s6 >= BOILER_VOL || klok_min_ < zon_onderbroken_min_))
         zon_onderbroken_ = false;  // vol, of een nieuwe dag
       float onder = zon_onderbroken_ ? BOILER_VOL : num("zon_onder", 48.0f);
-      bool genoeg = boiler_regie_nu_ && p1 && terug >= zon_start_w_() && s6 < onder &&
+      bool genoeg = boiler_regie_nu_ && p1 && terug >= num("zon_start_kw", 2.5f) * 1000.0f && s6 < onder &&
                     !laad_klaar_blok_(nu);
       if (!genoeg) {
         zon_sinds_ms_ = 0;
@@ -2360,10 +2353,11 @@ class Core {
     }
     bool laadt = uvr_a(3) && uvr_a(6);
     float zon = terug + (laadt ? laad_w_ : 0.0f);
-    // C11: boiler als buffer. Haalt het huis tijdens het laden te lang stroom van
-    // het net (de wasmachine gaat aan), dan stopt hij; pas na de minimale looptijd
-    // (compressor). Is er daarna weer genoeg zon, dan laadt hij door tot vol.
-    if (p1 && num("buffer", 1) >= 0.5f && p1_w_ > num("buffer_stop_kw", 0.5f) * 1000.0f) {
+    // C11: boiler als buffer. Zakt het overschot te ver onder de startgrens (de
+    // wasmachine gaat aan, of de zon zakt), dan stopt hij; pas na de minimale
+    // looptijd (compressor). Is er daarna weer genoeg zon, dan laadt hij door tot vol.
+    float buf_grens = (num("zon_start_kw", 2.5f) - num("buffer_stop_kw", 0.5f)) * 1000.0f;
+    if (p1 && num("buffer", 1) >= 0.5f && zon < buf_grens) {
       if (buf_hoog_ms_ == 0)
         buf_hoog_ms_ = merk_(nu);
       if (nu - buf_hoog_ms_ >= num("buffer_stop_min", 5) * 60000.0f &&
@@ -2375,7 +2369,8 @@ class Core {
           zon_onderbroken_ = true;
           zon_onderbroken_min_ = klok_min_;
         }
-        log('b', "Zonneladen gestopt: %.1f kW van het net (boiler als buffer)", p1_w_ / 1000.0f);
+        log('b', "Zonneladen gestopt: overschot %.1f kW, onder %.1f kW (boiler als buffer)", zon / 1000.0f,
+            buf_grens / 1000.0f);
         return false;
       }
     } else {

@@ -812,7 +812,7 @@ number:
     step: 1
     mode: box
   - platform: template
-    name: "Buffer: stop bij afname boven"
+    name: "Buffer: marge onder de startgrens"
     id: buffer_stop_kw
     entity_category: config
     optimistic: true
