@@ -12,7 +12,11 @@
           "gemeten": "Gemeten temperatuur woonkamer (controller)",
           "gewenst": "Gewenste temperatuur woonkamer (controller)",
           "verwarmen": "Verwarmen toegestaan (controller)",
-          "koelvraag": "Koelvraag (controller)"
+          "koelvraag": "Koelvraag (controller)",
+          "controller_melding": "Melding",
+          "melding_actief": "Melding actief",
+          "onderhoud_bezig": "Onderhoud bezig",
+          "bevestigen": "Melding bevestigen"
         },
         "data_description": {
           "dienst": "Meestal warmtepomp_esp_kamers (in Home Assistant: esphome.warmtepomp_esp_kamers).",
@@ -22,7 +26,11 @@
           "gemeten": "Hierheen gaat de temperatuur van de woonkamersensor (bij Woonkamer: Regelen).",
           "gewenst": "Hierheen gaat het doel van de woonkamer, tussen 15 en 25 °C (bij Woonkamer: Regelen).",
           "verwarmen": "Staat aan, behalve als de woonkamer op Koelen staat.",
-          "koelvraag": "Aan als de woonkamer op Koelen staat. Zet iemand hem op de controller aan of uit, dan volgt de woonkamer."
+          "koelvraag": "Aan als de woonkamer op Koelen staat. Zet iemand hem op de controller aan of uit, dan volgt de woonkamer.",
+          "controller_melding": "Voor de meldingen: de tekstsensor Melding (storingen, onderhoud, filters).",
+          "melding_actief": "Voor de meldingen: hiermee ziet de integratie of de controller offline is.",
+          "onderhoud_bezig": "Tijdens een onderhoudsklus blijven de speakers stil.",
+          "bevestigen": "De knop Meldingen: bevestigen drukt deze ook in (buzzer stil)."
         }
       },
       "groep_1": {
@@ -219,31 +227,21 @@
         }
       },
       "meldingen": {
-        "title": "Meldingen",
-        "description": "Waar en wanneer de warmtepomp iets meldt. Een melding gaat naar je telefoon en verschijnt in Home Assistant; een storing ook op de speakers (die stel je hierna in). Wat opgelost is, meldt hij ook.",
+        "title": "Meldingen: welke",
+        "description": "Een melding gaat **altijd** naar Home Assistant (de bel). Je telefoon en de speakers komen erbij als je ze instelt. Je hoeft dus niet te kiezen.\n\n| Waar de melding heen gaat | Instellen bij |\n|---|---|\n| Home Assistant (de bel) | altijd |\n| Telefoon 1 en 2 | Meldingen: telefoon |\n| Speakers (storingen, C.M.I., controller offline) | Meldingen: speakers en stille uren |\n\nHier kies je welke meldingen er zijn. Wat je uitzet, komt nergens.",
         "data": {
-          "melding": "Telefoon",
           "melding_soorten": "Welke meldingen",
           "batterij_grens": "Batterij bijna leeg onder",
-          "offline_minuten": "Controller offline na",
-          "controller_melding": "Melding (controller)",
-          "melding_actief": "Melding actief (controller)",
-          "onderhoud_bezig": "Onderhoud bezig (controller)",
-          "bevestigen": "Melding bevestigen (controller)"
+          "offline_minuten": "Controller offline na"
         },
         "data_description": {
-          "melding": "De meldingsdienst van je telefoon (zonder notify.), bijvoorbeeld mobile_app_pixel_8. Nieuwe telefoon? Kies hem hier. Leeg: alleen meldingen in Home Assistant.",
-          "melding_soorten": "Zet uit wat je niet wilt krijgen.",
+          "melding_soorten": "Zet uit wat je nergens wilt krijgen. Per telefoon kies je later nog wat erheen gaat.",
           "batterij_grens": "Van een klimaatsensor. Weer goed als hij 10 % hoger staat.",
-          "offline_minuten": "Zo lang moet de controller onbereikbaar zijn voor een melding.",
-          "controller_melding": "De tekstsensor Melding. Hiermee komen storingen, onderhoud en filters binnen.",
-          "melding_actief": "Hiermee ziet de integratie of de controller offline is.",
-          "onderhoud_bezig": "Tijdens een onderhoudsklus blijven de speakers stil.",
-          "bevestigen": "De knop Meldingen: bevestigen drukt deze ook in (buzzer stil)."
+          "offline_minuten": "Zo lang moet de controller onbereikbaar zijn voor een melding."
         }
       },
       "speakers": {
-        "title": "Speakers en stille uren",
+        "title": "Meldingen: speakers en stille uren",
         "description": "Bij een storing, C.M.I. onbereikbaar of controller offline spreekt een speaker de melding uit, maar pas als er iemand in die kamer is: als zijn bewegingssensor beweging ziet. Een speaker zonder eigen sensor wacht op beweging ergens in huis. Komt een storing in de stille uren, of is er niemand, dan wacht hij tot er beweging is (bijvoorbeeld als jullie opstaan). Is de melding opgelost of bevestigd voordat iemand er is, dan zegt hij niets.",
         "data": {
           "tts": "Spraakdienst",
@@ -269,6 +267,22 @@
           "speaker_3_beweging": "Leeg: beweging ergens in huis telt.",
           "speaker_4_beweging": "Leeg: beweging ergens in huis telt.",
           "speaker_1": "Een speaker die een storing mag uitspreken. Kies niet die van Flinn."
+        }
+      },
+      "telefoon": {
+        "title": "Meldingen: telefoon",
+        "description": "Naar welke telefoons een melding gaat, en per telefoon welke soorten. Home Assistant en de speakers krijgen hun meldingen los hiervan. Een soort die bij *Meldingen: welke* uit staat, gaat nergens heen, ook al staat hij hier aan.",
+        "data": {
+          "melding": "Telefoon 1",
+          "melding_soorten_1": "Wat naar telefoon 1",
+          "melding_2": "Telefoon 2 (optioneel)",
+          "melding_soorten_2": "Wat naar telefoon 2"
+        },
+        "data_description": {
+          "melding": "De Home Assistant-app op je telefoon (mobile_app_...). Nieuwe telefoon? Kies hem hier.",
+          "melding_soorten_1": "Het bericht 'opgelost' gaat naar dezelfde telefoons als de melding.",
+          "melding_2": "Bijvoorbeeld de telefoon van je partner. Leeg: alleen telefoon 1.",
+          "melding_soorten_2": "Alleen als er een telefoon 2 is gekozen."
         }
       }
     },
@@ -302,7 +316,11 @@
           "gemeten": "Gemeten temperatuur woonkamer (controller)",
           "gewenst": "Gewenste temperatuur woonkamer (controller)",
           "verwarmen": "Verwarmen toegestaan (controller)",
-          "koelvraag": "Koelvraag (controller)"
+          "koelvraag": "Koelvraag (controller)",
+          "controller_melding": "Melding",
+          "melding_actief": "Melding actief",
+          "onderhoud_bezig": "Onderhoud bezig",
+          "bevestigen": "Melding bevestigen"
         },
         "data_description": {
           "dienst": "Meestal warmtepomp_esp_kamers (in Home Assistant: esphome.warmtepomp_esp_kamers).",
@@ -312,7 +330,11 @@
           "gemeten": "Hierheen gaat de temperatuur van de woonkamersensor (bij Woonkamer: Regelen).",
           "gewenst": "Hierheen gaat het doel van de woonkamer, tussen 15 en 25 °C (bij Woonkamer: Regelen).",
           "verwarmen": "Staat aan, behalve als de woonkamer op Koelen staat.",
-          "koelvraag": "Aan als de woonkamer op Koelen staat. Zet iemand hem op de controller aan of uit, dan volgt de woonkamer."
+          "koelvraag": "Aan als de woonkamer op Koelen staat. Zet iemand hem op de controller aan of uit, dan volgt de woonkamer.",
+          "controller_melding": "Voor de meldingen: de tekstsensor Melding (storingen, onderhoud, filters).",
+          "melding_actief": "Voor de meldingen: hiermee ziet de integratie of de controller offline is.",
+          "onderhoud_bezig": "Tijdens een onderhoudsklus blijven de speakers stil.",
+          "bevestigen": "De knop Meldingen: bevestigen drukt deze ook in (buzzer stil)."
         }
       },
       "groep_1": {
@@ -500,31 +522,21 @@
         }
       },
       "meldingen": {
-        "title": "Meldingen",
-        "description": "Waar en wanneer de warmtepomp iets meldt. Een melding gaat naar je telefoon en verschijnt in Home Assistant; een storing ook op de speakers (die stel je hierna in). Wat opgelost is, meldt hij ook.",
+        "title": "Meldingen: welke",
+        "description": "Een melding gaat **altijd** naar Home Assistant (de bel). Je telefoon en de speakers komen erbij als je ze instelt. Je hoeft dus niet te kiezen.\n\n| Waar de melding heen gaat | Instellen bij |\n|---|---|\n| Home Assistant (de bel) | altijd |\n| Telefoon 1 en 2 | Meldingen: telefoon |\n| Speakers (storingen, C.M.I., controller offline) | Meldingen: speakers en stille uren |\n\nHier kies je welke meldingen er zijn. Wat je uitzet, komt nergens.",
         "data": {
-          "melding": "Telefoon",
           "melding_soorten": "Welke meldingen",
           "batterij_grens": "Batterij bijna leeg onder",
-          "offline_minuten": "Controller offline na",
-          "controller_melding": "Melding (controller)",
-          "melding_actief": "Melding actief (controller)",
-          "onderhoud_bezig": "Onderhoud bezig (controller)",
-          "bevestigen": "Melding bevestigen (controller)"
+          "offline_minuten": "Controller offline na"
         },
         "data_description": {
-          "melding": "De meldingsdienst van je telefoon (zonder notify.), bijvoorbeeld mobile_app_pixel_8. Nieuwe telefoon? Kies hem hier. Leeg: alleen meldingen in Home Assistant.",
-          "melding_soorten": "Zet uit wat je niet wilt krijgen.",
+          "melding_soorten": "Zet uit wat je nergens wilt krijgen. Per telefoon kies je later nog wat erheen gaat.",
           "batterij_grens": "Van een klimaatsensor. Weer goed als hij 10 % hoger staat.",
-          "offline_minuten": "Zo lang moet de controller onbereikbaar zijn voor een melding.",
-          "controller_melding": "De tekstsensor Melding. Hiermee komen storingen, onderhoud en filters binnen.",
-          "melding_actief": "Hiermee ziet de integratie of de controller offline is.",
-          "onderhoud_bezig": "Tijdens een onderhoudsklus blijven de speakers stil.",
-          "bevestigen": "De knop Meldingen: bevestigen drukt deze ook in (buzzer stil)."
+          "offline_minuten": "Zo lang moet de controller onbereikbaar zijn voor een melding."
         }
       },
       "speakers": {
-        "title": "Speakers en stille uren",
+        "title": "Meldingen: speakers en stille uren",
         "description": "Bij een storing, C.M.I. onbereikbaar of controller offline spreekt een speaker de melding uit, maar pas als er iemand in die kamer is: als zijn bewegingssensor beweging ziet. Een speaker zonder eigen sensor wacht op beweging ergens in huis. Komt een storing in de stille uren, of is er niemand, dan wacht hij tot er beweging is (bijvoorbeeld als jullie opstaan). Is de melding opgelost of bevestigd voordat iemand er is, dan zegt hij niets.",
         "data": {
           "tts": "Spraakdienst",
@@ -550,6 +562,22 @@
           "speaker_3_beweging": "Leeg: beweging ergens in huis telt.",
           "speaker_4_beweging": "Leeg: beweging ergens in huis telt.",
           "speaker_1": "Een speaker die een storing mag uitspreken. Kies niet die van Flinn."
+        }
+      },
+      "telefoon": {
+        "title": "Meldingen: telefoon",
+        "description": "Naar welke telefoons een melding gaat, en per telefoon welke soorten. Home Assistant en de speakers krijgen hun meldingen los hiervan. Een soort die bij *Meldingen: welke* uit staat, gaat nergens heen, ook al staat hij hier aan.",
+        "data": {
+          "melding": "Telefoon 1",
+          "melding_soorten_1": "Wat naar telefoon 1",
+          "melding_2": "Telefoon 2 (optioneel)",
+          "melding_soorten_2": "Wat naar telefoon 2"
+        },
+        "data_description": {
+          "melding": "De Home Assistant-app op je telefoon (mobile_app_...). Nieuwe telefoon? Kies hem hier.",
+          "melding_soorten_1": "Het bericht 'opgelost' gaat naar dezelfde telefoons als de melding.",
+          "melding_2": "Bijvoorbeeld de telefoon van je partner. Leeg: alleen telefoon 1.",
+          "melding_soorten_2": "Alleen als er een telefoon 2 is gekozen."
         }
       }
     },
@@ -687,8 +715,12 @@
       "description": "Meldingen staat op **{stand}**, en de automatisering *Warmtepomp meldingen* staat uit of bestaat niet. Dan hoor je niets bij een storing. Zet Meldingen op Regelen, of zet de automatisering weer aan."
     },
     "meldingen_telefoon_onbekend": {
-      "title": "Warmtepomp: telefoon niet gevonden",
-      "description": "De meldingen gaan naar **{dienst}**, maar die bestaat niet (meer). Nieuwe telefoon? Kies hem bij Warmtepomp > Configureren > Meldingen."
+      "title": "Warmtepomp: telefoon 1 niet gevonden",
+      "description": "De meldingen gaan naar **{dienst}** (telefoon {telefoon}), maar die bestaat niet (meer). Nieuwe telefoon? Kies hem bij Warmtepomp > Configureren > Meldingen: telefoon."
+    },
+    "meldingen_telefoon_2_onbekend": {
+      "title": "Warmtepomp: telefoon 2 niet gevonden",
+      "description": "De meldingen gaan naar **{dienst}** (telefoon {telefoon}), maar die bestaat niet (meer). Kies een andere bij Warmtepomp > Configureren > Meldingen: telefoon, of maak het veld leeg."
     }
   }
 }

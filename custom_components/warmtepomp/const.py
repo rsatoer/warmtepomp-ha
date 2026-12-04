@@ -110,6 +110,11 @@ K_STAND_MELDINGEN = "stand_meldingen"
 K_SOORTEN = "melding_soorten"
 K_BATTERIJ_GRENS = "batterij_grens"
 K_OFFLINE_MIN = "offline_minuten"
+# Telefoons (0.3.1): telefoon 1 is K_MELDING (bestond al), telefoon 2 is optioneel.
+# Per telefoon welke soorten erheen gaan; ontbreekt de lijst, dan alles.
+K_MELDING_2 = "melding_2"
+K_TELEFOON_SOORTEN = "melding_soorten_1"
+K_TELEFOON_2_SOORTEN = "melding_soorten_2"
 # Entiteiten van de controller
 K_CONTROLLER_MELDING = "controller_melding"  # tekstsensor Melding
 K_MELDING_ACTIEF = "melding_actief"  # binaire sensor, ook om offline te zien
