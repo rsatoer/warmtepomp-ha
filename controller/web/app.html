@@ -946,9 +946,13 @@ let S=null, logRegels=[], logFilter="alle", sim="live", ondRegels=[], verbinding
 const VERD_NAAM=["Bad","Slaapkamer","Hobby","Kinderkamer","Woonkamer","Keuken"];
 const BASIS=[
   {groep:"Boiler laden",uitleg:"De controller laadt de boiler op zonnestroom en, als hij 's avonds te koud is, in de nacht. Tijden in uren: 17,5 is half zes.",velden:[
-    {k:"zon_start_kw",n:"Zon: start bij teruglevering van",e:"kW",u:"Teruglevering die de P1-meter moet zien voordat het laden begint. Laden vraagt ongeveer 3,5 kW."},
+    {k:"zon_start_kw",n:"Zon: start bij teruglevering van",e:"kW",u:"Teruglevering die de P1-meter moet zien voordat het laden begint. Het laden vraagt meer (het gemeten laadvermogen); het verschil komt van het net. Na het einde van salderen is dat vaak goedkoper dan 's nachts laden."},
     {k:"zon_start_min",n:"Bij zon zo lang aaneengesloten laden",e:"min",u:"Zo lang moet de teruglevering boven de startgrens blijven voordat het laden begint."},
-    {k:"zon_stop_kw",n:"Zon: stop als de zon zakt onder",e:"kW",u:"Tijdens het laden telt de controller de 3,5 kW van het laden bij de teruglevering op. Is dat 5 minuten lager dan dit, dan stopt hij."},
+    {k:"zon_stop_kw",n:"Zon: stop als de zon zakt onder",e:"kW",u:"Tijdens het laden telt de controller het laadvermogen (zelf gemeten met de P1-meter, eerst 3,5 kW) bij de teruglevering op. Is dat 5 minuten lager dan dit, dan stopt hij."},
+    {k:"buffer",n:"Boiler als buffer",keuze:[[0,"Uit"],[1,"Aan"]],u:"Aan: de boiler vangt het overschot op (de teruglevering plus wat het laden vraagt). Zakt dat te ver onder de startgrens, bijvoorbeeld omdat de wasmachine aangaat, dan stopt hij; komt er weer genoeg zon, dan laadt hij door tot vol. Uit: zoals C10."},
+    {k:"buffer_stop_kw",n:"Buffer: marge onder de startgrens",e:"kW",u:"Stoppen als het overschot onder de startgrens min deze marge zakt. Bij 2,5 en 0,5: onder 2,0 kW."},
+    {k:"buffer_stop_min",n:"Buffer: stop na",e:"min",u:"Zo lang moet het overschot te laag zijn. Een korte piek (waterkoker) stopt het laden niet."},
+    {k:"buffer_min_loop",n:"Buffer: minimale looptijd",e:"min",u:"Eerder stopt de buffer niet, om de compressor te sparen."},
     {k:"zon_onder",n:"Zon: alleen als de boiler onder",e:"°C",u:"Boven deze temperatuur is laden op zon niet de moeite."},
     {k:"avond_tijd",n:"Avondcheck om",e:"uur"},
     {k:"avond_grens",n:"Avondcheck: 's nachts laden onder",e:"°C"},

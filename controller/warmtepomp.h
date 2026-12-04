@@ -67,6 +67,12 @@
 //          met alleen veilige pinnen per chip en nooit een pin dubbel.
 //          Relaisbord: aan bij hoog of laag. Voorbereid voor de ESP32-S3:
 //          de kleur voor een RGB-led (led_rgb()).
+// Stap C11: boiler als buffer. Het overschot is de teruglevering plus het
+// laadvermogen: de zonnestroom die er voor de boiler is. Starten bij
+// zon_start_kw (een beetje van het net bijhalen mag). Zakt het overschot
+// buffer_stop_min minuten onder zon_start_kw min buffer_stop_kw (de marge),
+// dan stopt hij, maar pas na buffer_min_loop minuten laden. Het laadvermogen
+// meet de controller zelf met de P1-meter (start 3,5 kW).
 // Stap C10: regelen per kamer. De integratie (of een test vanuit HA) stuurt
 //          met de actie "kamers" per groep: temperatuur, vocht, doel, stand
 //          (0 = geen kamer, 1 = regelen, 2 = uit), bodem, vochtgrens en naam.
@@ -756,6 +762,7 @@ class Core {
   bool boiler_een_bezig() const { return hand_aan_; }
   // Laadt de UVR de boiler nu echt (compressor en 3-wegklep A6 aan)?
   bool boiler_laadt_echt() const { return uvr_a(3) && uvr_a(6); }
+  float laad_w() const { return laad_w_; }
   const char *boiler_reden() const {
     switch (boiler_reden_) {
       case 'm': return "met de hand";
@@ -2278,8 +2285,32 @@ class Core {
   // Hij stopt ook als de laadbeurt klaar is (zie laad_volg_).
   // Tijdstempel als merkteken: 0 betekent "niet gezet", dus nooit 0.
   static uint32_t merk_(uint32_t nu) { return nu != 0 ? nu : 1; }
+  // C11: het laadvermogen meten. Vlak voor het laden de P1-waarde onthouden,
+  // na 5 minuten laden het verschil nemen. Gemiddeld (30 % nieuw), tussen 1 en 6 kW.
+  void meet_laadvermogen_(uint32_t nu, bool p1) {
+    if (!boiler_laadt_echt()) {
+      laadt_sinds_ms_ = 0;
+      laad_gemeten_ = false;
+      if (p1)
+        p1_voor_ = p1_w_;
+      return;
+    }
+    if (laadt_sinds_ms_ == 0)
+      laadt_sinds_ms_ = merk_(nu);
+    if (laad_gemeten_ || !p1 || std::isnan(p1_voor_) || nu - laadt_sinds_ms_ < 5UL * 60000UL)
+      return;
+    laad_gemeten_ = true;
+    float d = p1_w_ - p1_voor_;
+    if (d < 1000.0f || d > 6000.0f) {
+      log('b', "Laadvermogen niet gemeten: het verschil (%.1f kW) past niet", d / 1000.0f);
+      return;
+    }
+    laad_w_ = 0.7f * laad_w_ + 0.3f * d;
+    log('b', "Laadvermogen gemeten: %.1f kW, gemiddeld nu %.1f kW", d / 1000.0f, laad_w_ / 1000.0f);
+  }
   bool zon_tick_(uint32_t nu) {
     bool p1 = p1_bereikbaar() && !std::isnan(p1_w_);
+    meet_laadvermogen_(nu, p1);
     float s6 = uvr_s(6);
     float terug = p1 ? -p1_w_ : 0.0f;  // teruglevering positief
     if (!zon_aan_) {
@@ -2300,6 +2331,8 @@ class Core {
         return false;
       zon_aan_ = true;
       zon_laag_ms_ = 0;
+      zon_start_ms_ = merk_(nu);
+      buf_hoog_ms_ = 0;
       laad_start_(nu);
       if (zon_onderbroken_) {
         puls_(nu);  // de UVR start boven 48 °C alleen via Eenmalig laden
@@ -2319,7 +2352,30 @@ class Core {
       return false;
     }
     bool laadt = uvr_a(3) && uvr_a(6);
-    float zon = terug + (laadt ? BOILER_LAAD_W : 0.0f);
+    float zon = terug + (laadt ? laad_w_ : 0.0f);
+    // C11: boiler als buffer. Zakt het overschot te ver onder de startgrens (de
+    // wasmachine gaat aan, of de zon zakt), dan stopt hij; pas na de minimale
+    // looptijd (compressor). Is er daarna weer genoeg zon, dan laadt hij door tot vol.
+    float buf_grens = (num("zon_start_kw", 2.5f) - num("buffer_stop_kw", 0.5f)) * 1000.0f;
+    if (p1 && num("buffer", 1) >= 0.5f && zon < buf_grens) {
+      if (buf_hoog_ms_ == 0)
+        buf_hoog_ms_ = merk_(nu);
+      if (nu - buf_hoog_ms_ >= num("buffer_stop_min", 5) * 60000.0f &&
+          nu - zon_start_ms_ >= num("buffer_min_loop", 20) * 60000.0f) {
+        zon_aan_ = false;
+        zon_sinds_ms_ = 0;
+        buf_hoog_ms_ = 0;
+        if (laad_gezien_ && uvr_s(6) < BOILER_VOL) {
+          zon_onderbroken_ = true;
+          zon_onderbroken_min_ = klok_min_;
+        }
+        log('b', "Zonneladen gestopt: overschot %.1f kW, onder %.1f kW (boiler als buffer)", zon / 1000.0f,
+            buf_grens / 1000.0f);
+        return false;
+      }
+    } else {
+      buf_hoog_ms_ = 0;
+    }
     if (!p1 || zon < num("zon_stop_kw", 1.0f) * 1000.0f) {
       if (zon_laag_ms_ == 0)
         zon_laag_ms_ = merk_(nu);
@@ -3160,14 +3216,14 @@ class Core {
         std::snprintf(s6, sizeof(s6), "null");
       else
         std::snprintf(s6, sizeof(s6), "%.1f", avond_s6_);
-      char bb[300];
+      char bb[340];
       std::snprintf(bb, sizeof(bb),
                     ",\"boil\":{\"regie\":%s,\"schakelaar\":%s,\"klok\":%d,\"reden\":\"%s\",\"zon\":%s,\"nacht\":%s,"
-                    "\"gekeken\":%s,\"nodig\":%s,\"avond_s6\":%s,\"hand\":%s,\"onderbr\":%s,\"echt\":%s}",
+                    "\"gekeken\":%s,\"nodig\":%s,\"avond_s6\":%s,\"hand\":%s,\"onderbr\":%s,\"echt\":%s,\"lw\":%.0f}",
                     boiler_regie_nu_ ? "true" : "false", boiler_regie_ ? "true" : "false", klok_min_, r,
                     zon_aan_ ? "true" : "false", nacht_aan_ ? "true" : "false", avond_gekeken_ ? "true" : "false",
                     nacht_nodig_ ? "true" : "false", s6, hand_aan_ ? "true" : "false",
-                    zon_onderbroken_ ? "true" : "false", boiler_laadt_echt() ? "true" : "false");
+                    zon_onderbroken_ ? "true" : "false", boiler_laadt_echt() ? "true" : "false", laad_w_);
       j += bb;
     }
     // C8: admin en de waarden 8-11 van de UVR
@@ -3333,6 +3389,10 @@ class Core {
   bool laad_gezien_{false}, laad_klaar_{false};
   bool hand_aan_{false}, zon_onderbroken_{false};
   int zon_onderbroken_min_{0};
+  // C11: boiler als buffer en het gemeten laadvermogen
+  float laad_w_{BOILER_LAAD_W}, p1_voor_{NAN};
+  uint32_t zon_start_ms_{0}, buf_hoog_ms_{0}, laadt_sinds_ms_{0};
+  bool laad_gemeten_{false};
   uint32_t puls_ms_{0};
   uint32_t laad_ms_{0}, laad_klaar_ms_{0};
   uint32_t boiler_ms_{0};

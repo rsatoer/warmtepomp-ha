@@ -136,7 +136,7 @@
 
 substitutions:
   naam: warmtepomp-esp
-  versie: "C10 2026-12-01"
+  versie: "C11 2026-12-04"
   # C8: wachtwoord van de admin uit secrets.yaml (geen " of \ of $)
   admin_ww: !secret warmtepomp_admin
 
@@ -163,6 +163,11 @@ esphome:
             wpesp::core.add_number("zon_start_kw", id(zon_start_kw), 2.5);
             wpesp::core.add_number("zon_start_min", id(zon_start_min), 10);
             wpesp::core.add_number("zon_stop_kw", id(zon_stop_kw), 1.0);
+            // C11: boiler als buffer
+            wpesp::core.add_number("buffer", id(buffer), 1);
+            wpesp::core.add_number("buffer_stop_kw", id(buffer_stop_kw), 0.5);
+            wpesp::core.add_number("buffer_stop_min", id(buffer_stop_min), 5);
+            wpesp::core.add_number("buffer_min_loop", id(buffer_min_loop), 20);
             wpesp::core.add_number("zon_onder", id(zon_onder), 48);
             wpesp::core.add_number("avond_tijd", id(avond_tijd), 17);
             wpesp::core.add_number("avond_grens", id(avond_grens), 45);
@@ -572,6 +577,14 @@ sensor:
   - platform: uptime
     name: "Uptime"
     entity_category: diagnostic
+  # C11: het laadvermogen van de boiler, gemeten met de P1-meter
+  - platform: template
+    name: "Laadvermogen boiler (gemeten)"
+    device_class: power
+    unit_of_measurement: W
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: 'return wpesp::core.laad_w();'
   # C4b: temperaturen van de UVR, via de C.M.I. (CoE). Sneller dan de
   # C.M.I.-integratie in HA: de C.M.I. stuurt bij elke verandering.
   - platform: template
@@ -784,6 +797,55 @@ number:
     max_value: 8
     step: 0.1
     unit_of_measurement: kW
+    mode: box
+  # C11: boiler als buffer
+  - platform: template
+    name: "Boiler als buffer (0 uit, 1 aan)"
+    id: buffer
+    internal: true
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 1
+    min_value: 0
+    max_value: 1
+    step: 1
+    mode: box
+  - platform: template
+    name: "Buffer: marge onder de startgrens"
+    id: buffer_stop_kw
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 0.5
+    min_value: 0
+    max_value: 3
+    step: 0.1
+    unit_of_measurement: kW
+    mode: box
+  - platform: template
+    name: "Buffer: stop na"
+    id: buffer_stop_min
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 5
+    min_value: 1
+    max_value: 30
+    step: 1
+    unit_of_measurement: min
+    mode: box
+  - platform: template
+    name: "Buffer: minimale looptijd"
+    id: buffer_min_loop
+    entity_category: config
+    optimistic: true
+    restore_value: true
+    initial_value: 20
+    min_value: 5
+    max_value: 60
+    step: 1
+    unit_of_measurement: min
     mode: box
   - platform: template
     name: "Zonneladen alleen als boiler onder"

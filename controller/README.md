@@ -5,7 +5,7 @@ De controller tussen Home Assistant en de warmtepomp: een ESP32 die via CoE met 
 | Bestand | Wat |
 | --- | --- |
 | `warmtepomp-esp.yaml` | De ESPHome-configuratie. Wachtwoorden staan alleen in `secrets.yaml` in Home Assistant. |
-| `warmtepomp.h` | De logica: CoE, meldingen, boiler, verdeler, regeling per kamer, de website-API. |
+| `warmtepomp.h` | De logica: CoE, meldingen, boiler (met boiler als buffer, C11), verdeler, regeling per kamer, de website-API. |
 | `warmtepomp_web.h` | De website, ingepakt. Wordt gemaakt door `web/bouw.py`. Niet met de hand wijzigen. |
 | `web/` | De bron van de website: `app.html` en de scripts die `bouw.py` erin zet. |
 | `tests/` | Tests op de computer, met nagemaakte ESPHome-onderdelen, en een nepcontroller voor de website. |
@@ -26,7 +26,7 @@ python3 bouw.py
 
 ```
 cd tests
-for t in test_c8 test_h7 test_c9 test_c9b test_c10; do
+for t in test_c8 test_h7 test_c9 test_c9b test_c10 test_c11; do
   g++ -std=gnu++20 -O1 -I. -I.. -o /tmp/$t $t.cpp && (cd /tmp && ./$t | tail -1)
 done
 ```
