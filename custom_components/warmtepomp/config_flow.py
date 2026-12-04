@@ -42,6 +42,7 @@ from .const import (
     K_KAMERREGELING,
     K_KOELVRAAG,
     K_MELDING,
+    K_MELDING_2,
     K_MELDING_ACTIEF,
     K_OFFLINE_MIN,
     K_ONDERHOUD_BEZIG,
@@ -53,6 +54,8 @@ from .const import (
     K_STIL_TOT,
     K_STIL_VAN,
     K_TAAL,
+    K_TELEFOON_2_SOORTEN,
+    K_TELEFOON_SOORTEN,
     K_TTS,
     K_VAKANTIE,
     K_VAKANTIE_TEMP,
@@ -138,6 +141,17 @@ def voorstel_controller(hass: HomeAssistant) -> dict[str, Any]:
         K_VERWARMEN: _zoek(hass, "switch", eindigt="_verwarmen_toegestaan", bevat=["warmtepomp"]),
         K_KOELVRAAG: _zoek(hass, "switch", eindigt="_koelvraag", bevat=["warmtepomp"]),
         K_WOONKAMER_GROEP: STANDAARD_WOONKAMER_GROEP,
+        **voorstel_controller_meldingen(hass),
+    }
+
+
+def voorstel_controller_meldingen(hass: HomeAssistant) -> dict[str, Any]:
+    """De vier entiteiten van de controller voor de meldingen."""
+    return {
+        K_CONTROLLER_MELDING: _zoek(hass, "sensor", eindigt="_melding", bevat=["warmtepomp"]),
+        K_MELDING_ACTIEF: _zoek(hass, "binary_sensor", eindigt="_melding_actief", bevat=["warmtepomp"]),
+        K_ONDERHOUD_BEZIG: _zoek(hass, "binary_sensor", eindigt="_onderhoud_bezig", bevat=["warmtepomp"]),
+        K_BEVESTIGEN: _zoek(hass, "button", eindigt="_melding_bevestigen", bevat=["warmtepomp"]),
     }
 
 
@@ -164,8 +178,13 @@ def voorstel_groep(hass: HomeAssistant, nr: int, eerder: list[dict[str, Any]]) -
     return g
 
 
-def _meldingsdiensten(hass: HomeAssistant) -> list[str]:
-    return sorted(d for d in hass.services.async_services_for_domain("notify") if d not in ("notify", "send_message"))
+def _telefoons(hass: HomeAssistant, *ook: Any) -> list[str]:
+    """Alleen telefoons (mobile_app_...). Iets anders kan nog met zelf intypen; wat al gekozen is, blijft zichtbaar."""
+    lijst = sorted(d for d in hass.services.async_services_for_domain("notify") if d.startswith("mobile_app_"))
+    for waarde in ook:
+        if waarde and waarde not in lijst:
+            lijst.append(waarde)
+    return lijst
 
 
 def voorstel_aanwezigheid(hass: HomeAssistant) -> dict[str, Any]:
@@ -180,16 +199,20 @@ def voorstel_aanwezigheid(hass: HomeAssistant) -> dict[str, Any]:
 
 
 def voorstel_meldingen(hass: HomeAssistant) -> dict[str, Any]:
-    telefoons = [d for d in _meldingsdiensten(hass) if d.startswith("mobile_app_")]
     return {
-        K_MELDING: telefoons[0] if len(telefoons) == 1 else None,
         K_SOORTEN: list(STANDAARD_SOORTEN),
         K_BATTERIJ_GRENS: STANDAARD_BATTERIJ_GRENS,
         K_OFFLINE_MIN: STANDAARD_OFFLINE_MIN,
-        K_CONTROLLER_MELDING: _zoek(hass, "sensor", eindigt="_melding", bevat=["warmtepomp"]),
-        K_MELDING_ACTIEF: _zoek(hass, "binary_sensor", eindigt="_melding_actief", bevat=["warmtepomp"]),
-        K_ONDERHOUD_BEZIG: _zoek(hass, "binary_sensor", eindigt="_onderhoud_bezig", bevat=["warmtepomp"]),
-        K_BEVESTIGEN: _zoek(hass, "button", eindigt="_melding_bevestigen", bevat=["warmtepomp"]),
+    }
+
+
+def voorstel_telefoon(hass: HomeAssistant) -> dict[str, Any]:
+    telefoons = _telefoons(hass)
+    return {
+        K_MELDING: telefoons[0] if len(telefoons) == 1 else None,
+        K_TELEFOON_SOORTEN: list(SOORTEN),
+        K_MELDING_2: None,
+        K_TELEFOON_2_SOORTEN: list(SOORTEN),
     }
 
 
@@ -245,6 +268,10 @@ def schema_controller(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
             vol.Optional(K_GEWENST, description=_voorstel(w.get(K_GEWENST))): _entiteit("number"),
             vol.Optional(K_VERWARMEN, description=_voorstel(w.get(K_VERWARMEN))): _entiteit("switch"),
             vol.Optional(K_KOELVRAAG, description=_voorstel(w.get(K_KOELVRAAG))): _entiteit("switch"),
+            vol.Optional(K_CONTROLLER_MELDING, description=_voorstel(w.get(K_CONTROLLER_MELDING))): _entiteit("sensor"),
+            vol.Optional(K_MELDING_ACTIEF, description=_voorstel(w.get(K_MELDING_ACTIEF))): _entiteit("binary_sensor"),
+            vol.Optional(K_ONDERHOUD_BEZIG, description=_voorstel(w.get(K_ONDERHOUD_BEZIG))): _entiteit("binary_sensor"),
+            vol.Optional(K_BEVESTIGEN, description=_voorstel(w.get(K_BEVESTIGEN))): _entiteit("button"),
         }
     )
 
@@ -279,28 +306,41 @@ def schema_aanwezigheid(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
     )
 
 
-def schema_meldingen(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
-    diensten = _meldingsdiensten(hass)
-    if w.get(K_MELDING) and w[K_MELDING] not in diensten:
-        diensten.append(w[K_MELDING])
+def _soorten_keuze() -> sel.SelectSelector:
+    return sel.SelectSelector(
+        sel.SelectSelectorConfig(options=list(SOORTEN), multiple=True, translation_key="melding_soorten",
+                                 mode=sel.SelectSelectorMode.LIST)
+    )
+
+
+def schema_meldingen(w: dict[str, Any]) -> vol.Schema:
     soorten = w.get(K_SOORTEN)
     return vol.Schema(
         {
-            vol.Optional(K_MELDING, description=_voorstel(w.get(K_MELDING))): sel.SelectSelector(
-                sel.SelectSelectorConfig(options=diensten, custom_value=True, mode=sel.SelectSelectorMode.DROPDOWN)
-            ),
-            vol.Optional(K_SOORTEN, default=list(STANDAARD_SOORTEN if soorten is None else soorten)): sel.SelectSelector(
-                sel.SelectSelectorConfig(options=list(SOORTEN), multiple=True, translation_key="melding_soorten",
-                                         mode=sel.SelectSelectorMode.LIST)
-            ),
+            vol.Optional(K_SOORTEN, default=list(STANDAARD_SOORTEN if soorten is None else soorten)): _soorten_keuze(),
             vol.Required(K_BATTERIJ_GRENS, default=float(w.get(K_BATTERIJ_GRENS, STANDAARD_BATTERIJ_GRENS))):
                 _getal(5, 50, 5, "%"),
             vol.Required(K_OFFLINE_MIN, default=float(w.get(K_OFFLINE_MIN, STANDAARD_OFFLINE_MIN))):
                 _getal(1, 60, 1, "min"),
-            vol.Optional(K_CONTROLLER_MELDING, description=_voorstel(w.get(K_CONTROLLER_MELDING))): _entiteit("sensor"),
-            vol.Optional(K_MELDING_ACTIEF, description=_voorstel(w.get(K_MELDING_ACTIEF))): _entiteit("binary_sensor"),
-            vol.Optional(K_ONDERHOUD_BEZIG, description=_voorstel(w.get(K_ONDERHOUD_BEZIG))): _entiteit("binary_sensor"),
-            vol.Optional(K_BEVESTIGEN, description=_voorstel(w.get(K_BEVESTIGEN))): _entiteit("button"),
+        }
+    )
+
+
+def schema_telefoon(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
+    telefoons = _telefoons(hass, w.get(K_MELDING), w.get(K_MELDING_2))
+
+    def keuze() -> sel.SelectSelector:
+        return sel.SelectSelector(
+            sel.SelectSelectorConfig(options=telefoons, custom_value=True, mode=sel.SelectSelectorMode.DROPDOWN)
+        )
+
+    een, twee = w.get(K_TELEFOON_SOORTEN), w.get(K_TELEFOON_2_SOORTEN)
+    return vol.Schema(
+        {
+            vol.Optional(K_MELDING, description=_voorstel(w.get(K_MELDING))): keuze(),
+            vol.Optional(K_TELEFOON_SOORTEN, default=list(SOORTEN if een is None else een)): _soorten_keuze(),
+            vol.Optional(K_MELDING_2, description=_voorstel(w.get(K_MELDING_2))): keuze(),
+            vol.Optional(K_TELEFOON_2_SOORTEN, default=list(SOORTEN if twee is None else twee)): _soorten_keuze(),
         }
     )
 
@@ -355,6 +395,10 @@ def controller_uit_invoer(invoer: dict[str, Any]) -> tuple[dict[str, Any], dict[
         K_GEWENST: invoer.get(K_GEWENST) or None,
         K_VERWARMEN: invoer.get(K_VERWARMEN) or None,
         K_KOELVRAAG: invoer.get(K_KOELVRAAG) or None,
+        K_CONTROLLER_MELDING: invoer.get(K_CONTROLLER_MELDING) or None,
+        K_MELDING_ACTIEF: invoer.get(K_MELDING_ACTIEF) or None,
+        K_ONDERHOUD_BEZIG: invoer.get(K_ONDERHOUD_BEZIG) or None,
+        K_BEVESTIGEN: invoer.get(K_BEVESTIGEN) or None,
     }, {}
 
 
@@ -390,14 +434,21 @@ def aanwezigheid_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
 
 def meldingen_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
     return {
-        K_MELDING: str(invoer.get(K_MELDING) or "").strip().removeprefix("notify.") or None,
         K_SOORTEN: [s for s in invoer.get(K_SOORTEN) or [] if s in SOORTEN],
         K_BATTERIJ_GRENS: int(invoer[K_BATTERIJ_GRENS]),
         K_OFFLINE_MIN: int(invoer[K_OFFLINE_MIN]),
-        K_CONTROLLER_MELDING: invoer.get(K_CONTROLLER_MELDING) or None,
-        K_MELDING_ACTIEF: invoer.get(K_MELDING_ACTIEF) or None,
-        K_ONDERHOUD_BEZIG: invoer.get(K_ONDERHOUD_BEZIG) or None,
-        K_BEVESTIGEN: invoer.get(K_BEVESTIGEN) or None,
+    }
+
+
+def telefoon_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
+    def dienst(sleutel: str) -> str | None:
+        return str(invoer.get(sleutel) or "").strip().removeprefix("notify.") or None
+
+    return {
+        K_MELDING: dienst(K_MELDING),
+        K_TELEFOON_SOORTEN: [s for s in invoer.get(K_TELEFOON_SOORTEN) or [] if s in SOORTEN],
+        K_MELDING_2: dienst(K_MELDING_2),
+        K_TELEFOON_2_SOORTEN: [s for s in invoer.get(K_TELEFOON_2_SOORTEN) or [] if s in SOORTEN],
     }
 
 
@@ -499,10 +550,17 @@ class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_meldingen(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             self._data.update(meldingen_uit_invoer(user_input))
+            return await self.async_step_telefoon()
+        return self.async_show_form(
+            step_id="meldingen", data_schema=schema_meldingen(voorstel_meldingen(self.hass)), last_step=False
+        )
+
+    async def async_step_telefoon(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            self._data.update(telefoon_uit_invoer(user_input))
             return await self.async_step_speakers()
         return self.async_show_form(
-            step_id="meldingen", data_schema=schema_meldingen(self.hass, voorstel_meldingen(self.hass)),
-            last_step=False,
+            step_id="telefoon", data_schema=schema_telefoon(self.hass, voorstel_telefoon(self.hass)), last_step=False
         )
 
     async def async_step_speakers(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -548,8 +606,9 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
             uit = "" if g.get(G_REGELEN) else " (geen regeling)"
             opties.append(sel.SelectOptionDict(value=f"groep_{nr}", label=f"Groep {nr}: {naam}{uit}"))
         opties.append(sel.SelectOptionDict(value="aanwezigheid", label="Aanwezigheid en vakantie"))
-        opties.append(sel.SelectOptionDict(value="meldingen", label="Meldingen"))
-        opties.append(sel.SelectOptionDict(value="speakers", label="Speakers en stille uren"))
+        opties.append(sel.SelectOptionDict(value="meldingen", label="Meldingen: welke"))
+        opties.append(sel.SelectOptionDict(value="telefoon", label="Meldingen: telefoon"))
+        opties.append(sel.SelectOptionDict(value="speakers", label="Meldingen: speakers en stille uren"))
         schema = vol.Schema(
             {vol.Required(ONDERDEEL): sel.SelectSelector(sel.SelectSelectorConfig(options=opties, mode=sel.SelectSelectorMode.LIST))}
         )
@@ -617,7 +676,14 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
         if user_input is not None:
             cfg.update(meldingen_uit_invoer(user_input))
             return self._opslaan(cfg)
-        return self.async_show_form(step_id="meldingen", data_schema=schema_meldingen(self.hass, cfg))
+        return self.async_show_form(step_id="meldingen", data_schema=schema_meldingen(cfg))
+
+    async def async_step_telefoon(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        cfg = self._cfg()
+        if user_input is not None:
+            cfg.update(telefoon_uit_invoer(user_input))
+            return self._opslaan(cfg)
+        return self.async_show_form(step_id="telefoon", data_schema=schema_telefoon(self.hass, cfg))
 
     async def async_step_speakers(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         cfg = self._cfg()

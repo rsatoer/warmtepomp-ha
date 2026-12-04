@@ -43,6 +43,7 @@ from .const import (
     K_BEWEGINGEN,
     K_CONTROLLER_MELDING,
     K_MELDING,
+    K_MELDING_2,
     K_MELDING_ACTIEF,
     K_OFFLINE_MIN,
     K_ONDERHOUD_BEZIG,
@@ -52,6 +53,8 @@ from .const import (
     K_STIL_TOT,
     K_STIL_VAN,
     K_TAAL,
+    K_TELEFOON_2_SOORTEN,
+    K_TELEFOON_SOORTEN,
     K_TTS,
     MODUS_KOELEN,
     MODUS_UIT,
@@ -103,7 +106,8 @@ NIVEAU_OPGELOST = "opgelost"
 ISSUE_OUDE_AAN = "meldingen_oude_automatisering_aan"
 ISSUE_NIEMAND = "meldingen_niemand"
 ISSUE_TELEFOON = "meldingen_telefoon_onbekend"
-ALLE_ISSUES = (ISSUE_OUDE_AAN, ISSUE_NIEMAND, ISSUE_TELEFOON)
+ISSUE_TELEFOON_2 = "meldingen_telefoon_2_onbekend"
+ALLE_ISSUES = (ISSUE_OUDE_AAN, ISSUE_NIEMAND, ISSUE_TELEFOON, ISSUE_TELEFOON_2)
 
 # --------------------------------------------------------------- de controller
 # Dezelfde teksten als de oude blueprint "Warmtepomp: meldingen".
@@ -280,7 +284,7 @@ class Meldingen:
         self._gevolgd: list[str] = []
         self._store: Store = Store(hass, OPSLAG_VERSIE, f"{DOMAIN}.meldingen")
         self._slot = asyncio.Lock()
-        self._telefoon_gewaarschuwd = False
+        self._telefoon_gewaarschuwd: set[str] = set()
         self._gestart = False
         self._start_op: datetime | None = None
 
@@ -293,9 +297,24 @@ class Meldingen:
         soorten = self.cfg.get(K_SOORTEN)
         return set(STANDAARD_SOORTEN if soorten is None else soorten) & set(SOORTEN)
 
+    @staticmethod
+    def _dienst(waarde: Any) -> str:
+        return str(waarde or "").strip().removeprefix("notify.")
+
     @property
     def telefoon(self) -> str:
-        return str(self.cfg.get(K_MELDING) or "").strip().removeprefix("notify.")
+        """Telefoon 1."""
+        return self._dienst(self.cfg.get(K_MELDING))
+
+    def telefoons(self) -> list[tuple[int, str, set[str]]]:
+        """(nummer, meldingsdienst, welke soorten erheen gaan) voor telefoon 1 en 2."""
+        uit = []
+        for nr, sleutel, soorten in ((1, K_MELDING, K_TELEFOON_SOORTEN), (2, K_MELDING_2, K_TELEFOON_2_SOORTEN)):
+            dienst = self._dienst(self.cfg.get(sleutel))
+            if dienst:
+                lijst = self.cfg.get(soorten)
+                uit.append((nr, dienst, set(SOORTEN if lijst is None else lijst)))
+        return uit
 
     @property
     def batterij_grens(self) -> float:
@@ -659,8 +678,8 @@ class Meldingen:
         else:
             if await self._dashboard(m):
                 naar.append("dashboard")
-            if m.niveau != NIVEAU_DASHBOARD and await self._telefoon(m):
-                naar.append("telefoon")
+            if m.niveau != NIVEAU_DASHBOARD:
+                naar.extend(await self._telefoon(m))
             if m.niveau == NIVEAU_OPGELOST:
                 self._uit_wachtrij(m.sleutel)
             elif m.spreek and self._in_wachtrij(m):
@@ -701,15 +720,8 @@ class Meldingen:
             _LOGGER.warning("Melding in Home Assistant lukt niet: %s", err)
             return False
 
-    async def _telefoon(self, m: Melding) -> bool:
-        dienst = self.telefoon
-        if not dienst:
-            return False
-        if not self.hass.services.has_service("notify", dienst):
-            if not self._telefoon_gewaarschuwd:
-                _LOGGER.warning("Meldingsdienst notify.%s niet gevonden", dienst)
-                self._telefoon_gewaarschuwd = True
-            return False
+    async def _telefoon(self, m: Melding) -> list[str]:
+        """Naar elke telefoon die deze soort wil (de test naar allebei). Terug: welke gelukt zijn."""
         storing = m.niveau == NIVEAU_STORING
         extra: dict[str, Any] = {
             "tag": "warmtepomp" if m.soort == SOORT_CONTROLLER else self._id(m),
@@ -718,15 +730,25 @@ class Meldingen:
         }
         if storing:
             extra.update({"importance": "high", "priority": "high", "ttl": 0})
-        try:
-            await self.hass.services.async_call(
-                "notify", dienst, {"title": m.titel, "message": m.tekst, "data": extra}, blocking=True
-            )
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.warning("Melding naar de telefoon lukt niet: %s", err)
-            return False
-        self._telefoon_gewaarschuwd = False
-        return True
+        gelukt: list[str] = []
+        for nr, dienst, soorten in self.telefoons():
+            if m.soort != SOORT_TEST and m.soort not in soorten:
+                continue
+            if not self.hass.services.has_service("notify", dienst):
+                if dienst not in self._telefoon_gewaarschuwd:
+                    _LOGGER.warning("Meldingsdienst notify.%s (telefoon %d) niet gevonden", dienst, nr)
+                    self._telefoon_gewaarschuwd.add(dienst)
+                continue
+            try:
+                await self.hass.services.async_call(
+                    "notify", dienst, {"title": m.titel, "message": m.tekst, "data": dict(extra)}, blocking=True
+                )
+            except Exception as err:  # noqa: BLE001
+                _LOGGER.warning("Melding naar telefoon %d lukt niet: %s", nr, err)
+                continue
+            self._telefoon_gewaarschuwd.discard(dienst)
+            gelukt.append(f"telefoon {nr}")
+        return gelukt
 
     # ------------------------------------------------------------ speakers
     def _in_wachtrij(self, m: Melding) -> bool:
@@ -852,8 +874,7 @@ class Meldingen:
         naar: list[str] = []
         if await self._dashboard(m):
             naar.append("dashboard")
-        if await self._telefoon(m):
-            naar.append("telefoon")
+        naar.extend(await self._telefoon(m))
         tts = self.eid(self.cfg.get(K_TTS))
         plekken = self.speaker_slots()
         if tts and plekken:
@@ -904,10 +925,11 @@ class Meldingen:
         self._issue(ISSUE_OUDE_AAN, regelen and bool(aan), {"automatiseringen": ", ".join(aan)})
         self._issue(ISSUE_NIEMAND, oude is not None and not regelen and not aan,
                     {"stand": self.stand.capitalize()})
-        dienst = self.telefoon
-        self._issue(ISSUE_TELEFOON,
-                    self.stand != STAND_UIT and bool(dienst) and not self.hass.services.has_service("notify", dienst),
-                    {"dienst": f"notify.{dienst}"})
+        for nr, sleutel, issue_id in ((1, K_MELDING, ISSUE_TELEFOON), (2, K_MELDING_2, ISSUE_TELEFOON_2)):
+            dienst = self._dienst(self.cfg.get(sleutel))
+            self._issue(issue_id,
+                        self.stand != STAND_UIT and bool(dienst) and not self.hass.services.has_service("notify", dienst),
+                        {"dienst": f"notify.{dienst}", "telefoon": str(nr)})
 
     @callback
     def _issue(self, issue_id: str, actief: bool, plaats: dict[str, str]) -> None:

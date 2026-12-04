@@ -121,6 +121,7 @@ def maak_hass(map_: str) -> HomeAssistant:
     hass.services.async_register("button", "press")
     hass.services.async_register("notify", "mobile_app_pixel")
     hass.services.async_register("notify", "send_message")
+    hass.services.async_register("notify", "persistent_notification")
     hass.services.async_register("number", "set_value", nummer)
     hass.services.async_register("switch", "turn_on", schakel(True))
     hass.services.async_register("switch", "turn_off", schakel(False))
@@ -248,6 +249,11 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     voorstel = {str(k): (getattr(k, "description", None) or {}).get("suggested_value") for k in r["data_schema"].schema}
     ok(voorstel["kamerregeling"] == "sensor.schuur_ketelruimte_warmtepomp_esp_kamerregeling", "sensor Kamerregeling gevonden")
     ok(voorstel["vakantie"] == "switch.schuur_ketelruimte_warmtepomp_esp_vakantie", "schakelaar Vakantie gevonden")
+    ok(voorstel["controller_melding"] == "sensor.schuur_ketelruimte_warmtepomp_esp_melding"
+       and voorstel["melding_actief"] == "binary_sensor.schuur_ketelruimte_warmtepomp_esp_melding_actief"
+       and voorstel["onderhoud_bezig"] == "binary_sensor.schuur_ketelruimte_warmtepomp_esp_onderhoud_bezig"
+       and voorstel["bevestigen"] == "button.schuur_ketelruimte_warmtepomp_esp_melding_bevestigen",
+       "entiteiten van de controller voor meldingen gevonden (bij Controller)")
     fout = await f.async_step_user({"dienst": "Warmtepomp ESP!"})
     ok(fout["errors"] == {"dienst": "dienst_ongeldig"}, "ongeldige actienaam geweigerd")
     controleer_vertaling("config", "user", fout)
@@ -287,16 +293,22 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     ok(r["step_id"] == "meldingen", "stap meldingen")
     controleer_vertaling("config", "meldingen", r)
     inv = invoer_uit_schema(r["data_schema"])
-    ok(inv["melding"] == "mobile_app_pixel", "telefoon voor meldingen voorgesteld (de enige mobile_app)")
-    ok(inv["controller_melding"] == "sensor.schuur_ketelruimte_warmtepomp_esp_melding"
-       and inv["melding_actief"] == "binary_sensor.schuur_ketelruimte_warmtepomp_esp_melding_actief"
-       and inv["onderhoud_bezig"] == "binary_sensor.schuur_ketelruimte_warmtepomp_esp_onderhoud_bezig"
-       and inv["bevestigen"] == "button.schuur_ketelruimte_warmtepomp_esp_melding_bevestigen",
-       "entiteiten van de controller voor meldingen gevonden")
+    ok(set(inv) == {"melding_soorten", "batterij_grens", "offline_minuten"}, "Meldingen: welke: alleen de soorten en de grenzen")
+    ok("| Telefoon 1 en 2 |" in NL["config"]["step"]["meldingen"]["description"], "uitleg: waar een melding heen gaat")
     ok(inv["melding_soorten"] == ["controller", "kamer_sensor", "kamer_vocht", "vakantie"], "standaard alles behalve te koud")
     ok(set(NL["selector"]["melding_soorten"]["options"]) == {"controller", "kamer_sensor", "kamer_vocht", "kamer_koud", "vakantie"},
        "soorten meldingen vertaald")
     r = await f.async_step_meldingen(inv)
+    ok(r["step_id"] == "telefoon", "stap telefoon")
+    controleer_vertaling("config", "telefoon", r)
+    keuzes = next(v for k, v in r["data_schema"].schema.items() if str(k) == "melding").config["options"]
+    ok(keuzes == ["mobile_app_pixel"], "in de lijst alleen telefoons (geen persistent_notification)")
+    inv = invoer_uit_schema(r["data_schema"])
+    ok(inv["melding"] == "mobile_app_pixel", "telefoon 1 voorgesteld (de enige mobile_app)")
+    ok(inv["melding_soorten_1"] == inv["melding_soorten_2"] == ["controller", "kamer_sensor", "kamer_vocht", "kamer_koud", "vakantie"],
+       "per telefoon standaard alles aangevinkt")
+    ok("melding_2" not in inv, "telefoon 2 standaard leeg")
+    r = await f.async_step_telefoon(inv)
     ok(r["step_id"] == "speakers", "stap speakers")
     controleer_vertaling("config", "speakers", r)
     inv = invoer_uit_schema(r["data_schema"], {
@@ -519,7 +531,9 @@ async def test_configureren(hass: HomeAssistant, entry: ConfigEntry) -> None:
     controleer_vertaling("options", "init", r)
     opties = r["data_schema"].schema[next(iter(r["data_schema"].schema))].config["options"]
     ok(opties[4]["label"] == "Groep 4: Kinderkamer", "groep met de naam van de kamer")
-    ok([o["value"] for o in opties[-2:]] == ["meldingen", "speakers"], "ook Meldingen en Speakers te wijzigen")
+    ok([(o["value"], o["label"]) for o in opties[-3:]] == [
+        ("meldingen", "Meldingen: welke"), ("telefoon", "Meldingen: telefoon"),
+        ("speakers", "Meldingen: speakers en stille uren")], "Meldingen in drie aparte onderdelen")
     r = await f.async_step_init({"onderdeel": "groep_3"})
     ok(r["step_id"] == "groep_3", "groep 3 openen")
     controleer_vertaling("options", "groep_3", r)
@@ -530,7 +544,7 @@ async def test_configureren(hass: HomeAssistant, entry: ConfigEntry) -> None:
     nieuw = r["data"]
     ok(nieuw["groepen"][2]["comfort"] == 17.0 and nieuw["groepen"][2]["regelen"] is False, "groep 3 gewijzigd")
     ok(nieuw["groepen"][1] == entry.data["groepen"][1] and nieuw["dienst"] == entry.data["dienst"], "de rest blijft")
-    for stap in ("controller", "aanwezigheid", "meldingen", "speakers"):
+    for stap in ("controller", "aanwezigheid", "meldingen", "telefoon", "speakers"):
         r = await getattr(f, f"async_step_{stap}")()
         controleer_vertaling("options", stap, r)
         r2 = await getattr(f, f"async_step_{stap}")(invoer_uit_schema(r["data_schema"]))
@@ -1009,6 +1023,43 @@ async def test_meldingen(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await tijd(hass, 1)
     ok(not meldingen(hass, n), "kamersensor weg van de controller: niet dubbel (de integratie meldt dat zelf)")
 
+    print("Meldingen: twee telefoons")
+    hass.services.async_register("notify", "mobile_app_salina")
+    m.cfg["melding_2"] = "mobile_app_salina"
+    m.cfg["melding_soorten_2"] = ["controller", "vakantie"]
+
+    def telefoons(van: int) -> list:
+        return [(b, d["title"]) for (a, b, d) in hass.services.aanroepen[van:] if a == "notify"]
+
+    n = len(hass.services.aanroepen)
+    hass.states.async_set(bat, 10, {"device_class": "battery"})
+    await tijd(hass, 65)
+    ok(telefoons(n) == [("mobile_app_pixel", "Warmtepomp: batterij Slaapkamer bijna leeg")],
+       "batterij: alleen naar telefoon 1 (telefoon 2 wil alleen storingen en vakantie)")
+    ok(st(laatst).attributes["verstuurd"] == "dashboard, telefoon 1", "sensor: verstuurd naar dashboard en telefoon 1")
+    hass.states.async_set(bat, 100, {"device_class": "battery"})
+    await tijd(hass, 65)
+    n = len(hass.services.aanroepen)
+    hass.states.async_set(tekst, "Hoge druk")
+    await tijd(hass, 1)
+    ok([b for b, _t in telefoons(n)] == ["mobile_app_pixel", "mobile_app_salina"], "storing naar beide telefoons")
+    ok(st(laatst).attributes["verstuurd"].startswith("dashboard, telefoon 1, telefoon 2"), "sensor: naar beide telefoons")
+    hass.states.async_set(tekst, "Geen")
+    await tijd(hass, 1)
+    ok([x for x in telefoons(n) if x[1] == "Warmtepomp: opgelost"] == [
+        ("mobile_app_pixel", "Warmtepomp: opgelost"), ("mobile_app_salina", "Warmtepomp: opgelost")],
+       "opgelost naar dezelfde telefoons")
+    n = len(hass.services.aanroepen)
+    await ent(hass, "_testmelding").async_press()
+    ok([b for b, _t in telefoons(n)] == ["mobile_app_pixel", "mobile_app_salina"], "testmelding naar beide telefoons")
+    hass.services.async_remove("notify", "mobile_app_salina")
+    await tijd(hass, 65)
+    i = ir.ISSUES.get((DOMAIN, "meldingen_telefoon_2_onbekend"))
+    ok(i is not None and i["plaats"] == {"dienst": "notify.mobile_app_salina", "telefoon": "2"}, "telefoon 2 weg: eigen waarschuwing")
+    m.cfg["melding_2"] = None
+    await tijd(hass, 65)
+    ok((DOMAIN, "meldingen_telefoon_2_onbekend") not in ir.ISSUES, "telefoon 2 leeggemaakt: waarschuwing weg")
+
     print("Meldingen: test, telefoon en stand Uit")
     n = len(hass.services.aanroepen)
     await ent(hass, "_testmelding").async_press()
@@ -1019,7 +1070,7 @@ async def test_meldingen(hass: HomeAssistant, entry: ConfigEntry) -> None:
     hass.services.async_remove("notify", "mobile_app_pixel")
     await tijd(hass, 65)
     i = ir.ISSUES.get((DOMAIN, "meldingen_telefoon_onbekend"))
-    ok(i is not None and i["plaats"] == {"dienst": "notify.mobile_app_pixel"}, "telefoon weg: waarschuwing met de naam")
+    ok(i is not None and i["plaats"] == {"dienst": "notify.mobile_app_pixel", "telefoon": "1"}, "telefoon weg: waarschuwing met de naam")
     hass.services.async_register("notify", "mobile_app_pixel")
     await tijd(hass, 65)
     ok((DOMAIN, "meldingen_telefoon_onbekend") not in ir.ISSUES, "telefoon terug: waarschuwing weg")
@@ -1036,7 +1087,8 @@ async def test_meldingen(hass: HomeAssistant, entry: ConfigEntry) -> None:
     hass.states.async_set("automation.warmtepomp_meldingen", "on", {"friendly_name": "Warmtepomp meldingen"})
     await tijd(hass, 65)
     ok(not [x for x in ir.ISSUES if x[1].startswith("meldingen")], "terug op Meekijken met de oude automatisering: geen waarschuwing")
-    for issue in ("meldingen_oude_automatisering_aan", "meldingen_niemand", "meldingen_telefoon_onbekend"):
+    for issue in ("meldingen_oude_automatisering_aan", "meldingen_niemand", "meldingen_telefoon_onbekend",
+                  "meldingen_telefoon_2_onbekend"):
         for taal, tt in (("nl", NL), ("en", EN)):
             ok(issue in tt["issues"] and {"title", "description"} <= set(tt["issues"][issue]), f"{taal}: tekst voor {issue}")
 

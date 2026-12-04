@@ -72,9 +72,17 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         _LOGGER.info("Warmtepomp: woonkamer toegevoegd (stand Meekijken)")
     if entry.minor_version < 4:
         # I3a: meldingen. De entiteiten van de controller zoeken; de telefoon blijft.
-        from .config_flow import voorstel_meldingen, voorstel_speakers  # noqa: PLC0415
+        from .config_flow import (  # noqa: PLC0415
+            voorstel_controller_meldingen,
+            voorstel_meldingen,
+            voorstel_speakers,
+            voorstel_telefoon,
+        )
 
-        extra = {**voorstel_meldingen(hass), **voorstel_speakers(hass)}
+        extra = {
+            **voorstel_controller_meldingen(hass), **voorstel_meldingen(hass),
+            **voorstel_telefoon(hass), **voorstel_speakers(hass),
+        }
         if {**entry.data, **entry.options}.get(K_MELDING):
             extra.pop(K_MELDING, None)
         extra[K_STAND_MELDINGEN] = STAND_MEEKIJKEN
