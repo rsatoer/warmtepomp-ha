@@ -18,6 +18,13 @@ views:
     - number.warmtepomp_vakantietemperatuur
     - switch.schuur_ketelruimte_warmtepomp_esp_verwarmen_toegestaan
     - switch.schuur_ketelruimte_warmtepomp_esp_koelvraag
+  - type: entities
+    title: Meldingen
+    entities:
+    - select.warmtepomp_meldingen_stand
+    - sensor.warmtepomp_meldingen_laatste
+    - button.warmtepomp_meldingen_test
+    - button.warmtepomp_meldingen_bevestigen
   - type: vertical-stack
     cards:
     - type: thermostat

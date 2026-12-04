@@ -35,6 +35,7 @@ TOEGESTAAN = {
     "SelectSelector": {"options", "multiple", "custom_value", "mode", "translation_key", "sort"},
     "TextSelector": {"multiline", "prefix", "suffix", "type", "autocomplete", "multiple"},
     "BooleanSelector": set(),
+    "TimeSelector": set(),
 }
 FILTER = {"integration", "domain", "device_class", "supported_features", "unit_of_measurement"}
 
@@ -82,6 +83,13 @@ class EntitySelector(Selector):
 class SelectSelector(Selector):
     def __call__(self, v):
         waarden = [o["value"] if isinstance(o, dict) else o for o in self.config["options"]]
+        if self.config.get("multiple"):
+            if not isinstance(v, list):
+                raise vol.Invalid("geen lijst")
+            for x in v:
+                if x not in waarden and not self.config.get("custom_value"):
+                    raise vol.Invalid("onbekende keuze")
+            return v
         if v not in waarden and not self.config.get("custom_value"):
             raise vol.Invalid("onbekende keuze")
         return v
@@ -96,4 +104,12 @@ class BooleanSelector(Selector):
     def __call__(self, v):
         if not isinstance(v, bool):
             raise vol.Invalid("geen ja/nee")
+        return v
+
+
+class TimeSelector(Selector):
+    def __call__(self, v):
+        import re
+        if not isinstance(v, str) or not re.fullmatch(r"\d{2}:\d{2}(:\d{2})?", v):
+            raise vol.Invalid("geen tijd")
         return v

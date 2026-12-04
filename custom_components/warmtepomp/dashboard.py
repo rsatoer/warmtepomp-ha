@@ -40,16 +40,21 @@ KOP = (
 )
 
 
-def maak_dashboard(algemeen: list[str], kamers: list[dict[str, Any]]) -> dict[str, Any]:
+def maak_dashboard(
+    algemeen: list[str], kamers: list[dict[str, Any]], meldingen: list[str] | None = None
+) -> dict[str, Any]:
     """Bouw de dashboardconfiguratie.
 
     algemeen: entiteiten bovenaan (standen, naar de UVR, vakantie, controller).
+    meldingen: stand, laatste melding en de knoppen test en bevestigen.
     kamers: per kamer naam, thermostaat, temp, vocht, dauwpunt, doel, comfort,
     laag en toeslag (een entity_id of None), en of het de woonkamer is.
     """
     kaarten: list[dict[str, Any]] = []
     if algemeen:
         kaarten.append({"type": "entities", "title": "Warmtepomp", "entities": algemeen})
+    if meldingen:
+        kaarten.append({"type": "entities", "title": "Meldingen", "entities": meldingen})
     for k in kamers:
         rijen = []
         for sleutel, naam in (
@@ -114,7 +119,7 @@ def naar_yaml(config: dict[str, Any]) -> str:
     return KOP + yaml.safe_dump(config, allow_unicode=True, sort_keys=False, width=120)
 
 
-def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], list[dict[str, Any]]]:
+def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], list[dict[str, Any]], list[str]]:
     reg = er.async_get(hass)
     regeling = entry.runtime_data
     eid = entry.entry_id
@@ -136,6 +141,16 @@ def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], lis
         )
         if e
     ]
+    meldingen = [
+        e
+        for e in (
+            zoek("select", f"{eid}_stand_meldingen"),
+            zoek("sensor", f"{eid}_laatste_melding"),
+            zoek("button", f"{eid}_testmelding"),
+            zoek("button", f"{eid}_bevestigen"),
+        )
+        if e
+    ]
     kamers = []
     for k in regeling.kamers:
         rij = {
@@ -154,7 +169,7 @@ def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], lis
             kamers.append(rij)
     # De woonkamer (de huisthermostaat) bovenaan
     kamers.sort(key=lambda r: 0 if r["woonkamer"] else 1)
-    return algemeen, kamers
+    return algemeen, kamers, meldingen
 
 
 def _schrijf(pad: Path, tekst: str) -> bool:
@@ -168,8 +183,8 @@ def _schrijf(pad: Path, tekst: str) -> bool:
 
 
 async def async_schrijf_dashboard(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    algemeen, kamers = _entiteiten(hass, entry)
-    tekst = naar_yaml(maak_dashboard(algemeen, kamers))
+    algemeen, kamers, meldingen = _entiteiten(hass, entry)
+    tekst = naar_yaml(maak_dashboard(algemeen, kamers, meldingen))
     pad = Path(hass.config.path(DASHBOARD_BESTAND))
     try:
         gewijzigd = await hass.async_add_executor_job(_schrijf, pad, tekst)

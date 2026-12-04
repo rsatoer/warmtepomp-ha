@@ -1,6 +1,6 @@
 # Test van de integratie
 
-Een nagemaakte Home Assistant (`ha_stub/`) met alleen wat de integratie gebruikt, en een test die de wizard, de regeling, de reparaties, het dashboard en Configureren doorloopt.
+Een nagemaakte Home Assistant (`ha_stub/`) met alleen wat de integratie gebruikt, en een test die de wizard, de regeling, de woonkamer, de meldingen (met de speakers en de stille uren), de reparaties, het dashboard, Configureren en de migraties doorloopt.
 
 ```
 pip install voluptuous pyyaml

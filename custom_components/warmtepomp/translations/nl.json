@@ -200,23 +200,75 @@
           "personen": "Wie telt als thuis",
           "bewegingen": "Bewegingssensoren",
           "beweging_minuten": "Beweging telt mee",
-          "vakantie_temp": "Vakantietemperatuur",
-          "melding": "Melding naar je telefoon"
+          "vakantie_temp": "Vakantietemperatuur"
         },
         "data_description": {
           "personen": "Personen in Home Assistant. Thuis is iemand die op Thuis staat.",
           "bewegingen": "Beweging telt ook als thuis, bijvoorbeeld als alleen Flinn thuis is.",
           "beweging_minuten": "Zo lang na de laatste beweging telt het nog als thuis.",
-          "vakantie_temp": "Voor alle kamers die regelen, zolang Vakantie aan staat. Draai je op vakantie aan een thermostaat, dan verschuift deze temperatuur.",
-          "melding": "De meldingsdienst van je telefoon (zonder notify.), bijvoorbeeld mobile_app_pixel_8. Je krijgt een melding als Vakantie aan of uit gaat. Leeg: alleen een melding in Home Assistant."
+          "vakantie_temp": "Voor alle kamers die regelen, zolang Vakantie aan staat. Draai je op vakantie aan een thermostaat, dan verschuift deze temperatuur."
         }
       },
       "stand": {
         "title": "Standen",
-        "description": "Per onderdeel een stand. Kies voor allebei **Meekijken**.\n\n**Kamers.** Uit: niets naar de controller. Meekijken: de kamers gaan naar de controller, die ze toont. Regelen: je zet op de website van de controller Regeling op Per kamer.\n\n**Woonkamer.** Uit: niets. Meekijken: de integratie rekent uit wat hij naar de UVR zou sturen en vergelijkt dat met wat de oude automatisering stuurt (sensor *Woonkamer naar de UVR*). Regelen: de integratie stuurt de woonkamer echt naar de UVR; zet dan de automatiseringen *Warmtepomp woonkamer* en *Warmtepomp thermostaat* uit.\n\nJe wijzigt de standen later met de keuzelijsten van het apparaat Warmtepomp.",
+        "description": "Per onderdeel een stand. Kies voor alle drie **Meekijken**.\n\n**Kamers.** Uit: niets naar de controller. Meekijken: de kamers gaan naar de controller, die ze toont. Regelen: je zet op de website van de controller Regeling op Per kamer.\n\n**Woonkamer.** Uit: niets. Meekijken: de integratie rekent uit wat hij naar de UVR zou sturen en vergelijkt dat met wat de oude automatisering stuurt (sensor *Woonkamer naar de UVR*). Regelen: de integratie stuurt de woonkamer echt naar de UVR; zet dan de automatiseringen *Warmtepomp woonkamer* en *Warmtepomp thermostaat* uit.\n\n**Meldingen.** Uit: geen meldingen. Meekijken: meldingen van de controller zie je alleen in de sensor *Meldingen: laatste* (de oude automatisering verstuurt ze nog); kamer- en vakantiemeldingen gaan wel naar je telefoon. Regelen: de integratie verstuurt alles; zet dan de automatisering *Warmtepomp meldingen* uit.\n\nJe wijzigt de standen later met de keuzelijsten van het apparaat Warmtepomp.",
         "data": {
           "stand": "Kamers",
-          "stand_woonkamer": "Woonkamer"
+          "stand_woonkamer": "Woonkamer",
+          "stand_meldingen": "Meldingen"
+        }
+      },
+      "meldingen": {
+        "title": "Meldingen",
+        "description": "Waar en wanneer de warmtepomp iets meldt. Een melding gaat naar je telefoon en verschijnt in Home Assistant; een storing ook op de speakers (die stel je hierna in). Wat opgelost is, meldt hij ook.",
+        "data": {
+          "melding": "Telefoon",
+          "melding_soorten": "Welke meldingen",
+          "batterij_grens": "Batterij bijna leeg onder",
+          "offline_minuten": "Controller offline na",
+          "controller_melding": "Melding (controller)",
+          "melding_actief": "Melding actief (controller)",
+          "onderhoud_bezig": "Onderhoud bezig (controller)",
+          "bevestigen": "Melding bevestigen (controller)"
+        },
+        "data_description": {
+          "melding": "De meldingsdienst van je telefoon (zonder notify.), bijvoorbeeld mobile_app_pixel_8. Nieuwe telefoon? Kies hem hier. Leeg: alleen meldingen in Home Assistant.",
+          "melding_soorten": "Zet uit wat je niet wilt krijgen.",
+          "batterij_grens": "Van een klimaatsensor. Weer goed als hij 10 % hoger staat.",
+          "offline_minuten": "Zo lang moet de controller onbereikbaar zijn voor een melding.",
+          "controller_melding": "De tekstsensor Melding. Hiermee komen storingen, onderhoud en filters binnen.",
+          "melding_actief": "Hiermee ziet de integratie of de controller offline is.",
+          "onderhoud_bezig": "Tijdens een onderhoudsklus blijven de speakers stil.",
+          "bevestigen": "De knop Meldingen: bevestigen drukt deze ook in (buzzer stil)."
+        }
+      },
+      "speakers": {
+        "title": "Speakers en stille uren",
+        "description": "Bij een storing, C.M.I. onbereikbaar of controller offline spreekt een speaker de melding uit, maar pas als er iemand in die kamer is: als zijn bewegingssensor beweging ziet. Een speaker zonder eigen sensor wacht op beweging ergens in huis. Komt een storing in de stille uren, of is er niemand, dan wacht hij tot er beweging is (bijvoorbeeld als jullie opstaan). Is de melding opgelost of bevestigd voordat iemand er is, dan zegt hij niets.",
+        "data": {
+          "tts": "Spraakdienst",
+          "taal": "Taal",
+          "stil_van": "Stil vanaf",
+          "stil_tot": "Stil tot",
+          "speaker_1": "Speaker 1",
+          "speaker_1_beweging": "Bewegingssensor bij speaker 1",
+          "speaker_2": "Speaker 2",
+          "speaker_2_beweging": "Bewegingssensor bij speaker 2",
+          "speaker_3": "Speaker 3",
+          "speaker_3_beweging": "Bewegingssensor bij speaker 3",
+          "speaker_4": "Speaker 4",
+          "speaker_4_beweging": "Bewegingssensor bij speaker 4"
+        },
+        "data_description": {
+          "tts": "De dienst die tekst uitspreekt, bijvoorbeeld tts.google_translate_en_com.",
+          "taal": "nl voor Nederlands.",
+          "stil_van": "Tussen deze tijden zegt geen enkele speaker iets.",
+          "stil_tot": "Daarna spreekt een speaker pas bij beweging.",
+          "speaker_1_beweging": "In dezelfde kamer. Leeg: beweging ergens in huis telt.",
+          "speaker_2_beweging": "Leeg: beweging ergens in huis telt.",
+          "speaker_3_beweging": "Leeg: beweging ergens in huis telt.",
+          "speaker_4_beweging": "Leeg: beweging ergens in huis telt.",
+          "speaker_1": "Een speaker die een storing mag uitspreken. Kies niet die van Flinn."
         }
       }
     },
@@ -438,15 +490,66 @@
           "personen": "Wie telt als thuis",
           "bewegingen": "Bewegingssensoren",
           "beweging_minuten": "Beweging telt mee",
-          "vakantie_temp": "Vakantietemperatuur",
-          "melding": "Melding naar je telefoon"
+          "vakantie_temp": "Vakantietemperatuur"
         },
         "data_description": {
           "personen": "Personen in Home Assistant. Thuis is iemand die op Thuis staat.",
           "bewegingen": "Beweging telt ook als thuis, bijvoorbeeld als alleen Flinn thuis is.",
           "beweging_minuten": "Zo lang na de laatste beweging telt het nog als thuis.",
-          "vakantie_temp": "Voor alle kamers die regelen, zolang Vakantie aan staat. Draai je op vakantie aan een thermostaat, dan verschuift deze temperatuur.",
-          "melding": "De meldingsdienst van je telefoon (zonder notify.), bijvoorbeeld mobile_app_pixel_8. Je krijgt een melding als Vakantie aan of uit gaat. Leeg: alleen een melding in Home Assistant."
+          "vakantie_temp": "Voor alle kamers die regelen, zolang Vakantie aan staat. Draai je op vakantie aan een thermostaat, dan verschuift deze temperatuur."
+        }
+      },
+      "meldingen": {
+        "title": "Meldingen",
+        "description": "Waar en wanneer de warmtepomp iets meldt. Een melding gaat naar je telefoon en verschijnt in Home Assistant; een storing ook op de speakers (die stel je hierna in). Wat opgelost is, meldt hij ook.",
+        "data": {
+          "melding": "Telefoon",
+          "melding_soorten": "Welke meldingen",
+          "batterij_grens": "Batterij bijna leeg onder",
+          "offline_minuten": "Controller offline na",
+          "controller_melding": "Melding (controller)",
+          "melding_actief": "Melding actief (controller)",
+          "onderhoud_bezig": "Onderhoud bezig (controller)",
+          "bevestigen": "Melding bevestigen (controller)"
+        },
+        "data_description": {
+          "melding": "De meldingsdienst van je telefoon (zonder notify.), bijvoorbeeld mobile_app_pixel_8. Nieuwe telefoon? Kies hem hier. Leeg: alleen meldingen in Home Assistant.",
+          "melding_soorten": "Zet uit wat je niet wilt krijgen.",
+          "batterij_grens": "Van een klimaatsensor. Weer goed als hij 10 % hoger staat.",
+          "offline_minuten": "Zo lang moet de controller onbereikbaar zijn voor een melding.",
+          "controller_melding": "De tekstsensor Melding. Hiermee komen storingen, onderhoud en filters binnen.",
+          "melding_actief": "Hiermee ziet de integratie of de controller offline is.",
+          "onderhoud_bezig": "Tijdens een onderhoudsklus blijven de speakers stil.",
+          "bevestigen": "De knop Meldingen: bevestigen drukt deze ook in (buzzer stil)."
+        }
+      },
+      "speakers": {
+        "title": "Speakers en stille uren",
+        "description": "Bij een storing, C.M.I. onbereikbaar of controller offline spreekt een speaker de melding uit, maar pas als er iemand in die kamer is: als zijn bewegingssensor beweging ziet. Een speaker zonder eigen sensor wacht op beweging ergens in huis. Komt een storing in de stille uren, of is er niemand, dan wacht hij tot er beweging is (bijvoorbeeld als jullie opstaan). Is de melding opgelost of bevestigd voordat iemand er is, dan zegt hij niets.",
+        "data": {
+          "tts": "Spraakdienst",
+          "taal": "Taal",
+          "stil_van": "Stil vanaf",
+          "stil_tot": "Stil tot",
+          "speaker_1": "Speaker 1",
+          "speaker_1_beweging": "Bewegingssensor bij speaker 1",
+          "speaker_2": "Speaker 2",
+          "speaker_2_beweging": "Bewegingssensor bij speaker 2",
+          "speaker_3": "Speaker 3",
+          "speaker_3_beweging": "Bewegingssensor bij speaker 3",
+          "speaker_4": "Speaker 4",
+          "speaker_4_beweging": "Bewegingssensor bij speaker 4"
+        },
+        "data_description": {
+          "tts": "De dienst die tekst uitspreekt, bijvoorbeeld tts.google_translate_en_com.",
+          "taal": "nl voor Nederlands.",
+          "stil_van": "Tussen deze tijden zegt geen enkele speaker iets.",
+          "stil_tot": "Daarna spreekt een speaker pas bij beweging.",
+          "speaker_1_beweging": "In dezelfde kamer. Leeg: beweging ergens in huis telt.",
+          "speaker_2_beweging": "Leeg: beweging ergens in huis telt.",
+          "speaker_3_beweging": "Leeg: beweging ergens in huis telt.",
+          "speaker_4_beweging": "Leeg: beweging ergens in huis telt.",
+          "speaker_1": "Een speaker die een storing mag uitspreken. Kies niet die van Flinn."
         }
       }
     },
@@ -462,6 +565,15 @@
         "uit": "Uit",
         "meekijken": "Meekijken",
         "regelen": "Regelen"
+      }
+    },
+    "melding_soorten": {
+      "options": {
+        "controller": "Storingen en onderhoud (controller, ook offline)",
+        "kamer_sensor": "Kamers: sensor weg, batterij bijna leeg, klep reageert niet",
+        "kamer_vocht": "Kamers: luchtvochtigheid te hoog",
+        "kamer_koud": "Kamers: 3 uur te koud",
+        "vakantie": "Vakantie aan of uit"
       }
     }
   },
@@ -482,6 +594,14 @@
           "meekijken": "Meekijken",
           "regelen": "Regelen"
         }
+      },
+      "stand_meldingen": {
+        "name": "Meldingen: stand",
+        "state": {
+          "uit": "Uit",
+          "meekijken": "Meekijken",
+          "regelen": "Regelen"
+        }
       }
     },
     "sensor": {
@@ -493,6 +613,9 @@
       },
       "naar_de_uvr": {
         "name": "Woonkamer naar de UVR"
+      },
+      "laatste_melding": {
+        "name": "Meldingen: laatste"
       }
     },
     "number": {
@@ -520,6 +643,14 @@
           }
         }
       }
+    },
+    "button": {
+      "testmelding": {
+        "name": "Meldingen: test"
+      },
+      "bevestigen": {
+        "name": "Meldingen: bevestigen"
+      }
     }
   },
   "issues": {
@@ -546,6 +677,18 @@
     "woonkamer_controller_onvolledig": {
       "title": "Warmtepomp: woonkamer kan niet naar de controller",
       "description": "Woonkamer staat op **Regelen**, maar dit ontbreekt: {ontbreekt}. Kies de entiteiten van de controller via Configureren > Controller, en controleer dat de woonkamergroep regelt."
+    },
+    "meldingen_oude_automatisering_aan": {
+      "title": "Warmtepomp: oude meldingen staan nog aan",
+      "description": "Meldingen staat op **Regelen**, maar deze automatiseringen staan nog aan: {automatiseringen}. Dan krijg je alles dubbel. Zet ze uit (Instellingen > Automatiseringen en scènes, niet verwijderen). Terug kan altijd: zet ze weer aan en Meldingen op Meekijken."
+    },
+    "meldingen_niemand": {
+      "title": "Warmtepomp: niemand verstuurt de meldingen van de controller",
+      "description": "Meldingen staat op **{stand}**, en de automatisering *Warmtepomp meldingen* staat uit of bestaat niet. Dan hoor je niets bij een storing. Zet Meldingen op Regelen, of zet de automatisering weer aan."
+    },
+    "meldingen_telefoon_onbekend": {
+      "title": "Warmtepomp: telefoon niet gevonden",
+      "description": "De meldingen gaan naar **{dienst}**, maar die bestaat niet (meer). Nieuwe telefoon? Kies hem bij Warmtepomp > Configureren > Meldingen."
     }
   }
 }

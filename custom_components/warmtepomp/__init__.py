@@ -2,6 +2,7 @@
 
 Fase I1: regelen per kamer. Een thermostaat per kamer met weekschema,
 toeslag en vakantie; de kamers gaan elke minuut naar de controller.
+Fase I2: de woonkamer naar de UVR. Fase I3a: meldingen.
 """
 
 from __future__ import annotations
@@ -19,10 +20,13 @@ from homeassistant.helpers.event import async_call_later
 
 from .dashboard import async_schrijf_dashboard
 from .kamers import KamerRegeling
+from .meldingen import Meldingen
 from .const import (
     K_GEMETEN,
     K_GEWENST,
     K_KOELVRAAG,
+    K_MELDING,
+    K_STAND_MELDINGEN,
     K_STAND_WOONKAMER,
     K_VERWARMEN,
     K_WOONKAMER_GROEP,
@@ -32,7 +36,7 @@ from .verwijzing import cfg_naar_vast
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.CLIMATE, Platform.SENSOR, Platform.SELECT, Platform.NUMBER]
+PLATFORMS: list[Platform] = [Platform.CLIMATE, Platform.SENSOR, Platform.SELECT, Platform.NUMBER, Platform.BUTTON]
 
 type WarmtepompConfigEntry = ConfigEntry[KamerRegeling]
 
@@ -66,6 +70,19 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         options = {**entry.options, **extra} if entry.options else entry.options
         hass.config_entries.async_update_entry(entry, data=data, options=options, minor_version=3)
         _LOGGER.info("Warmtepomp: woonkamer toegevoegd (stand Meekijken)")
+    if entry.minor_version < 4:
+        # I3a: meldingen. De entiteiten van de controller zoeken; de telefoon blijft.
+        from .config_flow import voorstel_meldingen, voorstel_speakers  # noqa: PLC0415
+
+        extra = {**voorstel_meldingen(hass), **voorstel_speakers(hass)}
+        if {**entry.data, **entry.options}.get(K_MELDING):
+            extra.pop(K_MELDING, None)
+        extra[K_STAND_MELDINGEN] = STAND_MEEKIJKEN
+        extra = cfg_naar_vast(hass, extra)
+        data = {**entry.data, **extra}
+        options = {**entry.options, **extra} if entry.options else entry.options
+        hass.config_entries.async_update_entry(entry, data=data, options=options, minor_version=4)
+        _LOGGER.info("Warmtepomp: meldingen toegevoegd (stand Meekijken)")
     return True
 
 
@@ -79,9 +96,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -
         hass.config_entries.async_update_entry(entry, options=copy.deepcopy(cfg))
 
     regeling.bewaar = _bewaar
+    meldingen = Meldingen(hass, regeling)
+    regeling.meldingen = meldingen
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await regeling.async_start()
     entry.async_on_unload(regeling.async_stop)
+    await meldingen.async_start()
+    entry.async_on_unload(meldingen.async_stop)
 
     gepland: list[Callable[[], None]] = []
 
@@ -101,6 +122,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -
         if data["action"] == "update" and "old_entity_id" not in data:
             return
         regeling.herabonneer()
+        meldingen.herabonneer()
         _dashboard_later(5)
 
     @callback
@@ -117,6 +139,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -> bool:
+    meldingen = getattr(entry.runtime_data, "meldingen", None)
+    if meldingen is not None:
+        await meldingen.async_bewaar_nu()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
@@ -126,6 +151,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     from .const import DOMAIN  # noqa: PLC0415
     from .kamers import ALLE_ISSUES  # noqa: PLC0415
+    from .meldingen import ALLE_ISSUES as MELDING_ISSUES  # noqa: PLC0415
 
-    for issue_id in ALLE_ISSUES:
+    for issue_id in (*ALLE_ISSUES, *MELDING_ISSUES):
         ir.async_delete_issue(hass, DOMAIN, issue_id)

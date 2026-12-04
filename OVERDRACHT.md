@@ -54,7 +54,9 @@ Eén integratie in deze repository (via HACS), die de blueprints, packages en he
 | --- | --- |
 | I1 | Kamers: wizard, thermostaat per kamer, weekschema per kamer, toeslag, bodem en vochtgrens, gegevens naar de controller, dashboardbestand. Vervangt nog niets. |
 | I2 | Woonkamer en thermostaat (vervangt de blueprints woonkamer en thermostaat) |
-| I3 | Boiler, energie en meldingen (vervangt de overige blueprints); daarna de oude automatiseringen weg |
+| I3a | Meldingen (vervangt de blueprint meldingen en het script melding versturen) |
+| C11 | Controller: boiler als buffer (stopregel bij afname van het net, gemeten vermogen) |
+| I3b | Boiler en energiecontract (vervangt de blueprint boiler en de packages energiecontract en boiler); daarna de oude automatiseringen weg |
 
 Per onderdeel een stand Uit, Meekijken of Regelen. Oude automatiseringen kun je uitzetten (niet verwijderen) om terug te kunnen.
 
@@ -68,6 +70,21 @@ Gemaakte keuzes (interview 1 december 2026):
 - Meldingen (instelbaar): vocht te hoog, sensor weg of batterij leeg, klep reageert niet. Kamer te koud bestaat, standaard uit.
 - Dashboard: automatisch bijgehouden bestand plus YAML. Koelen per kamer voorbereid.
 - Zigbee via Zigbee2MQTT. Stelmotoren nog niet gekocht, voorkeur NO.
+
+Gemaakte keuzes I3 (interview 3 december 2026):
+
+- Meldingen (I3a): controller, kamers en boilerplan, elke soort aan of uit te zetten in de integratie. Speakers: woonkamer, slaapkamer en hobbykamer (nooit die van Flinn), stille uren 22:00 tot 07:30. Een speaker spreekt pas bij beweging in zijn kamer (zonder eigen sensor: beweging ergens in huis), ook 's avonds als er iemand thuis is maar nog niets getript is. Opgelost of bevestigd voordat iemand er is: niets zeggen.
+- Overstap per onderdeel met de standen Uit, Meekijken en Regelen, ook voor Meldingen en Boiler.
+- Energiecontract (Vast, Variabel, Dynamisch, dag/nacht, begin daltarief, Nord Pool) in de integratie; het package `energiecontract.yaml` kan daarna weg.
+- Boiler (I3b): dezelfde regels als de blueprint (avondplan, ochtendplan, Forecast.Solar, Nord Pool, weekend overdag), plus:
+  - Laadduur leren uit de laatste **7** laadbeurten (een week), de middelste waarde; tot die er zijn 70 min.
+  - Controle achteraf als melding én leerpunt: de melding zegt wat hij nu doet en wat hij leert (bijvoorbeeld de drempel "genoeg zon" een stap hoger, maximaal +50 %, terug na een week zonder misser). Missers 30 dagen bijhouden; 3 keer dezelfde in 7 dagen geeft een melding "dit wordt een patroon". Knop om de leerpunten te wissen.
+  - Geen instelling Salderen: de planning blijft zoals nu. In plaats daarvan **boiler als buffer**: zonneladen op de P1-meter (de controller doet dat al: start bij 2,5 kW teruglevering na 10 min, boiler onder 48 °C) stopt voortaan als er 5 min meer dan 0,5 kW van het net komt, pas na minstens 20 min draaien (compressor); daarna weer laden bij genoeg zon tot vol. Het vermogen van de warmtepomp wordt gemeten met de P1-meter (nu vast 3,5 kW). Dat moet in de controller (C11), zodat het ook zonder HA werkt. Verwachting: ongeveer 1,5 kWh stroom per dag buffer.
+  - In de winter komt er weinig zon: de verwachting van Forecast.Solar beslist, geen vaste maandregel.
+  - Negatieve prijs (alleen Dynamisch): extra laden.
+  - Opties, standaard uit: boilerkaart op het dashboard, laadlogboek (laatste 20), opruimhulp (Reparaties: wat aan oude automatiseringen, helpers en packages weg kan).
+  - Melding boilerplan elke dag, standaard aan (handig in het begin, later uit te zetten).
+- Panelen terugregelen (SMA beperken als de boiler vol is): later, niet in I3.
 
 ## Testen
 
@@ -85,3 +102,4 @@ Gemaakte keuzes (interview 1 december 2026):
 - 0.2.0 (I2, 2 december 2026): woonkamer naar de UVR (`woonkamer.py`). Stand Woonkamer (Uit, Meekijken, Regelen). Bij Regelen: gemeten (bij verandering en elke 5 min), gewenst (15 tot 25, alleen bij verandering), verwarmen toegestaan, koelvraag. De thermostaat van de woonkamergroep (standaard 5) heeft Auto, Heat, Cool, Off en de voorinstelling Vakantie. Getallen Comfort, Laag, Toeslag per kamer en Vakantietemperatuur, bewaard in de opties zonder herladen. Reparaties: oude automatisering nog aan (via `blueprint_in_automation`), niemand stuurt de woonkamer, controller onvolledig. Migratie naar MINOR_VERSION 3 zoekt de controller-entiteiten erbij en zet Woonkamer op Meekijken.
 - 0.2.1 (2 december 2026): voorinstelling Vakantie (geen, vakantie) op elke thermostaat, voor het hele huis via de schakelaar Vakantie van de controller. Een stand kiezen op vakantie zet vakantie uit. Melding bij aan en uit (persistent_notification, en optioneel notify.<K_MELDING>). Logo in `custom_components/warmtepomp/brand/` (icon.png 256, icon@2x.png 512; HA 2026.11 serveert brand-afbeeldingen van eigen integraties), bron in `docs/logo/warmtepomp-logo.svg`.
 - HA 2026.11: climate gebruikt `native_current_temperature`, `native_target_temperature` en `native_temperature_unit`; validatie loopt via Probatio (`import voluptuous` blijft werken).
+- 0.3.0 (I3a, 4 december 2026): meldingen (`meldingen.py`). Volgt de tekstsensor Melding van de controller zoals de oude blueprint (zelfde teksten en advies, notification_id `warmtepomp_melding`, tag `warmtepomp`), plus controller offline via Melding actief. Kamermeldingen per klimaatsensor (woonkamer en keuken samen): sensor weg na 15 min, batterij (zelfde apparaat, of naam met `_battery`) onder de grens en weer goed 10 % hoger, vocht een half uur boven de grens en weer goed 5 % eronder, te koud 3 uur 1,5 graad onder het doel (standaard uit). Kamerteksten van de controller (Kamersensor weg, Luchtvochtigheid te hoog) worden niet dubbel gemeld; Klep reageert niet wel. Speakers: tts.speak per speaker zodra zijn bewegingssensor aan staat (zonder sensor: een bewegingssensor ergens in huis; zonder sensoren: iemand thuis), niet in de stille uren of tijdens een onderhoudsklus; de wachtrij staat in `.storage/warmtepomp.meldingen` en overleeft een herstart. Stand Meldingen: bij Meekijken gaat alleen wat van de controller komt niet de deur uit. Knoppen Meldingen: test en Meldingen: bevestigen (drukt ook Melding bevestigen van de controller). Reparaties: oude meldingen-automatisering aan, niemand verstuurt, telefoon niet gevonden. Wizard: stappen Meldingen en Speakers en stille uren (de telefoon verhuist van Aanwezigheid naar Meldingen). Migratie naar MINOR_VERSION 4 zoekt de controller-entiteiten en zet Meldingen op Meekijken. Zie `dashboard/Meldingen.md`.
