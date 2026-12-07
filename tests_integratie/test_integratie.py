@@ -8,7 +8,7 @@ Eindigt met ALLES OK.
 from __future__ import annotations
 
 import asyncio
-from datetime import timedelta
+from datetime import date, datetime, timedelta
 import importlib
 import json
 import os
@@ -35,6 +35,8 @@ from homeassistant.util import dt as dt_util  # noqa: E402
 import warmtepomp  # noqa: E402
 from warmtepomp import config_flow as cf  # noqa: E402
 from warmtepomp.const import DOMAIN  # noqa: E402
+from warmtepomp import boiler as warmtepomp_boiler  # noqa: E402
+from warmtepomp.dashboard import maak_dashboard  # noqa: E402
 
 NL = json.loads((HIER.parent / "custom_components/warmtepomp/translations/nl.json").read_text(encoding="utf-8"))
 EN = json.loads((HIER.parent / "custom_components/warmtepomp/translations/en.json").read_text(encoding="utf-8"))
@@ -101,6 +103,27 @@ def maak_hass(map_: str) -> HomeAssistant:
         s(f"media_player.{kamer}", "idle")
     s("binary_sensor.beweging_hobbykamer", "off", {"device_class": "motion"},
       last_changed=dt_util.NU[0] - timedelta(hours=2))
+    # De controller: boiler (I3b)
+    P = "schuur_ketelruimte_warmtepomp_esp_"
+    s(f"sensor.{P}boiler_s6", 41.0, {"device_class": "temperature"})
+    s(f"switch.{P}boiler_regelen_door_esp", "on")
+    s(f"binary_sensor.{P}boiler_wordt_geladen", "off")
+    s(f"number.{P}nachtladen_van", 2.0)
+    s(f"number.{P}nachtladen_tot", 3.0)
+    s(f"number.{P}avondcheck_om", 17.0)
+    s(f"number.{P}avondcheck_s_nachts_laden_onder", 45.0)
+    s(f"number.{P}zonneladen_start_bij_teruglevering", 2.5)
+    s(f"button.{P}boiler_een_keer_laden", "unknown")
+    s(f"sensor.{P}boiler_laden_reden", "Geen")
+    s("sensor.schuur_ketelruimte_warmtepomp_controller_laadvermogen_boiler_gemeten", 3000.0, {"device_class": "power"})
+    s("sensor.energy_production_today", 12.0)
+    s("sensor.energy_production_tomorrow", 3.1)
+    s("sensor.power_highest_peak_time_today", "2026-12-02T11:30:00+00:00", {"device_class": "timestamp"})
+    s("input_number.boiler_zon_drempel", 10.0)
+    s("input_boolean.boiler_weekend_overdag", "off")
+    s("input_select.energiecontract", "Variabel")
+    s("automation.warmtepomp_boiler", "on", {"friendly_name": "Warmtepomp boiler"})
+    hass.data["automation_blueprints"]["automation.warmtepomp_boiler"] = "rsatoer/warmtepomp_boiler.yaml"
     hass.config.components.add("automation")
     hass.services.async_register("esphome", "warmtepomp_esp_kamers")
     hass.services.async_register("esphome", "warmtepomp_esp_boiler_laden")
@@ -139,6 +162,9 @@ class NepEntries:
     def __init__(self, hass: HomeAssistant) -> None:
         self.hass = hass
         self.entiteiten: list = []
+
+    def async_entries(self, domain=None):
+        return list(getattr(self, "nep_entries", {}).get(domain, []))
 
     async def async_forward_entry_setups(self, entry, platforms):
         for p in platforms:
@@ -295,8 +321,9 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     inv = invoer_uit_schema(r["data_schema"])
     ok(set(inv) == {"melding_soorten", "batterij_grens", "offline_minuten"}, "Meldingen: welke: alleen de soorten en de grenzen")
     ok("| Telefoon 1 en 2 |" in NL["config"]["step"]["meldingen"]["description"], "uitleg: waar een melding heen gaat")
-    ok(inv["melding_soorten"] == ["controller", "kamer_sensor", "kamer_vocht", "vakantie"], "standaard alles behalve te koud")
-    ok(set(NL["selector"]["melding_soorten"]["options"]) == {"controller", "kamer_sensor", "kamer_vocht", "kamer_koud", "vakantie"},
+    ok(inv["melding_soorten"] == ["controller", "kamer_sensor", "kamer_vocht", "vakantie", "boiler", "boilerplan"],
+       "standaard alles behalve te koud")
+    ok(set(NL["selector"]["melding_soorten"]["options"]) == {"controller", "kamer_sensor", "kamer_vocht", "kamer_koud", "vakantie", "boiler", "boilerplan"},
        "soorten meldingen vertaald")
     r = await f.async_step_meldingen(inv)
     ok(r["step_id"] == "telefoon", "stap telefoon")
@@ -305,7 +332,8 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     ok(keuzes == ["mobile_app_pixel"], "in de lijst alleen telefoons (geen persistent_notification)")
     inv = invoer_uit_schema(r["data_schema"])
     ok(inv["melding"] == "mobile_app_pixel", "telefoon 1 voorgesteld (de enige mobile_app)")
-    ok(inv["melding_soorten_1"] == inv["melding_soorten_2"] == ["controller", "kamer_sensor", "kamer_vocht", "kamer_koud", "vakantie"],
+    ok(inv["melding_soorten_1"] == inv["melding_soorten_2"] == ["controller", "kamer_sensor", "kamer_vocht", "kamer_koud", "vakantie",
+                                                               "boiler", "boilerplan"],
        "per telefoon standaard alles aangevinkt")
     ok("melding_2" not in inv, "telefoon 2 standaard leeg")
     r = await f.async_step_telefoon(inv)
@@ -321,11 +349,36 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     ok(inv["stil_van"] == "22:00:00" and inv["stil_tot"] == "07:30:00", "stille uren 22:00 tot 07:30")
     ok(cf.speakers_uit_invoer(inv)["speaker_4_beweging"] is None, "bewegingssensor zonder speaker telt niet")
     r = await f.async_step_speakers(inv)
+    ok(r["step_id"] == "energie", "stap energiecontract")
+    controleer_vertaling("config", "energie", r)
+    inv = invoer_uit_schema(r["data_schema"])
+    ok(inv["contract"] == "variabel" and inv["dal_van"] == "23:00:00" and inv["dal_weekend"] is True
+       and "prijs_normaal" not in inv and "terugleververgoeding" not in inv,
+       "contract Variabel uit de oude helper, prijzen leeg")
+    ok(set(NL["selector"]["contract"]["options"]) == {"vast", "variabel", "dynamisch"}, "soorten contract vertaald")
+    ok(cf.energie_uit_invoer(inv)["prijs_normaal"] is None, "lege prijs wordt None (geen advies)")
+    r = await f.async_step_energie(inv)
+    ok(r["step_id"] == "boiler", "stap boiler")
+    controleer_vertaling("config", "boiler", r)
+    inv = invoer_uit_schema(r["data_schema"])
+    ok(inv["zon_morgen"] == "sensor.energy_production_tomorrow" and inv["min_startgrens"] == 1.5
+       and inv["zon_drempel"] == 10.0 and inv["grens_normaal"] == 45.0 and inv["grens_wacht"] == 40.0
+       and inv["optie_boilerkaart"] is False, "Forecast.Solar en de oude helpers voorgesteld, opties uit")
+    r = await f.async_step_boiler({**inv, "grens_wacht": 46.0})
+    ok(r["errors"] == {"grens_wacht": "wacht_boven_normaal"}, "wachtgrens boven de normale grens: fout")
+    r = await f.async_step_boiler(inv)
+    ok(r["step_id"] == "boiler_controller", "stap boiler: controller")
+    controleer_vertaling("config", "boiler_controller", r)
+    inv = invoer_uit_schema(r["data_schema"])
+    ok(len([v for v in inv.values() if v]) == 11 and inv["boiler_avond_grens"].endswith("_avondcheck_s_nachts_laden_onder")
+       and inv["boiler_laadvermogen"].endswith("_laadvermogen_boiler_gemeten"), "alle 11 boiler-entiteiten van de controller gevonden")
+    r = await f.async_step_boiler_controller(inv)
     ok(r["step_id"] == "stand", "stap stand")
     controleer_vertaling("config", "stand", r)
     ok(set(NL["selector"]["stand"]["options"]) == {"uit", "meekijken", "regelen"}, "keuzes van stand vertaald")
     r = await f.async_step_stand(invoer_uit_schema(r["data_schema"]))
-    ok(r["type"] == "create_entry" and r["data"]["stand"] == "meekijken" and r["data"]["stand_meldingen"] == "meekijken",
+    ok(r["type"] == "create_entry" and r["data"]["stand"] == "meekijken" and r["data"]["stand_meldingen"] == "meekijken"
+       and r["data"]["stand_boiler"] == "meekijken",
        "klaar: alle standen Meekijken")
     ok("." not in r["data"]["speaker_1"] and "." not in r["data"]["controller_melding"], "speakers en controller als vast nummer")
     g = r["data"]["groepen"]
@@ -531,9 +584,11 @@ async def test_configureren(hass: HomeAssistant, entry: ConfigEntry) -> None:
     controleer_vertaling("options", "init", r)
     opties = r["data_schema"].schema[next(iter(r["data_schema"].schema))].config["options"]
     ok(opties[4]["label"] == "Groep 4: Kinderkamer", "groep met de naam van de kamer")
-    ok([(o["value"], o["label"]) for o in opties[-3:]] == [
+    ok([(o["value"], o["label"]) for o in opties[-6:]] == [
         ("meldingen", "Meldingen: welke"), ("telefoon", "Meldingen: telefoon"),
-        ("speakers", "Meldingen: speakers en stille uren")], "Meldingen in drie aparte onderdelen")
+        ("speakers", "Meldingen: speakers en stille uren"), ("energie", "Energiecontract"),
+        ("boiler", "Boiler: plan"), ("boiler_controller", "Boiler: controller")],
+       "Meldingen en boiler in aparte onderdelen")
     r = await f.async_step_init({"onderdeel": "groep_3"})
     ok(r["step_id"] == "groep_3", "groep 3 openen")
     controleer_vertaling("options", "groep_3", r)
@@ -544,7 +599,7 @@ async def test_configureren(hass: HomeAssistant, entry: ConfigEntry) -> None:
     nieuw = r["data"]
     ok(nieuw["groepen"][2]["comfort"] == 17.0 and nieuw["groepen"][2]["regelen"] is False, "groep 3 gewijzigd")
     ok(nieuw["groepen"][1] == entry.data["groepen"][1] and nieuw["dienst"] == entry.data["dienst"], "de rest blijft")
-    for stap in ("controller", "aanwezigheid", "meldingen", "telefoon", "speakers"):
+    for stap in ("controller", "aanwezigheid", "meldingen", "telefoon", "speakers", "energie", "boiler", "boiler_controller"):
         r = await getattr(f, f"async_step_{stap}")()
         controleer_vertaling("options", stap, r)
         r2 = await getattr(f, f"async_step_{stap}")(invoer_uit_schema(r["data_schema"]))
@@ -1093,6 +1148,155 @@ async def test_meldingen(hass: HomeAssistant, entry: ConfigEntry) -> None:
             ok(issue in tt["issues"] and {"title", "description"} <= set(tt["issues"][issue]), f"{taal}: tekst voor {issue}")
 
 
+async def test_boiler(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> None:
+    print("Boiler: Meekijken")
+    st = hass.states.get
+    P = "schuur_ketelruimte_warmtepomp_esp_"
+    b = entry.runtime_data.boiler
+    b.cfg["melding_soorten"] = ["controller", "kamer_sensor", "kamer_vocht", "vakantie", "boiler", "boilerplan"]
+    plan = "sensor.warmtepomp_boiler_plan"
+    ok(st("select.warmtepomp_boiler_stand").state == "meekijken", "Boiler: stand Meekijken")
+    ok(st(plan) is not None and st(plan).state.startswith("Vannacht"), "na de start staat er al een plan")
+
+    def zet(van: int) -> list:
+        return [(d["entity_id"].split(P)[-1], d["value"]) for (a, s, d) in hass.services.aanroepen[van:]
+                if a == "number" and s == "set_value" and P in d["entity_id"]]
+
+    def berichten(van: int) -> list:
+        return [d["title"] for (a, s, d) in hass.services.aanroepen[van:] if a == "notify"]
+
+    hass.states.async_set(f"sensor.{P}boiler_s6", 41.0, {"device_class": "temperature"})
+    hass.states.async_set("sensor.energy_production_tomorrow", 3.1)
+    await tot_lokaal(hass, 16, 30)
+    n = len(hass.services.aanroepen)
+    await tijd_vers(hass, 40 * 60)
+    ok(not zet(n), "Meekijken: niets op de controller gezet")
+    ok(st(plan).state == "Vannacht 23:00-00:10" and st(plan).attributes["grens"] == 45.0
+       and st(plan).attributes["laadduur"] == 70, "plan: vannacht 23:00, 70 min, onder 45 °C")
+    m = [d for (a, s, d) in hass.services.aanroepen[n:] if a == "notify" and "boilerplan" in d["title"]]
+    ok(len(m) == 1 and m[0]["title"] == "Warmtepomp: boilerplan (meekijken)" and "anders dan de integratie" in m[0]["message"]
+       and "3,1 kWh" in m[0]["message"], "na de avondcheck: melding boilerplan, met het verschil met de controller")
+    ok(st(plan).attributes["gelijk"] is False, "sensor: niet gelijk (de controller heeft nog 02:00)")
+
+    print("Boiler: Regelen")
+    await ent(hass, "_stand_boiler").async_select_option("regelen")
+    await tijd(hass, 65)
+    i = ir.ISSUES.get((DOMAIN, "boiler_oude_automatisering_aan"))
+    ok(i is not None and i["plaats"]["automatiseringen"] == "Warmtepomp boiler", "Regelen met oude automatisering aan: waarschuwing")
+    hass.states.async_set("automation.warmtepomp_boiler", "off", {"friendly_name": "Warmtepomp boiler"})
+    await tijd(hass, 65)
+    ok(not [x for x in ir.ISSUES if x[1].startswith("boiler")], "oude automatisering uit: geen waarschuwing")
+    await tot_lokaal(hass, 16, 40)
+    n = len(hass.services.aanroepen)
+    await tijd_vers(hass, 10 * 60)
+    ok(sorted(zet(n)) == [("nachtladen_tot", 0.25), ("nachtladen_van", 23.0)],
+       "16:45: venster 23:00 tot 00:15 op de controller (grens stond al op 45)")
+    ok(st(plan).attributes["gelijk"] is True, "nu gelijk")
+    # De controller laadt niet: controle achteraf
+    await tot_lokaal(hass, 0, 40)
+    t = berichten(n)
+    ok("Warmtepomp: boiler vannacht niet geladen" in t, "00:35: niet geladen terwijl het gepland stond: melding")
+    m = [d for (a, s, d) in hass.services.aanroepen[n:] if a == "notify" and d["title"] == "Warmtepomp: boiler vannacht niet geladen"]
+    ok("Wat ik nu doe" in m[0]["message"] and "Wat ik leer" in m[0]["message"], "de melding zegt wat hij doet en wat hij leert")
+    ok(str(st("sensor.warmtepomp_boiler_leerpunten").state) == "1", "één leerpunt")
+
+    print("Boiler: laadduur leren")
+    geladen = f"binary_sensor.{P}boiler_wordt_geladen"
+    for _ in range(7):
+        hass.states.async_set(geladen, "on")
+        await tijd(hass, 60 * 60)
+        hass.states.async_set(geladen, "off")
+        await tijd(hass, 60)
+    ok(b.laadduur() == 60 and len(b.laadbeurten) == 7, "7 laadbeurten van 60 min: laadduur 60")
+
+    print("Boiler: wachten op de zon")
+    hass.states.async_set(f"sensor.{P}boiler_s6", 43.0, {"device_class": "temperature"})
+    hass.states.async_set("sensor.energy_production_tomorrow", 14.2)
+    await tot_lokaal(hass, 16, 40)
+    n = len(hass.services.aanroepen)
+    await tijd_vers(hass, 10 * 60)
+    ok(("avondcheck_s_nachts_laden_onder", 40.0) in zet(n) and "Wacht op de zon" in st(plan).attributes["tekst"]
+       and st(plan).state == "Vannacht niet nodig", "morgen 14,2 kWh en boiler 43 °C: grens 40, wachten op de zon")
+    await tot_lokaal(hass, 6, 5)
+    ok(("avondcheck_s_nachts_laden_onder", 45.0) in zet(n), "06:00: grens terug naar 45")
+    hass.states.async_set(f"sensor.{P}boiler_s6", 39.0, {"device_class": "temperature"})
+    await tot_lokaal(hass, 16, 35)
+    t = berichten(n)
+    ok("Warmtepomp: zon viel tegen" in t and b.zon_factor == 0.1 and b.zon_drempel == 11.0,
+       "16:30: zon viel tegen, boiler 39 °C: melding, en voortaan pas wachten vanaf 11 kWh")
+    hass.states.async_set("sensor.energy_production_tomorrow", 10.5)
+    await tot_lokaal(hass, 16, 50)
+    ok("Wacht op de zon" not in st(plan).attributes["tekst"], "10,5 kWh is nu niet meer genoeg (drempel 11)")
+    b._misser("geen_lading", "Warmtepomp: boiler vannacht niet geladen", "Test.", "test.")
+    n = len(hass.services.aanroepen)
+    b._misser("geen_lading", "Warmtepomp: boiler vannacht niet geladen", "Test.", "test.")
+    await tijd(hass, 1)
+    ok("Warmtepomp: boiler, dit wordt een patroon" in berichten(n), "3 keer in een week dezelfde misser: melding patroon")
+    await ent(hass, "_leerpunten_wissen").async_press()
+    ok(b.zon_factor == 0 and not b.leerpunten and str(st("sensor.warmtepomp_boiler_leerpunten").state) == "0",
+       "Boiler: leerpunten wissen: alles terug")
+
+    print("Boiler: wat is het goedkoopst")
+    ok(warmtepomp_boiler.startgrens_kw(0.30, 0.15, 0.05, 3.0) == 1.8, "dag 0,30, nacht 0,15, terug 0,05: vanaf 1,8 kW zon")
+    ok(warmtepomp_boiler.startgrens_kw(0.28, 0.26, 0.05, 3.0) == 0.6, "nacht bijna even duur: al bij weinig zon (0,6 kW)")
+    ok(warmtepomp_boiler.startgrens_kw(0.25, 0.25, 0.30, 3.0) is None, "terugleveren duurder dan kopen: geen advies")
+    b.cfg.update({"prijs_normaal": 0.28, "prijs_dal": 0.26, "terugleververgoeding": 0.05, "dal_weekend": False})
+    await tot_lokaal(hass, 16, 50)
+    ok(st(plan).attributes["startgrens_zon"] == 1.5, "nacht bijna even duur (0,6 kW): toch nooit onder 1,5 kW starten")
+    b.cfg.update({"prijs_normaal": 0.30, "prijs_dal": 0.15, "terugleververgoeding": 0.05, "dal_weekend": False})
+    hass.states.async_set(f"sensor.{P}boiler_s6", 41.0, {"device_class": "temperature"})
+    await tot_lokaal(hass, 16, 50)
+    ok(st(plan).attributes["startgrens_zon"] == 1.8 and "Daltarief" in st(plan).attributes["tekst"],
+       "met prijzen: startgrens zonneladen 1,8 kW (3 kW laden)")
+    n = len(hass.services.aanroepen)
+    await tot_lokaal(hass, 6, 5)
+    ok(("zonneladen_start_bij_teruglevering", 1.8) in zet(n), "06:00: startgrens 1,8 kW op de controller")
+
+    print("Boiler: dynamisch en negatieve prijs")
+
+    def prijzen(data):
+        dag = date.fromisoformat(data["date"])
+        uit = []
+        for kw in range(96):
+            begin = datetime.combine(dag, datetime.min.time(), dt_util.DEFAULT_TIME_ZONE) + timedelta(minutes=15 * kw)
+            prijs = -20.0 if begin.hour in (2, 3) else 120.0  # euro per MWh
+            uit.append({"start": begin.isoformat(), "end": (begin + timedelta(minutes=15)).isoformat(), "price": prijs})
+        return {"NL": uit}
+
+    hass.services.async_register("nordpool", "get_prices_for_date", prijzen)
+    b.cfg.update({"contract": "dynamisch", "nordpool_entry": "np1", "nordpool_opslag": 0.0})
+    hass.states.async_set("sensor.energy_production_tomorrow", 2.0)
+    await tot_lokaal(hass, 16, 50)
+    ok(st(plan).state == "Vannacht 02:00-03:00" and st(plan).attributes["grens"] == 50.0
+       and "Negatieve prijs" in st(plan).attributes["tekst"], "dynamisch: goedkoopste blok 02:00 met negatieve prijs, laden tot 50 °C")
+    b.cfg.update({"contract": "variabel"})
+
+    print("Boiler: weekend overdag en opruimhulp")
+    b.cfg.update({"weekend_overdag": True, "optie_opruimhulp": True})
+    hass.states.async_set(f"sensor.{P}boiler_s6", 42.0, {"device_class": "temperature"})
+    while dt_util.now().isoweekday() != 6:
+        await tot_lokaal(hass, 9, 0)
+    hass.states.async_set("sensor.power_highest_peak_time_today",
+                          dt_util.now().replace(hour=13, minute=0).astimezone(dt_util.DEFAULT_TIME_ZONE).isoformat())
+    n = len(hass.services.aanroepen)
+    await tot_lokaal(hass, 16, 0)
+    ok(not [d for (a, s, d) in hass.services.aanroepen[n:] if a == "button" and s == "press"],
+       "zaterdag: niet geforceerd laden; de controller laadt op zon (afbreken en afwachten)")
+    os.makedirs(os.path.join(map_, "packages"), exist_ok=True)
+    open(os.path.join(map_, "packages", "warmtepomp_boiler.yaml"), "w").close()
+    await tijd(hass, 16 * 60)
+    i = ir.ISSUES.get((DOMAIN, "opruimen"))
+    ok(i is not None and "automatisering Warmtepomp boiler" in i["plaats"]["lijst"]
+       and "packages/warmtepomp_boiler.yaml" in i["plaats"]["lijst"], "opruimhulp: oude automatisering en package kunnen weg")
+    for issue in ("boiler_oude_automatisering_aan", "boiler_niemand", "boiler_controller_onvolledig", "opruimen"):
+        for taal, tt in (("nl", NL), ("en", EN)):
+            ok(issue in tt["issues"], f"{taal}: tekst voor {issue}")
+    d = maak_dashboard(["select.a"], [], None, ["select.warmtepomp_boiler_stand", f"sensor.{P}boiler_s6"], f"sensor.{P}boiler_s6")
+    kaart = d["views"][0]["cards"][1]
+    ok(kaart["type"] == "vertical-stack" and kaart["cards"][0]["title"] == "Boiler"
+       and kaart["cards"][1]["hours_to_show"] == 48, "boilerkaart met grafiek van 48 uur")
+
+
 async def test_migratie(hass: HomeAssistant) -> None:
     print("Van 0.1.0 naar 0.1.1")
     oud = {"dienst": "warmtepomp_esp_kamers", "kamerregeling": "sensor.schuur_ketelruimte_warmtepomp_esp_kamerregeling",
@@ -1102,7 +1306,7 @@ async def test_migratie(hass: HomeAssistant) -> None:
     entry = ConfigEntry("e2", oud, minor_version=1)
     ok(await warmtepomp.async_migrate_entry(hass, entry), "migratie gelukt")
     reg = er.async_get(hass)
-    ok(entry.minor_version == 4 and "." not in entry.data["groepen"][0]["temp"]
+    ok(entry.minor_version == 5 and "." not in entry.data["groepen"][0]["temp"]
        and er.async_resolve_entity_id(reg, entry.data["groepen"][0]["temp"]) == "sensor.klimaat_slaapkamer_temperature",
        "entity-ID's omgezet naar vaste nummers")
     ok(entry.data["groepen"][0]["schema"] is None and entry.data["dienst"] == "warmtepomp_esp_kamers", "de rest blijft")
@@ -1117,11 +1321,19 @@ async def test_migratie(hass: HomeAssistant) -> None:
     ok(entry.data["melding"] == "mobile_app_pixel", "telefoon voorgesteld (de enige)")
     entry = ConfigEntry("e3", {**oud, "personen": []}, options={"dienst": "warmtepomp_esp_kamers", "groepen": oud["groepen"]}, minor_version=2)
     ok(await warmtepomp.async_migrate_entry(hass, entry), "migratie vanaf 0.1.1 gelukt")
-    ok(entry.minor_version == 4 and "gemeten" in entry.options and "gemeten" in entry.data, "ook de opties aangevuld")
+    ok(entry.minor_version == 5 and "gemeten" in entry.options and "gemeten" in entry.data, "ook de opties aangevuld")
     entry = ConfigEntry("e4", {**oud, "melding": "mobile_app_oude_telefoon"}, minor_version=3)
     ok(await warmtepomp.async_migrate_entry(hass, entry), "migratie vanaf 0.2.x gelukt")
     ok(entry.data["melding"] == "mobile_app_oude_telefoon" and entry.data["stand_meldingen"] == "meekijken",
        "de gekozen telefoon blijft")
+    entry = ConfigEntry("e5", {**oud, "melding_soorten": ["controller"], "melding_soorten_1": ["controller", "vakantie"]},
+                        minor_version=4)
+    ok(await warmtepomp.async_migrate_entry(hass, entry), "migratie vanaf 0.3.x gelukt")
+    ok(entry.minor_version == 5 and entry.data["stand_boiler"] == "meekijken" and entry.data["contract"] == "variabel"
+       and entry.data["melding_soorten"] == ["controller", "boiler", "boilerplan"]
+       and entry.data["melding_soorten_1"] == ["controller", "vakantie", "boiler", "boilerplan"]
+       and er.async_resolve_entity_id(reg, entry.data["boiler_s6"]) == "sensor.schuur_ketelruimte_warmtepomp_esp_boiler_s6",
+       "0.4.0: boiler erbij (Meekijken), boilerplan aan voor telefoon 1, controller-entiteiten gevonden")
 
 
 async def main() -> None:
@@ -1137,6 +1349,7 @@ async def main() -> None:
         await test_vakantie(hass, entry)
         await test_hernoemen(hass, map_)
         await test_meldingen(hass, hass.config_entries_entry)
+        await test_boiler(hass, hass.config_entries_entry, map_)
         await test_migratie(hass)
     ok(NL == EN, "en.json gelijk aan nl.json (Nederlandse namen, dus Nederlandse entity_id's)")
     print(f"\n{TELLER[0]} controles. ALLES OK")

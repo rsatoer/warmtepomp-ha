@@ -16,6 +16,58 @@ from homeassistant.config_entries import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er, selector as sel
 
+from .const import (
+    CONTRACT_VARIABEL,
+    CONTRACTEN,
+    K_B_AVOND_GRENS,
+    K_B_AVOND_TIJD,
+    K_B_EEN_KEER,
+    K_B_LAADVERMOGEN,
+    K_B_NACHT_TOT,
+    K_B_NACHT_VAN,
+    K_B_REDEN,
+    K_B_REGIE,
+    K_B_S6,
+    K_B_WORDT_GELADEN,
+    K_B_ZON_START,
+    K_CONTRACT,
+    K_DAG_TOT,
+    K_DAG_VAN,
+    K_DAL_TOT,
+    K_DAL_VAN,
+    K_DAL_WEEKEND,
+    K_GRENS_NORMAAL,
+    K_GRENS_WACHT,
+    K_MIN_STARTGRENS,
+    K_NACHT_TOT,
+    K_NACHT_VAN,
+    K_NORDPOOL,
+    K_NORDPOOL_GEBIED,
+    K_OCHTEND_OM,
+    K_OPSLAG,
+    K_OPT_KAART,
+    K_OPT_LOGBOEK,
+    K_OPT_OPRUIM,
+    K_PRIJS_DAL,
+    K_PRIJS_NORMAAL,
+    K_STAND_BOILER,
+    K_TERUGLEVER,
+    K_WEEKEND_OVERDAG,
+    K_ZON_DREMPEL,
+    K_ZON_MORGEN,
+    K_ZON_VANDAAG,
+    STANDAARD_DAG_TOT,
+    STANDAARD_DAG_VAN,
+    STANDAARD_DAL_TOT,
+    STANDAARD_DAL_VAN,
+    STANDAARD_MIN_STARTGRENS,
+    STANDAARD_GRENS_NORMAAL,
+    STANDAARD_GRENS_WACHT,
+    STANDAARD_NACHT_TOT,
+    STANDAARD_NACHT_VAN,
+    STANDAARD_OCHTEND_OM,
+    STANDAARD_ZON_DREMPEL,
+)
 from .verwijzing import cfg_naar_ids, cfg_naar_vast
 from .const import (
     DOMAIN,
@@ -360,7 +412,170 @@ def schema_speakers(w: dict[str, Any]) -> vol.Schema:
     return vol.Schema(velden)
 
 
-def schema_stand(stand: str, stand_woonkamer: str, stand_meldingen: str) -> vol.Schema:
+# ---------------------------------------------------------------- I3b
+def _nordpool_entries(hass: HomeAssistant) -> list[sel.SelectOptionDict]:
+    entries = getattr(hass.config_entries, "async_entries", None)
+    lijst = entries("nordpool") if callable(entries) else []
+    return [sel.SelectOptionDict(value=e.entry_id, label=e.title or e.entry_id) for e in lijst]
+
+
+def voorstel_energie(hass: HomeAssistant) -> dict[str, Any]:
+    oud = hass.states.get("input_select.energiecontract")
+    contract = str(oud.state).lower() if oud is not None else CONTRACT_VARIABEL
+    np = _nordpool_entries(hass)
+    return {
+        K_CONTRACT: contract if contract in CONTRACTEN else CONTRACT_VARIABEL,
+        K_PRIJS_NORMAAL: None,
+        K_PRIJS_DAL: None,
+        K_DAL_VAN: STANDAARD_DAL_VAN,
+        K_DAL_TOT: STANDAARD_DAL_TOT,
+        K_DAL_WEEKEND: True,
+        K_TERUGLEVER: None,
+        K_NORDPOOL: np[0]["value"] if np else None,
+        K_NORDPOOL_GEBIED: "NL",
+        K_OPSLAG: None,
+    }
+
+
+def voorstel_boiler(hass: HomeAssistant) -> dict[str, Any]:
+    """Uit de helpers van de oude boiler-automatisering, en Forecast.Solar."""
+    weekend = hass.states.get("input_boolean.boiler_weekend_overdag")
+    return {
+        K_ZON_VANDAAG: _zoek(hass, "sensor", eindigt="energy_production_today"),
+        K_ZON_MORGEN: _zoek(hass, "sensor", eindigt="energy_production_tomorrow"),
+        K_ZON_DREMPEL: _getal_van(hass, "input_number.boiler_zon_drempel", STANDAARD_ZON_DREMPEL),
+        K_WEEKEND_OVERDAG: weekend is not None and weekend.state == "on",
+        K_GRENS_NORMAAL: STANDAARD_GRENS_NORMAAL,
+        K_GRENS_WACHT: STANDAARD_GRENS_WACHT,
+        K_MIN_STARTGRENS: STANDAARD_MIN_STARTGRENS,
+        K_NACHT_VAN: STANDAARD_NACHT_VAN,
+        K_NACHT_TOT: STANDAARD_NACHT_TOT,
+        K_DAG_VAN: STANDAARD_DAG_VAN,
+        K_DAG_TOT: STANDAARD_DAG_TOT,
+        K_OCHTEND_OM: STANDAARD_OCHTEND_OM,
+        K_OPT_KAART: False,
+        K_OPT_LOGBOEK: False,
+        K_OPT_OPRUIM: False,
+    }
+
+
+BOILER_ZOEK = {
+    K_B_S6: ("sensor", "_boiler_s6"),
+    K_B_REGIE: ("switch", "_boiler_regelen_door_esp"),
+    K_B_WORDT_GELADEN: ("binary_sensor", "_boiler_wordt_geladen"),
+    K_B_NACHT_VAN: ("number", "_nachtladen_van"),
+    K_B_NACHT_TOT: ("number", "_nachtladen_tot"),
+    K_B_AVOND_TIJD: ("number", "_avondcheck_om"),
+    K_B_AVOND_GRENS: ("number", "_avondcheck_s_nachts_laden_onder"),
+    K_B_ZON_START: ("number", "_zonneladen_start_bij_teruglevering"),
+    K_B_EEN_KEER: ("button", "_boiler_een_keer_laden"),
+    K_B_REDEN: ("sensor", "_boiler_laden_reden"),
+    K_B_LAADVERMOGEN: ("sensor", "_laadvermogen_boiler_gemeten"),
+}
+
+
+def voorstel_boiler_controller(hass: HomeAssistant) -> dict[str, Any]:
+    return {k: _zoek(hass, d, eindigt=e, bevat=["warmtepomp"]) for k, (d, e) in BOILER_ZOEK.items()}
+
+
+def _prijsveld(minimum: float = 0.0) -> sel.NumberSelector:
+    return sel.NumberSelector(sel.NumberSelectorConfig(
+        min=minimum, max=2, step=0.001, unit_of_measurement="€/kWh", mode=sel.NumberSelectorMode.BOX))
+
+
+def schema_energie(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
+    np = _nordpool_entries(hass)
+    if w.get(K_NORDPOOL) and w[K_NORDPOOL] not in [o["value"] for o in np]:
+        np.append(sel.SelectOptionDict(value=w[K_NORDPOOL], label=w[K_NORDPOOL]))
+    return vol.Schema({
+        vol.Required(K_CONTRACT, default=w.get(K_CONTRACT) or CONTRACT_VARIABEL): sel.SelectSelector(
+            sel.SelectSelectorConfig(options=list(CONTRACTEN), translation_key="contract",
+                                     mode=sel.SelectSelectorMode.LIST)),
+        vol.Optional(K_PRIJS_NORMAAL, description=_voorstel(w.get(K_PRIJS_NORMAAL))): _prijsveld(),
+        vol.Optional(K_PRIJS_DAL, description=_voorstel(w.get(K_PRIJS_DAL))): _prijsveld(),
+        vol.Required(K_DAL_VAN, default=str(w.get(K_DAL_VAN) or STANDAARD_DAL_VAN)): sel.TimeSelector(),
+        vol.Required(K_DAL_TOT, default=str(w.get(K_DAL_TOT) or STANDAARD_DAL_TOT)): sel.TimeSelector(),
+        vol.Required(K_DAL_WEEKEND, default=bool(w.get(K_DAL_WEEKEND, True))): sel.BooleanSelector(),
+        vol.Optional(K_TERUGLEVER, description=_voorstel(w.get(K_TERUGLEVER))): _prijsveld(-1.0),
+        vol.Optional(K_NORDPOOL, description=_voorstel(w.get(K_NORDPOOL))): sel.SelectSelector(
+            sel.SelectSelectorConfig(options=np, custom_value=True, mode=sel.SelectSelectorMode.DROPDOWN)),
+        vol.Required(K_NORDPOOL_GEBIED, default=str(w.get(K_NORDPOOL_GEBIED) or "NL")): sel.TextSelector(),
+        vol.Optional(K_OPSLAG, description=_voorstel(w.get(K_OPSLAG))): _prijsveld(),
+    })
+
+
+def schema_boiler(w: dict[str, Any]) -> vol.Schema:
+    def tijd(k: str, standaard: str) -> tuple[Any, Any]:
+        return vol.Required(k, default=str(w.get(k) or standaard)), sel.TimeSelector()
+
+    velden: dict[Any, Any] = {
+        vol.Optional(K_ZON_VANDAAG, description=_voorstel(w.get(K_ZON_VANDAAG))): _entiteit("sensor"),
+        vol.Optional(K_ZON_MORGEN, description=_voorstel(w.get(K_ZON_MORGEN))): _entiteit("sensor"),
+        vol.Required(K_ZON_DREMPEL, default=float(w.get(K_ZON_DREMPEL, STANDAARD_ZON_DREMPEL))): _getal(0, 100, 0.5, "kWh"),
+        vol.Required(K_WEEKEND_OVERDAG, default=bool(w.get(K_WEEKEND_OVERDAG))): sel.BooleanSelector(),
+        vol.Required(K_GRENS_NORMAAL, default=float(w.get(K_GRENS_NORMAAL, STANDAARD_GRENS_NORMAAL))): _getal(30, 51, 0.5, "°C"),
+        vol.Required(K_GRENS_WACHT, default=float(w.get(K_GRENS_WACHT, STANDAARD_GRENS_WACHT))): _getal(30, 51, 0.5, "°C"),
+        vol.Required(K_MIN_STARTGRENS, default=float(w.get(K_MIN_STARTGRENS, STANDAARD_MIN_STARTGRENS))):
+            _getal(0.5, 8, 0.1, "kW"),
+    }
+    for k, s in ((K_NACHT_VAN, STANDAARD_NACHT_VAN), (K_NACHT_TOT, STANDAARD_NACHT_TOT), (K_DAG_VAN, STANDAARD_DAG_VAN),
+                 (K_DAG_TOT, STANDAARD_DAG_TOT), (K_OCHTEND_OM, STANDAARD_OCHTEND_OM)):
+        sleutel, selector = tijd(k, s)
+        velden[sleutel] = selector
+    for k in (K_OPT_KAART, K_OPT_LOGBOEK, K_OPT_OPRUIM):
+        velden[vol.Required(k, default=bool(w.get(k)))] = sel.BooleanSelector()
+    return vol.Schema(velden)
+
+
+def schema_boiler_controller(w: dict[str, Any]) -> vol.Schema:
+    return vol.Schema({
+        vol.Optional(k, description=_voorstel(w.get(k))): _entiteit(d) for k, (d, _e) in BOILER_ZOEK.items()
+    })
+
+
+def energie_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
+    def prijs(k: str) -> float | None:
+        v = invoer.get(k)
+        return None if v in (None, "") else float(v)
+
+    return {
+        K_CONTRACT: invoer.get(K_CONTRACT) if invoer.get(K_CONTRACT) in CONTRACTEN else CONTRACT_VARIABEL,
+        K_PRIJS_NORMAAL: prijs(K_PRIJS_NORMAAL),
+        K_PRIJS_DAL: prijs(K_PRIJS_DAL),
+        K_DAL_VAN: str(invoer.get(K_DAL_VAN) or STANDAARD_DAL_VAN),
+        K_DAL_TOT: str(invoer.get(K_DAL_TOT) or STANDAARD_DAL_TOT),
+        K_DAL_WEEKEND: bool(invoer.get(K_DAL_WEEKEND)),
+        K_TERUGLEVER: prijs(K_TERUGLEVER),
+        K_NORDPOOL: invoer.get(K_NORDPOOL) or None,
+        K_NORDPOOL_GEBIED: str(invoer.get(K_NORDPOOL_GEBIED) or "NL").strip().upper() or "NL",
+        K_OPSLAG: prijs(K_OPSLAG),
+    }
+
+
+def boiler_uit_invoer(invoer: dict[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
+    uit: dict[str, Any] = {
+        K_ZON_VANDAAG: invoer.get(K_ZON_VANDAAG) or None,
+        K_ZON_MORGEN: invoer.get(K_ZON_MORGEN) or None,
+        K_ZON_DREMPEL: float(invoer[K_ZON_DREMPEL]),
+        K_WEEKEND_OVERDAG: bool(invoer.get(K_WEEKEND_OVERDAG)),
+        K_GRENS_NORMAAL: float(invoer[K_GRENS_NORMAAL]),
+        K_GRENS_WACHT: float(invoer[K_GRENS_WACHT]),
+        K_MIN_STARTGRENS: float(invoer[K_MIN_STARTGRENS]),
+    }
+    for k in (K_NACHT_VAN, K_NACHT_TOT, K_DAG_VAN, K_DAG_TOT, K_OCHTEND_OM):
+        uit[k] = str(invoer[k])
+    for k in (K_OPT_KAART, K_OPT_LOGBOEK, K_OPT_OPRUIM):
+        uit[k] = bool(invoer.get(k))
+    fouten = {K_GRENS_WACHT: "wacht_boven_normaal"} if uit[K_GRENS_WACHT] > uit[K_GRENS_NORMAAL] else {}
+    return uit, fouten
+
+
+def boiler_controller_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
+    return {k: invoer.get(k) or None for k in BOILER_ZOEK}
+
+
+def schema_stand(stand: str, stand_woonkamer: str, stand_meldingen: str,
+                 stand_boiler: str = STAND_MEEKIJKEN) -> vol.Schema:
     def keuze() -> sel.SelectSelector:
         return sel.SelectSelector(
             sel.SelectSelectorConfig(options=list(STANDEN), translation_key="stand", mode=sel.SelectSelectorMode.LIST)
@@ -371,6 +586,7 @@ def schema_stand(stand: str, stand_woonkamer: str, stand_meldingen: str) -> vol.
             vol.Required(K_STAND, default=stand): keuze(),
             vol.Required(K_STAND_WOONKAMER, default=stand_woonkamer): keuze(),
             vol.Required(K_STAND_MELDINGEN, default=stand_meldingen): keuze(),
+            vol.Required(K_STAND_BOILER, default=stand_boiler): keuze(),
         }
     )
 
@@ -479,7 +695,8 @@ class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
     # 2: verwijzingen als vaste nummers uit het entiteitenregister (0.1.1)
     # 3: woonkamer naar de UVR (0.2.0)
     # 4: meldingen (0.3.0)
-    MINOR_VERSION = 4
+    # 5: boiler en energiecontract (0.4.0)
+    MINOR_VERSION = 5
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {K_GROEPEN: []}
@@ -566,14 +783,43 @@ class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_speakers(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             self._data.update(speakers_uit_invoer(user_input))
-            return await self.async_step_stand()
+            return await self.async_step_energie()
         return self.async_show_form(
             step_id="speakers", data_schema=schema_speakers(voorstel_speakers(self.hass)), last_step=False
         )
 
+    async def async_step_energie(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            self._data.update(energie_uit_invoer(user_input))
+            return await self.async_step_boiler()
+        return self.async_show_form(
+            step_id="energie", data_schema=schema_energie(self.hass, voorstel_energie(self.hass)), last_step=False
+        )
+
+    async def async_step_boiler(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        fouten: dict[str, str] = {}
+        if user_input is not None:
+            waarden, fouten = boiler_uit_invoer(user_input)
+            if not fouten:
+                self._data.update(waarden)
+                return await self.async_step_boiler_controller()
+        return self.async_show_form(
+            step_id="boiler", data_schema=schema_boiler(user_input or voorstel_boiler(self.hass)),
+            errors=fouten, last_step=False,
+        )
+
+    async def async_step_boiler_controller(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            self._data.update(boiler_controller_uit_invoer(user_input))
+            return await self.async_step_stand()
+        return self.async_show_form(
+            step_id="boiler_controller", data_schema=schema_boiler_controller(voorstel_boiler_controller(self.hass)),
+            last_step=False,
+        )
+
     async def async_step_stand(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            for sleutel in (K_STAND, K_STAND_WOONKAMER, K_STAND_MELDINGEN):
+            for sleutel in (K_STAND, K_STAND_WOONKAMER, K_STAND_MELDINGEN, K_STAND_BOILER):
                 stand = user_input.get(sleutel)
                 self._data[sleutel] = stand if stand in STANDEN else STAND_MEEKIJKEN
             return self.async_create_entry(title="Warmtepomp", data=cfg_naar_vast(self.hass, self._data))
@@ -609,6 +855,9 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
         opties.append(sel.SelectOptionDict(value="meldingen", label="Meldingen: welke"))
         opties.append(sel.SelectOptionDict(value="telefoon", label="Meldingen: telefoon"))
         opties.append(sel.SelectOptionDict(value="speakers", label="Meldingen: speakers en stille uren"))
+        opties.append(sel.SelectOptionDict(value="energie", label="Energiecontract"))
+        opties.append(sel.SelectOptionDict(value="boiler", label="Boiler: plan"))
+        opties.append(sel.SelectOptionDict(value="boiler_controller", label="Boiler: controller"))
         schema = vol.Schema(
             {vol.Required(ONDERDEEL): sel.SelectSelector(sel.SelectSelectorConfig(options=opties, mode=sel.SelectSelectorMode.LIST))}
         )
@@ -691,3 +940,27 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
             cfg.update(speakers_uit_invoer(user_input))
             return self._opslaan(cfg)
         return self.async_show_form(step_id="speakers", data_schema=schema_speakers(cfg))
+
+    async def async_step_energie(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        cfg = self._cfg()
+        if user_input is not None:
+            cfg.update(energie_uit_invoer(user_input))
+            return self._opslaan(cfg)
+        return self.async_show_form(step_id="energie", data_schema=schema_energie(self.hass, cfg))
+
+    async def async_step_boiler(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        cfg = self._cfg()
+        fouten: dict[str, str] = {}
+        if user_input is not None:
+            waarden, fouten = boiler_uit_invoer(user_input)
+            if not fouten:
+                cfg.update(waarden)
+                return self._opslaan(cfg)
+        return self.async_show_form(step_id="boiler", data_schema=schema_boiler(user_input or cfg), errors=fouten)
+
+    async def async_step_boiler_controller(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        cfg = self._cfg()
+        if user_input is not None:
+            cfg.update(boiler_controller_uit_invoer(user_input))
+            return self._opslaan(cfg)
+        return self.async_show_form(step_id="boiler_controller", data_schema=schema_boiler_controller(cfg))

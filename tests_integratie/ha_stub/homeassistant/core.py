@@ -83,7 +83,7 @@ class ServiceRegistry:
     def async_services_for_domain(self, domain):
         return dict(self._d.get(domain, {}))
 
-    async def async_call(self, domain, service, data=None, blocking=False):
+    async def async_call(self, domain, service, data=None, blocking=False, return_response=False):
         if self.fout is not None:
             raise self.fout
         if not self.has_service(domain, service):
@@ -91,7 +91,9 @@ class ServiceRegistry:
         self.aanroepen.append((domain, service, data))
         func = self._d[domain][service]
         if callable(func):
-            func(data)
+            uit = func(data)
+            if return_response:
+                return uit
 
 
 class Config:

@@ -23,6 +23,7 @@ async def async_setup_entry(
         StandKamers(entry.runtime_data, entry.entry_id),
         StandWoonkamer(entry.runtime_data, entry.entry_id),
         StandMeldingen(entry.runtime_data.meldingen, entry.entry_id),
+        StandBoiler(entry.runtime_data.boiler, entry.entry_id),
     ])
 
 
@@ -137,3 +138,15 @@ class StandMeldingen(RestoreEntity, SelectEntity):
         self.meldingen.zet_stand(option)
         self._attr_current_option = self.meldingen.stand
         self.async_write_ha_state()
+
+
+class StandBoiler(StandMeldingen):
+    """Uit: niets. Meekijken: rekenen en tonen (de oude automatisering zet de
+    controller). Regelen: de integratie zet het plan op de controller."""
+
+    _attr_translation_key = "stand_boiler"
+    _attr_icon = "mdi:water-boiler"
+
+    def __init__(self, boiler, entry_id: str) -> None:  # noqa: ANN001
+        super().__init__(boiler, entry_id)
+        self._attr_unique_id = f"{entry_id}_stand_boiler"

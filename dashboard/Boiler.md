@@ -1,73 +1,77 @@
-# Boiler slim laden (H7c)
+# Integratie Warmtepomp: boiler en energie (I3b)
 
-De controller laadt de boiler al zelf: op zon via de P1-meter, met de avondcheck om 17:00 en 's nachts in een venster. Dat blijft zo, ook als Home Assistant wegvalt.
+Vanaf versie 0.4.0 maakt de integratie het boilerplan. Nu doet de automatisering **Warmtepomp boiler** (blueprint *boiler slim laden*) dat.
 
-De automation **Warmtepomp boiler slim laden** zet elke dag alleen een paar instellingen op de controller, zodat hij op het beste moment laadt.
+**Home Assistant adviseert, de controller laadt.** De integratie kijkt naar de tarieven, de zonverwachting en wat er gebeurt, en zet het plan op de controller. De controller doet het werk: zonneladen op de P1-meter (met de buffer van C11), de avondcheck en het nachtladen. De UVR blijft het vangnet.
 
-## Wat hij doet
+## Wat er elke dag gebeurt
 
 | Wanneer | Wat |
 | --- | --- |
-| **16:45** (voor de avondcheck) | Zet het nachtvenster. **Dynamisch:** het goedkoopste blok uit Nord Pool tussen 23:00 en 04:00. **Vast of variabel:** 23:00, het begin van het daltarief. |
-| **16:45** | Verwacht Forecast.Solar morgen genoeg zon, of is morgen weekend en staat **Weekend overdag laden** aan? Dan laadt hij vannacht alleen als de boiler onder **40 °C** zit. Anders onder 45 °C, zoals altijd. |
-| **09:30** | Is er vandaag genoeg zon, of is het weekend met Weekend overdag laden aan, en zit de boiler onder 45 °C? Dan plant hij één laadbeurt overdag, rond de piek van de zon. **Dynamisch** zonder genoeg zon: het goedkoopste blok overdag. |
-| **Op die tijd** | Drukt op **Boiler één keer laden**, als het dan nog nodig is. |
-| **06:00** | Zet de avondcheck-grens terug naar 45 °C. Valt Home Assistant uit, dan blijft er geen 40 hangen. |
+| Een kwartier voor de avondcheck (de instelling *Avondcheck om* van de controller, meestal 17:00) | Het plan voor de nacht: het venster (daltarief, of bij Dynamisch het goedkoopste blok) en de grens (45 °C, of 40 °C als er morgen genoeg zon komt). Bij een negatieve prijs: laden tot 50 °C. Uit de prijzen ook de startgrens van het zonneladen voor morgen. |
+| 5 minuten na de avondcheck | Melding **boilerplan** (soort *Boiler: het plan*) |
+| 20 minuten na het nachtvenster | Controle: is er geladen? |
+| 06:00 | Grens terug naar normaal (45 °C) en de startgrens van het zonneladen op de controller |
+| Ochtendplan (09:30) | Alleen bij een negatieve stroomprijs overdag (Dynamisch): één keer laden plannen, want stroom van het net levert dan geld op |
+| Overdag: klaar voor (16:30) | Controle: viel de zon tegen terwijl hij erop wachtte? |
 
-Op het dashboard staat bij **Boiler** steeds wat hij van plan is en waarom.
+Overdag forceert de integratie niets, ook niet in het weekend. De controller laadt op zon. Valt de zon een tijd tegen, dan breekt hij de laadbeurt af en wacht hij tot er weer genoeg zon is (C11; de UVR is daarop ingericht). *In het weekend overdag laden* betekent: is morgen weekend, dan laadt hij 's nachts alleen onder de wachtgrens.
 
-**Contract wisselen:** kies Vast, Variabel of Dynamisch bij **Energiecontract** en zet **Dag/nacht-tarief** goed. Meer hoeft niet. Vast en variabel werken hetzelfde: de prijs hangt dan niet af van het uur. Bij **Dynamisch** kijkt hij naar Nord Pool.
+## Wat het goedkoopst is
 
-## Installeren
+Een kWh laden overdag met een deel *s* eigen zon kost *s* × terugleververgoeding + (1 − *s*) × dagprijs. 's Nachts kost hij de nachtprijs. Laden op zon wint als:
 
-Nodig: controller-versie met de knop **Boiler één keer laden** (H7b of nieuwer), de officiële integratie **Nord Pool** en **Forecast.Solar**.
+> *s* > (dagprijs − nachtprijs) / (dagprijs − terugleververgoeding)
 
-### 1. Twee packages plaatsen
+De integratie rekent dat elke avond uit en zet de **startgrens van het zonneladen** op de controller: *s* × het gemeten laadvermogen, maar nooit lager dan **Zonneladen start nooit onder** (standaard 1,5 kW). Zo start hij nooit op een beetje zon.
 
-1. Open **Studio Code Server**.
-2. Zet in `/config/packages` de bestanden `energiecontract.yaml` en `warmtepomp_boiler.yaml` uit de map `packages` van GitHub.
-3. **Ontwikkelaarshulpmiddelen > YAML > Configuratie controleren.** Bij "Configuratie in orde": **Opnieuw opstarten**.
+| Voorbeeld | Startgrens (3 kW laden) |
+| --- | --- |
+| Dag 0,30, nacht 0,15, terug 0,05 | 1,8 kW |
+| Dag 0,28, nacht 0,26, terug 0,05 | 0,6 kW, dus de ondergrens: 1,5 kW |
+| Prijzen niet ingevuld | blijft zoals op de controller (nu 2,5 kW) |
 
-Daarna bestaan er zeven nieuwe entiteiten:
+## Leren
 
-| Entiteit | Wat | Eerste keer instellen |
-| --- | --- | --- |
-| `input_select.energiecontract` | Vast, Variabel of Dynamisch | **Variabel** |
-| `input_boolean.energie_dag_nacht_tarief` | Dag/nacht-tarief | **Aan** |
-| `input_boolean.boiler_weekend_overdag` | In het weekend overdag laden | Aan of uit, wat je wilt |
-| `input_number.boiler_zon_drempel` | Wacht op zon vanaf (kWh per dag). 0 = nooit | Begin met **10** |
-| `input_datetime.boiler_overdag_start` | Overdag laden om | Niets, zet hij zelf |
-| `input_text.boiler_plan` | Wat hij van plan is | Niets, zet hij zelf |
-| `input_boolean.boiler_instellingen_tonen` | Instellingen tonen op het dashboard | Niets |
+| Wat | Hoe |
+| --- | --- |
+| Laadduur | De middelste van de laatste 7 laadbeurten (van minstens 15 minuten); tot die er zijn 70 minuten |
+| Zon viel tegen | Gewacht op de zon, maar om 16:30 is de boiler niet geladen: *Genoeg zon vanaf* gaat 10 % omhoog (maximaal +50 %); na een week zonder misser terug |
+| Niet geladen | Gepland, maar niet geladen: melding |
+| Niet warm genoeg | Geladen, maar 3 °C onder de grens: melding |
+| Plan niet aangenomen | De controller heeft het plan na 10 seconden (en een tweede poging) niet: melding |
+| Patroon | 3 keer dezelfde misser in 7 dagen: een extra melding met advies |
 
-### 2. Blueprint importeren
+Elke melding zegt wat er misging, wat hij nu doet en wat hij leert. De leerpunten staan 30 dagen in **Boiler: leerpunten**. De knop **Boiler: leerpunten wissen** zet alles terug.
 
-**Instellingen > Automatiseringen en scènes > Blueprints > Blueprint importeren.** Plak de link naar `blueprints/automation/warmtepomp/warmtepomp_boiler.yaml` op GitHub.
+## Instellen
 
-### 3. Automation maken
+**Instellingen > Apparaten en diensten > Warmtepomp > tandwieltje.**
 
-Open de blueprint **Warmtepomp: boiler slim laden**:
+| Onderdeel | Wat je kiest |
+| --- | --- |
+| **Energiecontract** | Vast, Variabel of Dynamisch. Prijs normaal en dal (alles inbegrepen), daltijden, weekend dal, terugleververgoeding. Bij Dynamisch: Nord Pool, gebied, opslag. Prijzen mogen leeg. Wissel je van contract: hier aanpassen. |
+| **Boiler: plan** | Forecast.Solar, genoeg zon vanaf, weekend overdag, normale grens en wachtgrens, zonneladen start nooit onder, de tijden, en de opties boilerkaart, laadlogboek en opruimhulp (standaard uit) |
+| **Boiler: controller** | De 11 entiteiten van de controller (worden zelf gevonden) |
 
-1. **Contract:** kies bij **Nord Pool** je Nord Pool-integratie. Gebied **NL**. De rest staat goed.
-2. **Zon:** controleer de drie sensoren van Forecast.Solar: opbrengst vandaag, opbrengst morgen, piektijd vandaag.
-3. **Tijden en grenzen:** de standaardwaarden zijn goed. De **Normale grens** moet gelijk zijn aan de avondcheck-grens op de controller (45).
-4. **Controller:** controleer de acht entiteiten van de controller.
-5. Opslaan als **Warmtepomp boiler slim laden**.
+## Entiteiten (bij het apparaat Warmtepomp)
 
-### 4. Dashboard
+| Entiteit | Wat |
+| --- | --- |
+| **Boiler: stand** | Uit, Meekijken, Regelen |
+| **Boiler: plan** | Kort het plan. Attributen: de hele tekst, grens, nachtladen van en tot, startgrens zon, laadduur, genoeg zon vanaf, *nu op de controller* en *gelijk* |
+| **Boiler: leerpunten** | Aantal; de laatste tien |
+| **Boiler: laadlogboek** | Optie: de laatste 20 laadbeurten |
+| **Boiler: leerpunten wissen** | Knop |
 
-Plak het nieuwe `warmtepomp_dashboard.yaml` (of `warmtepomp_tabblad.yaml`) zoals eerder. Er staat een sectie **Boiler** bij. Tik op het icoon naast de kop voor de instellingen.
+## Overstappen
 
-## Testen
+1. Werk bij naar **0.4.0** en herstart. Boiler gaat op **Meekijken**; je instellingen van de oude helpers zijn overgenomen. Bij Meldingen: telefoon staat *Boiler* en *Boilerplan* aan voor telefoon 1.
+2. Vul bij **Energiecontract** in wat je weet. Leeg mag.
+3. Een paar dagen meekijken: elke avond krijg je *Warmtepomp: boilerplan (meekijken)*, met of de controller hetzelfde heeft als het plan (*gelijk*). Verschillen in het eind van het venster zijn normaal: de integratie leert de laadduur.
+4. Overschakelen: zet de automatisering **Warmtepomp boiler** uit (niet verwijderen) en **Boiler: stand** op **Regelen**.
+5. Terug: de automatisering weer aan, Boiler op Meekijken.
 
-1. **Ontwikkelaarshulpmiddelen > Acties > Automatisering: activeren** werkt hier niet goed, want de automation kijkt naar de tijd. Zet daarom bij **Tijden en grenzen** het **Avondplan** tijdelijk 2 minuten vooruit.
-2. Kijk na die tijd op de controller-pagina bij Instellingen: **Nachtladen van** en **tot** horen 23:00 en 00:15 te zijn.
-3. Lees bij **Boiler** op het dashboard het plan.
-4. Zet het Avondplan terug op 16:45.
+## Opruimhulp (optie)
 
-## Goed om te weten
-
-- **Wachten op zon kost niets:** zit de boiler onder 40 °C, dan laadt hij 's nachts toch. Lukt het overdag niet, dan laadt hij de volgende nacht. De UVR houdt ook zijn eigen ondergrens.
-- **Tot 1 januari 2027** levert het weinig op, want met salderen maakt het niet uit wanneer je stroom gebruikt. Daarna telt elke kWh zon die je zelf gebruikt.
-- **Nord Pool** telt alleen bij een dynamisch contract.
-- **Buienradar** gebruikt hij (nog) niet. Forecast.Solar rekent al met een weersverwachting.
+Staat een onderdeel op Regelen, dan meldt Reparaties welke oude automatiseringen en packages weg kunnen (`warmtepomp_thermostaat.yaml`, `warmtepomp_boiler.yaml`, `energiecontract.yaml`). Pas weggooien als alles goed werkt.

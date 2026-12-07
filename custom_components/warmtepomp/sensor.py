@@ -17,6 +17,8 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import WarmtepompConfigEntry
 from .entiteit import KamerEntiteit, apparaat_integratie
 from .kamers import KamerRegeling
+from .boiler import BoilerPlan
+from .const import K_OPT_LOGBOEK
 from .meldingen import Meldingen
 
 
@@ -34,6 +36,10 @@ async def async_setup_entry(
             nieuw.append(Doel(regeling, entry.entry_id, k.nr))
     nieuw.append(NaarDeUVR(regeling, entry.entry_id))
     nieuw.append(LaatsteMelding(regeling.meldingen, entry.entry_id))
+    nieuw.append(BoilerPlanSensor(regeling.boiler, entry.entry_id))
+    nieuw.append(BoilerLeerpunten(regeling.boiler, entry.entry_id))
+    if regeling.cfg.get(K_OPT_LOGBOEK):
+        nieuw.append(BoilerLaadlogboek(regeling.boiler, entry.entry_id))
     async_add_entities(nieuw)
 
 
@@ -174,3 +180,100 @@ class LaatsteMelding(SensorEntity):
             "stille_uren_nu": m.stil_nu(),
             "stand": m.stand,
         }
+
+
+class _BoilerSensor(SensorEntity):
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+
+    def __init__(self, boiler: BoilerPlan, entry_id: str, soort: str) -> None:
+        self.boiler = boiler
+        self._attr_unique_id = f"{entry_id}_{soort}"
+        self._attr_device_info = apparaat_integratie(entry_id)
+        self._ververs()
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.boiler.luister(self._bijwerken))
+
+    @callback
+    def _bijwerken(self) -> None:
+        self._ververs()
+        self.async_write_ha_state()
+
+    @callback
+    def _ververs(self) -> None:
+        raise NotImplementedError
+
+
+class BoilerPlanSensor(_BoilerSensor):
+    """Het plan voor vannacht en de startgrens van het zonneladen; met gelijk (Meekijken)."""
+
+    _attr_translation_key = "boiler_plan"
+    _attr_icon = "mdi:water-boiler-auto"
+
+    def __init__(self, boiler: BoilerPlan, entry_id: str) -> None:
+        super().__init__(boiler, entry_id, "boiler_plan")
+
+    @callback
+    def _ververs(self) -> None:
+        b = self.boiler
+        plan = b.plan or {}
+        self._attr_native_value = plan.get("kort")
+        self._attr_extra_state_attributes = {
+            "tekst": plan.get("tekst"),
+            "zonneladen": plan.get("zon_tekst"),
+            "grens": plan.get("grens"),
+            "nacht_van": plan.get("nacht_van"),
+            "nacht_tot": plan.get("nacht_tot"),
+            "start": plan.get("start"),
+            "eind": plan.get("eind"),
+            "startgrens_zon": plan.get("startgrens_zon"),
+            "laadduur": b.laadduur(),
+            "genoeg_zon_vanaf": b.zon_drempel,
+            "gemaakt": plan.get("gemaakt"),
+            "overdag_laden_om": b.overdag_om,
+            "stand": b.stand,
+            "nu_op_de_controller": b.nu_op_de_controller(),
+            "gelijk": b.gelijk(),
+        }
+
+
+class BoilerLeerpunten(_BoilerSensor):
+    """Hoeveel leerpunten de laatste 30 dagen, met de laatste tien en wat hij geleerd heeft."""
+
+    _attr_translation_key = "boiler_leerpunten"
+    _attr_icon = "mdi:school-outline"
+
+    def __init__(self, boiler: BoilerPlan, entry_id: str) -> None:
+        super().__init__(boiler, entry_id, "boiler_leerpunten")
+
+    @callback
+    def _ververs(self) -> None:
+        b = self.boiler
+        self._attr_native_value = len(b.leerpunten)
+        self._attr_extra_state_attributes = {
+            "laatste": [f"{lp['tijd'][:16].replace('T', ' ')} {lp['tekst']}" for lp in b.leerpunten[-10:]],
+            "zon_factor": b.zon_factor,
+            "genoeg_zon_vanaf": b.zon_drempel,
+            "laadduur": b.laadduur(),
+        }
+
+
+class BoilerLaadlogboek(_BoilerSensor):
+    """Optie: de laatste 20 laadbeurten (wanneer, hoe lang, waarom, hoe warm)."""
+
+    _attr_translation_key = "boiler_laadlogboek"
+    _attr_icon = "mdi:format-list-bulleted"
+
+    def __init__(self, boiler: BoilerPlan, entry_id: str) -> None:
+        super().__init__(boiler, entry_id, "boiler_laadlogboek")
+
+    @callback
+    def _ververs(self) -> None:
+        beurten = self.boiler.laadbeurten
+        laatste = beurten[-1] if beurten else None
+        self._attr_native_value = (
+            f"{laatste['start'][:16].replace('T', ' ')}, {laatste['minuten']} min" if laatste else None
+        )
+        self._attr_extra_state_attributes = {"laadbeurten": list(reversed(beurten))}

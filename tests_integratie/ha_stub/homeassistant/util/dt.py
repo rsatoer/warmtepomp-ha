@@ -16,3 +16,11 @@ def now() -> datetime:
 
 def as_local(moment: datetime) -> datetime:
     return moment.astimezone(DEFAULT_TIME_ZONE)
+
+
+def parse_datetime(tekst: str):
+    try:
+        moment = datetime.fromisoformat(str(tekst))
+    except ValueError:
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=DEFAULT_TIME_ZONE)

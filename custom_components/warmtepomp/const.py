@@ -142,8 +142,12 @@ SOORT_KAMER_VOCHT = "kamer_vocht"
 SOORT_KAMER_KOUD = "kamer_koud"
 SOORT_VAKANTIE = "vakantie"
 SOORT_TEST = "test"
-SOORTEN = [SOORT_CONTROLLER, SOORT_KAMER_SENSOR, SOORT_KAMER_VOCHT, SOORT_KAMER_KOUD, SOORT_VAKANTIE]
-STANDAARD_SOORTEN = [SOORT_CONTROLLER, SOORT_KAMER_SENSOR, SOORT_KAMER_VOCHT, SOORT_VAKANTIE]
+SOORT_BOILER = "boiler"  # controle achteraf en patronen (I3b)
+SOORT_BOILERPLAN = "boilerplan"  # elke dag het plan, na de avondcheck (I3b)
+SOORTEN = [SOORT_CONTROLLER, SOORT_KAMER_SENSOR, SOORT_KAMER_VOCHT, SOORT_KAMER_KOUD, SOORT_VAKANTIE,
+           SOORT_BOILER, SOORT_BOILERPLAN]
+STANDAARD_SOORTEN = [SOORT_CONTROLLER, SOORT_KAMER_SENSOR, SOORT_KAMER_VOCHT, SOORT_VAKANTIE,
+                     SOORT_BOILER, SOORT_BOILERPLAN]
 
 STANDAARD_BATTERIJ_GRENS = 15
 STANDAARD_OFFLINE_MIN = 5
@@ -160,3 +164,74 @@ TE_KOUD_TERUG = 0.5
 TE_KOUD_DUUR = timedelta(hours=3)  # de vloer warmt traag op na de nacht
 # De automatisering die I3a vervangt (bestandsnaam van de blueprint)
 OUDE_MELDINGEN = ("warmtepomp_meldingen.yaml",)
+
+# Energiecontract (fase I3b). Prijzen mogen leeg zijn: dan geen kostenadvies.
+K_CONTRACT = "contract"
+CONTRACT_VAST = "vast"
+CONTRACT_VARIABEL = "variabel"
+CONTRACT_DYNAMISCH = "dynamisch"
+CONTRACTEN = [CONTRACT_VAST, CONTRACT_VARIABEL, CONTRACT_DYNAMISCH]
+K_PRIJS_NORMAAL = "prijs_normaal"
+K_PRIJS_DAL = "prijs_dal"
+K_DAL_VAN = "dal_van"
+K_DAL_TOT = "dal_tot"
+K_DAL_WEEKEND = "dal_weekend"
+K_TERUGLEVER = "terugleververgoeding"
+K_NORDPOOL = "nordpool_entry"
+K_NORDPOOL_GEBIED = "nordpool_gebied"
+K_OPSLAG = "nordpool_opslag"
+
+# Boiler (fase I3b): Home Assistant adviseert, de controller laadt.
+K_STAND_BOILER = "stand_boiler"
+K_ZON_VANDAAG = "zon_vandaag"
+K_ZON_MORGEN = "zon_morgen"
+K_ZON_DREMPEL = "zon_drempel"
+K_WEEKEND_OVERDAG = "weekend_overdag"
+K_GRENS_NORMAAL = "grens_normaal"
+K_GRENS_WACHT = "grens_wacht"
+K_NACHT_VAN = "nacht_van"
+K_NACHT_TOT = "nacht_tot"
+K_DAG_VAN = "dag_van"
+K_DAG_TOT = "dag_tot"
+K_OCHTEND_OM = "ochtend_om"
+K_MIN_STARTGRENS = "min_startgrens"  # nooit op een beetje zon starten
+K_OPT_KAART = "optie_boilerkaart"
+K_OPT_LOGBOEK = "optie_laadlogboek"
+K_OPT_OPRUIM = "optie_opruimhulp"
+# Entiteiten van de controller voor de boiler
+K_B_S6 = "boiler_s6"
+K_B_REGIE = "boiler_regie"
+K_B_WORDT_GELADEN = "boiler_wordt_geladen"
+K_B_NACHT_VAN = "boiler_nacht_van"
+K_B_NACHT_TOT = "boiler_nacht_tot"
+K_B_AVOND_TIJD = "boiler_avond_tijd"
+K_B_AVOND_GRENS = "boiler_avond_grens"
+K_B_ZON_START = "boiler_zon_start"
+K_B_EEN_KEER = "boiler_een_keer"
+K_B_REDEN = "boiler_reden"
+K_B_LAADVERMOGEN = "boiler_laadvermogen"
+BOILER_ENTITEITEN = (K_B_S6, K_B_REGIE, K_B_WORDT_GELADEN, K_B_NACHT_VAN, K_B_NACHT_TOT, K_B_AVOND_TIJD,
+                     K_B_AVOND_GRENS, K_B_ZON_START, K_B_EEN_KEER, K_B_REDEN, K_B_LAADVERMOGEN)
+BOILER_NODIG = (K_B_S6, K_B_NACHT_VAN, K_B_NACHT_TOT, K_B_AVOND_TIJD, K_B_AVOND_GRENS)
+
+STANDAARD_ZON_DREMPEL = 10.0  # kWh per dag
+STANDAARD_GRENS_NORMAAL = 45.0
+STANDAARD_GRENS_WACHT = 40.0
+STANDAARD_NACHT_VAN = "23:00:00"
+STANDAARD_NACHT_TOT = "04:00:00"
+STANDAARD_DAG_VAN = "11:00:00"
+STANDAARD_DAG_TOT = "16:30:00"
+STANDAARD_OCHTEND_OM = "09:30:00"
+STANDAARD_DAL_VAN = "23:00:00"
+STANDAARD_DAL_TOT = "07:00:00"
+STANDAARD_LAADDUUR = 70  # minuten, tot er 7 laadbeurten gemeten zijn
+STANDAARD_LAAD_KW = 3.0  # tot de controller het gemeten heeft
+STANDAARD_MIN_STARTGRENS = 1.5  # kW
+LAADBEURTEN_LEREN = 7
+LAADLOGBOEK = 20
+ZON_FACTOR_STAP = 0.1
+ZON_FACTOR_MAX = 0.5
+PATROON_AANTAL = 3  # zo vaak dezelfde misser ...
+PATROON_DAGEN = 7  # ... in zoveel dagen
+LEERPUNTEN_DAGEN = 30
+OUDE_BOILER = ("warmtepomp_boiler.yaml",)

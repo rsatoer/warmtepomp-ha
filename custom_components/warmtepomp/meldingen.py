@@ -60,6 +60,7 @@ from .const import (
     MODUS_UIT,
     OUDE_MELDINGEN,
     SENSOR_WEG_NA,
+    SOORT_BOILERPLAN,
     SOORT_CONTROLLER,
     SOORT_KAMER_KOUD,
     SOORT_KAMER_SENSOR,
@@ -531,6 +532,12 @@ class Meldingen:
             "De warmtepomp regelt zelf door. Controleer de voeding en de wifi van de controller.",
             spreek=True, naam="offline", via_controller=True,
         ))
+
+    @callback
+    def stuur(self, sleutel: str, soort: str, titel: str, tekst: str) -> None:
+        """Een melding van een ander onderdeel (de boiler)."""
+        niveau = NIVEAU_INFO if soort == SOORT_BOILERPLAN else NIVEAU_WAARSCHUWING
+        self._nieuw(Melding(sleutel, soort, niveau, titel, tekst))
 
     @callback
     def vakantie(self, aan: bool, tekst: str) -> None:

@@ -1,4 +1,4 @@
-"""Knoppen van de meldingen: een testmelding en bevestigen."""
+"""Knoppen: een testmelding, bevestigen, en de leerpunten van de boiler wissen."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ async def async_setup_entry(
     async_add_entities([
         Testmelding(meldingen, entry.entry_id),
         Bevestigen(meldingen, entry.entry_id),
+        LeerpuntenWissen(entry.runtime_data.boiler, entry.entry_id),
     ])
 
 
@@ -57,3 +58,20 @@ class Bevestigen(_Knop):
 
     async def async_press(self) -> None:
         await self.meldingen.async_bevestig()
+
+
+class LeerpuntenWissen(ButtonEntity):
+    """Wat de boiler geleerd heeft weer op nul (de gemeten laadduur blijft)."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "leerpunten_wissen"
+    _attr_icon = "mdi:eraser"
+
+    def __init__(self, boiler, entry_id: str) -> None:  # noqa: ANN001
+        self.boiler = boiler
+        self._attr_unique_id = f"{entry_id}_leerpunten_wissen"
+        self._attr_device_info = apparaat_integratie(entry_id)
+
+    async def async_press(self) -> None:
+        self.boiler.wis_leerpunten()
