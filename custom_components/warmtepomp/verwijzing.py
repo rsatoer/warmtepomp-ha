@@ -33,6 +33,10 @@ from .const import (
     K_TTS,
     K_VAKANTIE,
     K_VERWARMEN,
+    K_ZON_MORGEN,
+    K_ZON_PIEK,
+    K_ZON_VANDAAG,
+    BOILER_ENTITEITEN,
     SPEAKERS,
     k_speaker,
     k_speaker_beweging,
@@ -43,6 +47,7 @@ ENKEL = (
     K_CONTROLLER_MELDING, K_MELDING_ACTIEF, K_ONDERHOUD_BEZIG, K_BEVESTIGEN, K_TTS,
     *(k_speaker(n) for n in range(1, SPEAKERS + 1)),
     *(k_speaker_beweging(n) for n in range(1, SPEAKERS + 1)),
+    *BOILER_ENTITEITEN, K_ZON_VANDAAG, K_ZON_MORGEN, K_ZON_PIEK,
 )
 LIJST = (K_PERSONEN, K_BEWEGINGEN)
 PER_GROEP = (G_TEMP, G_VOCHT, G_SCHEMA)

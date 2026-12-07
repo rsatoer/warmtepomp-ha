@@ -12,7 +12,7 @@ Eén integratie die stap voor stap de blueprints, packages en helpers vervangt.
 | I1 | 0.1 | Kamers: thermostaat per kamer met weekschema, toeslag en vakantie; de kamers naar de controller | `dashboard/Kamers.md` |
 | I2 | 0.2 | Woonkamer naar de UVR; vervangt de blueprints woonkamer en thermostaat (na overstappen). 0.2.1: vakantie op elke thermostaat met melding, eigen logo | `dashboard/Woonkamer.md` |
 | I3a | 0.3 | Meldingen: controller, kamers (sensor weg, batterij, vocht) en vakantie; speakers pas bij beweging; vervangt de blueprint meldingen en het script (na overstappen). 0.3.1: twee telefoons met elk een eigen keuze, Configureren in aparte delen | `dashboard/Meldingen.md` |
-| I3b | later | Boiler en energiecontract, met de controller-update C11 (boiler als buffer) | |
+| I3b | 0.4 | Boiler en energiecontract: Home Assistant adviseert (tarieven, zonverwachting, leren), de controller laadt; samen met C11 (boiler als buffer) | `dashboard/Boiler.md` |
 
 Installeren via **Instellingen > Marketplace > Add from link** met `rsatoer/warmtepomp-ha`.
 
@@ -32,7 +32,7 @@ Installeren via **Instellingen > Marketplace > Add from link** met `rsatoer/warm
 | `blueprints/automation/warmtepomp/warmtepomp_woonkamer.yaml` | Automation | Woonkamer (H5): weekschema, toeslag als er iemand thuis is, vakantie; de temperaturen stel je in op het dashboard. Stuurt de gewenste en gemeten temperatuur en "verwarmen toegestaan" naar de ESP. |
 | `blueprints/automation/warmtepomp/warmtepomp_thermostaat.yaml` | Automation | Thermostaat woonkamer: houdt de ronde thermostaat op het dashboard gelijk met de helper Woonkamer comfort, en het keuzemenu Stand (Automatisch, Koelen, Vakantie) met de schakelaars van de controller. |
 | `packages/warmtepomp_thermostaat.yaml` | Package | De thermostaat, het keuzemenu Stand en de sensor HA vraagt nu. Zie `dashboard/Thermostaat.md`. |
-| `blueprints/automation/warmtepomp/warmtepomp_boiler.yaml` | Automation | Boiler slim laden (H7c): kiest elke dag het nachtvenster (goedkoopste blok bij een dynamisch contract), wacht op de zon of het weekend, en plant een laadbeurt overdag. Zet alleen instellingen op de controller. Zie `dashboard/Boiler.md`. |
+| `blueprints/automation/warmtepomp/warmtepomp_boiler.yaml` | Automation | Boiler slim laden (H7c): kiest elke dag het nachtvenster (goedkoopste blok bij een dynamisch contract), wacht op de zon of het weekend, en plant een laadbeurt overdag. Zet alleen instellingen op de controller. Zie `dashboard/Boiler_blueprint.md` (vanaf 0.4.0 doet de integratie dit: `dashboard/Boiler.md`). |
 | `packages/energiecontract.yaml` | Package | Het energiecontract (Vast, Variabel, Dynamisch) en het dag/nacht-tarief, op één plek (begin van het tariefblok H6). |
 | `packages/warmtepomp_boiler.yaml` | Package | De helpers voor boiler slim laden: weekend overdag, wacht op zon vanaf, het plan. |
 | `dashboard/warmtepomp_dashboard.yaml` | Dashboard | Status, meldingen, temperaturen, energie en starts per dag, plus een knop naar de ESP-pagina (werkt thuis). Eerst de helpers uit `dashboard/H3-helpers.md` maken. |
@@ -63,7 +63,7 @@ Zie `dashboard/Thermostaat.md`: het package plaatsen, de blueprint importeren en
 
 ## Boiler slim laden installeren
 
-Zie `dashboard/Boiler.md`: twee packages plaatsen, de blueprint importeren, de automation maken en het dashboard vervangen.
+Zie `dashboard/Boiler_blueprint.md`: twee packages plaatsen, de blueprint importeren, de automation maken en het dashboard vervangen.
 
 ## Bijwerken
 

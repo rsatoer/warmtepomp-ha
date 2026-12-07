@@ -164,6 +164,7 @@ class KamerRegeling:
         self.sturen = WoonkamerSturen(hass)
         # De meldingen (fase I3a), door __init__ ingevuld.
         self.meldingen: Any = None
+        self.boiler: Any = None  # fase I3b
         # Zet een gewijzigde instelling vast in de config entry (door __init__ ingevuld).
         self.bewaar: Callable[[dict[str, Any]], None] | None = None
         self.thuis = False

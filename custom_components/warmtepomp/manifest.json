@@ -1,7 +1,7 @@
 {
   "domain": "warmtepomp",
   "name": "Warmtepomp",
-  "after_dependencies": ["automation", "esphome", "mobile_app", "person", "schedule", "tts"],
+  "after_dependencies": ["automation", "esphome", "forecast_solar", "mobile_app", "nordpool", "person", "schedule", "tts"],
   "codeowners": ["@rsatoer"],
   "config_flow": true,
   "dependencies": [],
@@ -11,5 +11,5 @@
   "issue_tracker": "https://github.com/rsatoer/warmtepomp-ha/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.3.1"
+  "version": "0.4.0"
 }

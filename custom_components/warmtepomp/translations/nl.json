@@ -219,11 +219,12 @@
       },
       "stand": {
         "title": "Standen",
-        "description": "Per onderdeel een stand. Kies voor alle drie **Meekijken**.\n\n**Kamers.** Uit: niets naar de controller. Meekijken: de kamers gaan naar de controller, die ze toont. Regelen: je zet op de website van de controller Regeling op Per kamer.\n\n**Woonkamer.** Uit: niets. Meekijken: de integratie rekent uit wat hij naar de UVR zou sturen en vergelijkt dat met wat de oude automatisering stuurt (sensor *Woonkamer naar de UVR*). Regelen: de integratie stuurt de woonkamer echt naar de UVR; zet dan de automatiseringen *Warmtepomp woonkamer* en *Warmtepomp thermostaat* uit.\n\n**Meldingen.** Uit: geen meldingen. Meekijken: meldingen van de controller zie je alleen in de sensor *Meldingen: laatste* (de oude automatisering verstuurt ze nog); kamer- en vakantiemeldingen gaan wel naar je telefoon. Regelen: de integratie verstuurt alles; zet dan de automatisering *Warmtepomp meldingen* uit.\n\nJe wijzigt de standen later met de keuzelijsten van het apparaat Warmtepomp.",
+        "description": "Per onderdeel een stand. Kies voor alle vier **Meekijken**.\n\n**Kamers.** Uit: niets naar de controller. Meekijken: de kamers gaan naar de controller, die ze toont. Regelen: je zet op de website van de controller Regeling op Per kamer.\n\n**Woonkamer.** Uit: niets. Meekijken: de integratie rekent uit wat hij naar de UVR zou sturen en vergelijkt dat met wat de oude automatisering stuurt (sensor *Woonkamer naar de UVR*). Regelen: de integratie stuurt de woonkamer echt naar de UVR; zet dan de automatiseringen *Warmtepomp woonkamer* en *Warmtepomp thermostaat* uit.\n\n**Meldingen.** Uit: geen meldingen. Meekijken: meldingen van de controller zie je alleen in de sensor *Meldingen: laatste* (de oude automatisering verstuurt ze nog); kamer- en vakantiemeldingen gaan wel naar je telefoon. Regelen: de integratie verstuurt alles; zet dan de automatisering *Warmtepomp meldingen* uit.\n\n**Boiler.** Uit: niets. Meekijken: de integratie rekent het plan uit en toont het (sensor *Boiler: plan*), de oude automatisering zet de controller. Regelen: de integratie zet het plan op de controller; zet dan de automatisering *Warmtepomp boiler* uit.\n\nJe wijzigt de standen later met de keuzelijsten van het apparaat Warmtepomp.",
         "data": {
           "stand": "Kamers",
           "stand_woonkamer": "Woonkamer",
-          "stand_meldingen": "Meldingen"
+          "stand_meldingen": "Meldingen",
+          "stand_boiler": "Boiler"
         }
       },
       "meldingen": {
@@ -284,12 +285,86 @@
           "melding_2": "Bijvoorbeeld de telefoon van je partner. Leeg: alleen telefoon 1.",
           "melding_soorten_2": "Alleen als er een telefoon 2 is gekozen."
         }
+      },
+      "energie": {
+        "title": "Energiecontract",
+        "description": "Hiermee rekent de integratie uit wat het goedkoopst is: de boiler laden op zon (met een beetje bijhalen van het net), of 's nachts. Prijzen mag je leeg laten: dan blijft de startgrens van het zonneladen zoals hij op de controller staat. Wissel je van contract, pas het dan hier aan.",
+        "data": {
+          "contract": "Soort contract",
+          "prijs_normaal": "Prijs normaal",
+          "prijs_dal": "Prijs dal",
+          "dal_van": "Daltarief van",
+          "dal_tot": "Daltarief tot",
+          "dal_weekend": "Het hele weekend dal",
+          "terugleververgoeding": "Terugleververgoeding",
+          "nordpool_entry": "Nord Pool",
+          "nordpool_gebied": "Nord Pool-gebied",
+          "nordpool_opslag": "Opslag op de Nord Pool-prijs"
+        },
+        "data_description": {
+          "prijs_normaal": "Per kWh, alles inbegrepen (belasting en btw). Leeg: onbekend.",
+          "prijs_dal": "Leeg als je geen dag/nacht-tarief hebt.",
+          "terugleververgoeding": "Wat je per teruggeleverde kWh krijgt (na aftrek van terugleverkosten; mag negatief). Leeg: nog onbekend, dan geen advies.",
+          "nordpool_entry": "Alleen bij Dynamisch.",
+          "nordpool_opslag": "Alleen bij Dynamisch: energiebelasting, btw en de opslag van je leverancier per kWh. Leeg: 0."
+        }
+      },
+      "boiler": {
+        "title": "Boiler: plan",
+        "description": "Home Assistant adviseert, de controller laadt. Elke avond, een kwartier voor de avondcheck van de controller, zet de integratie het plan voor de nacht op de controller: het venster en de grens. Na de avondcheck krijg je de melding boilerplan.",
+        "data": {
+          "zon_vandaag": "Zon: verwachte opbrengst vandaag",
+          "zon_morgen": "Zon: verwachte opbrengst morgen",
+          "zon_piek": "Zon: tijd van de hoogste piek vandaag",
+          "zon_drempel": "Genoeg zon vanaf",
+          "weekend_overdag": "In het weekend overdag laden",
+          "grens_normaal": "Normale grens",
+          "grens_wacht": "Wachtgrens",
+          "nacht_van": "Nacht: zoeken vanaf",
+          "nacht_tot": "Nacht: klaar voor",
+          "dag_van": "Overdag: vanaf",
+          "dag_tot": "Overdag: klaar voor",
+          "ochtend_om": "Ochtendplan om",
+          "optie_boilerkaart": "Boilerkaart op het dashboard",
+          "optie_laadlogboek": "Laadlogboek",
+          "optie_opruimhulp": "Opruimhulp"
+        },
+        "data_description": {
+          "zon_drempel": "Komt er morgen minstens zoveel zon (Forecast.Solar), dan wacht hij 's nachts. Viel de zon tegen, dan verhoogt hij dit getal zelf een beetje (maximaal +50 %, na een week zonder misser weer terug).",
+          "grens_normaal": "'s Nachts laden als de boiler bij de avondcheck onder deze temperatuur is.",
+          "grens_wacht": "Komt er morgen genoeg zon: 's nachts alleen laden onder deze temperatuur.",
+          "nacht_tot": "Het venster voor het nachtladen; bij een dal-tarief begint het niet voor het daltarief.",
+          "dag_tot": "Om deze tijd kijkt hij of de zon tegenviel.",
+          "ochtend_om": "Dan plant hij het laden overdag in het weekend (optie) of bij een negatieve prijs.",
+          "optie_boilerkaart": "Een kaart Boiler in het dashboardbestand, met een grafiek van 48 uur.",
+          "optie_laadlogboek": "Een sensor met de laatste 20 laadbeurten.",
+          "optie_opruimhulp": "Een melding bij Reparaties met welke oude automatiseringen en packages weg kunnen, zodra een onderdeel op Regelen staat."
+        }
+      },
+      "boiler_controller": {
+        "title": "Boiler: controller",
+        "description": "De entiteiten van de controller voor de boiler. Ze worden zelf gevonden; meestal hoef je hier niets te doen.",
+        "data": {
+          "boiler_s6": "Boiler (S6)",
+          "boiler_regie": "Boiler regelen door ESP",
+          "boiler_wordt_geladen": "Boiler wordt geladen",
+          "boiler_nacht_van": "Nachtladen van",
+          "boiler_nacht_tot": "Nachtladen tot",
+          "boiler_avond_tijd": "Avondcheck om",
+          "boiler_avond_grens": "Avondcheck: 's nachts laden onder",
+          "boiler_zon_start": "Zonneladen start bij teruglevering",
+          "boiler_een_keer": "Boiler één keer laden",
+          "boiler_reden": "Boiler laden: reden",
+          "boiler_laadvermogen": "Laadvermogen boiler (gemeten)"
+        },
+        "data_description": {}
       }
     },
     "error": {
       "temp_nodig": "Kies een temperatuursensor, of zet Deze groep regelen uit.",
       "laag_boven_comfort": "De laagtemperatuur is hoger dan de comforttemperatuur.",
-      "dienst_ongeldig": "Alleen kleine letters, cijfers en _, bijvoorbeeld warmtepomp_esp_kamers."
+      "dienst_ongeldig": "Alleen kleine letters, cijfers en _, bijvoorbeeld warmtepomp_esp_kamers.",
+      "wacht_boven_normaal": "De wachtgrens moet lager zijn dan de normale grens."
     },
     "abort": {
       "single_instance_allowed": "De integratie Warmtepomp is al ingesteld. Wijzigen kan via Configureren.",
@@ -579,12 +654,86 @@
           "melding_2": "Bijvoorbeeld de telefoon van je partner. Leeg: alleen telefoon 1.",
           "melding_soorten_2": "Alleen als er een telefoon 2 is gekozen."
         }
+      },
+      "energie": {
+        "title": "Energiecontract",
+        "description": "Hiermee rekent de integratie uit wat het goedkoopst is: de boiler laden op zon (met een beetje bijhalen van het net), of 's nachts. Prijzen mag je leeg laten: dan blijft de startgrens van het zonneladen zoals hij op de controller staat. Wissel je van contract, pas het dan hier aan.",
+        "data": {
+          "contract": "Soort contract",
+          "prijs_normaal": "Prijs normaal",
+          "prijs_dal": "Prijs dal",
+          "dal_van": "Daltarief van",
+          "dal_tot": "Daltarief tot",
+          "dal_weekend": "Het hele weekend dal",
+          "terugleververgoeding": "Terugleververgoeding",
+          "nordpool_entry": "Nord Pool",
+          "nordpool_gebied": "Nord Pool-gebied",
+          "nordpool_opslag": "Opslag op de Nord Pool-prijs"
+        },
+        "data_description": {
+          "prijs_normaal": "Per kWh, alles inbegrepen (belasting en btw). Leeg: onbekend.",
+          "prijs_dal": "Leeg als je geen dag/nacht-tarief hebt.",
+          "terugleververgoeding": "Wat je per teruggeleverde kWh krijgt (na aftrek van terugleverkosten; mag negatief). Leeg: nog onbekend, dan geen advies.",
+          "nordpool_entry": "Alleen bij Dynamisch.",
+          "nordpool_opslag": "Alleen bij Dynamisch: energiebelasting, btw en de opslag van je leverancier per kWh. Leeg: 0."
+        }
+      },
+      "boiler": {
+        "title": "Boiler: plan",
+        "description": "Home Assistant adviseert, de controller laadt. Elke avond, een kwartier voor de avondcheck van de controller, zet de integratie het plan voor de nacht op de controller: het venster en de grens. Na de avondcheck krijg je de melding boilerplan.",
+        "data": {
+          "zon_vandaag": "Zon: verwachte opbrengst vandaag",
+          "zon_morgen": "Zon: verwachte opbrengst morgen",
+          "zon_piek": "Zon: tijd van de hoogste piek vandaag",
+          "zon_drempel": "Genoeg zon vanaf",
+          "weekend_overdag": "In het weekend overdag laden",
+          "grens_normaal": "Normale grens",
+          "grens_wacht": "Wachtgrens",
+          "nacht_van": "Nacht: zoeken vanaf",
+          "nacht_tot": "Nacht: klaar voor",
+          "dag_van": "Overdag: vanaf",
+          "dag_tot": "Overdag: klaar voor",
+          "ochtend_om": "Ochtendplan om",
+          "optie_boilerkaart": "Boilerkaart op het dashboard",
+          "optie_laadlogboek": "Laadlogboek",
+          "optie_opruimhulp": "Opruimhulp"
+        },
+        "data_description": {
+          "zon_drempel": "Komt er morgen minstens zoveel zon (Forecast.Solar), dan wacht hij 's nachts. Viel de zon tegen, dan verhoogt hij dit getal zelf een beetje (maximaal +50 %, na een week zonder misser weer terug).",
+          "grens_normaal": "'s Nachts laden als de boiler bij de avondcheck onder deze temperatuur is.",
+          "grens_wacht": "Komt er morgen genoeg zon: 's nachts alleen laden onder deze temperatuur.",
+          "nacht_tot": "Het venster voor het nachtladen; bij een dal-tarief begint het niet voor het daltarief.",
+          "dag_tot": "Om deze tijd kijkt hij of de zon tegenviel.",
+          "ochtend_om": "Dan plant hij het laden overdag in het weekend (optie) of bij een negatieve prijs.",
+          "optie_boilerkaart": "Een kaart Boiler in het dashboardbestand, met een grafiek van 48 uur.",
+          "optie_laadlogboek": "Een sensor met de laatste 20 laadbeurten.",
+          "optie_opruimhulp": "Een melding bij Reparaties met welke oude automatiseringen en packages weg kunnen, zodra een onderdeel op Regelen staat."
+        }
+      },
+      "boiler_controller": {
+        "title": "Boiler: controller",
+        "description": "De entiteiten van de controller voor de boiler. Ze worden zelf gevonden; meestal hoef je hier niets te doen.",
+        "data": {
+          "boiler_s6": "Boiler (S6)",
+          "boiler_regie": "Boiler regelen door ESP",
+          "boiler_wordt_geladen": "Boiler wordt geladen",
+          "boiler_nacht_van": "Nachtladen van",
+          "boiler_nacht_tot": "Nachtladen tot",
+          "boiler_avond_tijd": "Avondcheck om",
+          "boiler_avond_grens": "Avondcheck: 's nachts laden onder",
+          "boiler_zon_start": "Zonneladen start bij teruglevering",
+          "boiler_een_keer": "Boiler één keer laden",
+          "boiler_reden": "Boiler laden: reden",
+          "boiler_laadvermogen": "Laadvermogen boiler (gemeten)"
+        },
+        "data_description": {}
       }
     },
     "error": {
       "temp_nodig": "Kies een temperatuursensor, of zet Deze groep regelen uit.",
       "laag_boven_comfort": "De laagtemperatuur is hoger dan de comforttemperatuur.",
-      "dienst_ongeldig": "Alleen kleine letters, cijfers en _, bijvoorbeeld warmtepomp_esp_kamers."
+      "dienst_ongeldig": "Alleen kleine letters, cijfers en _, bijvoorbeeld warmtepomp_esp_kamers.",
+      "wacht_boven_normaal": "De wachtgrens moet lager zijn dan de normale grens."
     }
   },
   "selector": {
@@ -601,7 +750,16 @@
         "kamer_sensor": "Kamers: sensor weg, batterij bijna leeg, klep reageert niet",
         "kamer_vocht": "Kamers: luchtvochtigheid te hoog",
         "kamer_koud": "Kamers: 3 uur te koud",
-        "vakantie": "Vakantie aan of uit"
+        "vakantie": "Vakantie aan of uit",
+        "boiler": "Boiler: controle achteraf en patronen",
+        "boilerplan": "Boiler: het plan, elke dag na de avondcheck"
+      }
+    },
+    "contract": {
+      "options": {
+        "vast": "Vast",
+        "variabel": "Variabel",
+        "dynamisch": "Dynamisch"
       }
     }
   },
@@ -630,6 +788,14 @@
           "meekijken": "Meekijken",
           "regelen": "Regelen"
         }
+      },
+      "stand_boiler": {
+        "name": "Boiler: stand",
+        "state": {
+          "uit": "Uit",
+          "meekijken": "Meekijken",
+          "regelen": "Regelen"
+        }
       }
     },
     "sensor": {
@@ -644,6 +810,15 @@
       },
       "laatste_melding": {
         "name": "Meldingen: laatste"
+      },
+      "boiler_plan": {
+        "name": "Boiler: plan"
+      },
+      "boiler_leerpunten": {
+        "name": "Boiler: leerpunten"
+      },
+      "boiler_laadlogboek": {
+        "name": "Boiler: laadlogboek"
       }
     },
     "number": {
@@ -678,6 +853,9 @@
       },
       "bevestigen": {
         "name": "Meldingen: bevestigen"
+      },
+      "leerpunten_wissen": {
+        "name": "Boiler: leerpunten wissen"
       }
     }
   },
@@ -721,6 +899,22 @@
     "meldingen_telefoon_2_onbekend": {
       "title": "Warmtepomp: telefoon 2 niet gevonden",
       "description": "De meldingen gaan naar **{dienst}** (telefoon {telefoon}), maar die bestaat niet (meer). Kies een andere bij Warmtepomp > Configureren > Meldingen: telefoon, of maak het veld leeg."
+    },
+    "boiler_oude_automatisering_aan": {
+      "title": "Warmtepomp: oude boiler-automatisering staat nog aan",
+      "description": "Boiler staat op **Regelen**, maar deze automatisering staat nog aan: {automatiseringen}. Dan zetten twee dingen de controller. Zet hem uit (Instellingen > Automatiseringen en scènes, niet verwijderen). Terug kan altijd: zet hem weer aan en Boiler op Meekijken."
+    },
+    "boiler_niemand": {
+      "title": "Warmtepomp: niemand maakt het boilerplan",
+      "description": "Boiler staat op **{stand}**, en de automatisering *Warmtepomp boiler* staat uit of bestaat niet. De controller laadt dan met zijn laatste instellingen. Zet Boiler op Regelen, of de automatisering weer aan."
+    },
+    "boiler_controller_onvolledig": {
+      "title": "Warmtepomp: boiler-entiteiten van de controller ontbreken",
+      "description": "Deze ontbreken: {ontbreekt}. Kies ze bij Warmtepomp > Configureren > Boiler: controller."
+    },
+    "opruimen": {
+      "title": "Warmtepomp: dit kan weg",
+      "description": "Deze onderdelen staan op Regelen; dit oude spul wordt niet meer gebruikt: {lijst}. Verwijder het als alles goed werkt. Een package verwijder je uit de map /config/packages, en herstart daarna Home Assistant. Deze melding staat uit bij Configureren > Boiler: plan > Opruimhulp."
     }
   }
 }

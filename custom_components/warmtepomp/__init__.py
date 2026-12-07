@@ -2,7 +2,7 @@
 
 Fase I1: regelen per kamer. Een thermostaat per kamer met weekschema,
 toeslag en vakantie; de kamers gaan elke minuut naar de controller.
-Fase I2: de woonkamer naar de UVR. Fase I3a: meldingen.
+Fase I2: de woonkamer naar de UVR. Fase I3a: meldingen. Fase I3b: boiler en energie.
 """
 
 from __future__ import annotations
@@ -20,13 +20,19 @@ from homeassistant.helpers.event import async_call_later
 
 from .dashboard import async_schrijf_dashboard
 from .kamers import KamerRegeling
+from .boiler import BoilerPlan
 from .meldingen import Meldingen
 from .const import (
     K_GEMETEN,
     K_GEWENST,
     K_KOELVRAAG,
     K_MELDING,
+    K_SOORTEN,
+    K_STAND_BOILER,
     K_STAND_MELDINGEN,
+    K_TELEFOON_SOORTEN,
+    SOORT_BOILER,
+    SOORT_BOILERPLAN,
     K_STAND_WOONKAMER,
     K_VERWARMEN,
     K_WOONKAMER_GROEP,
@@ -91,6 +97,22 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         options = {**entry.options, **extra} if entry.options else entry.options
         hass.config_entries.async_update_entry(entry, data=data, options=options, minor_version=4)
         _LOGGER.info("Warmtepomp: meldingen toegevoegd (stand Meekijken)")
+    if entry.minor_version < 5:
+        # I3b: boiler en energiecontract. Voorstellen uit de oude helpers; Meekijken.
+        from .config_flow import voorstel_boiler, voorstel_boiler_controller, voorstel_energie  # noqa: PLC0415
+
+        huidig = {**entry.data, **entry.options}
+        extra = {**voorstel_energie(hass), **voorstel_boiler(hass), **voorstel_boiler_controller(hass)}
+        extra[K_STAND_BOILER] = STAND_MEEKIJKEN
+        for sleutel in (K_SOORTEN, K_TELEFOON_SOORTEN):
+            lijst = huidig.get(sleutel)
+            if lijst is not None:
+                extra[sleutel] = list(lijst) + [s for s in (SOORT_BOILER, SOORT_BOILERPLAN) if s not in lijst]
+        extra = cfg_naar_vast(hass, extra)
+        data = {**entry.data, **extra}
+        options = {**entry.options, **extra} if entry.options else entry.options
+        hass.config_entries.async_update_entry(entry, data=data, options=options, minor_version=5)
+        _LOGGER.info("Warmtepomp: boiler toegevoegd (stand Meekijken)")
     return True
 
 
@@ -106,11 +128,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -
     regeling.bewaar = _bewaar
     meldingen = Meldingen(hass, regeling)
     regeling.meldingen = meldingen
+    boiler = BoilerPlan(hass, regeling)
+    boiler.meldingen = meldingen
+    regeling.boiler = boiler
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     await regeling.async_start()
     entry.async_on_unload(regeling.async_stop)
     await meldingen.async_start()
     entry.async_on_unload(meldingen.async_stop)
+    await boiler.async_start()
+    entry.async_on_unload(boiler.async_stop)
 
     gepland: list[Callable[[], None]] = []
 
@@ -131,6 +158,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -
             return
         regeling.herabonneer()
         meldingen.herabonneer()
+        boiler.herabonneer()
         _dashboard_later(5)
 
     @callback
@@ -147,9 +175,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -> bool:
-    meldingen = getattr(entry.runtime_data, "meldingen", None)
-    if meldingen is not None:
-        await meldingen.async_bewaar_nu()
+    for deel in ("meldingen", "boiler"):
+        onderdeel = getattr(entry.runtime_data, deel, None)
+        if onderdeel is not None:
+            await onderdeel.async_bewaar_nu()
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
 
 
@@ -159,7 +188,8 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     from .const import DOMAIN  # noqa: PLC0415
     from .kamers import ALLE_ISSUES  # noqa: PLC0415
+    from .boiler import ALLE_ISSUES as BOILER_ISSUES  # noqa: PLC0415
     from .meldingen import ALLE_ISSUES as MELDING_ISSUES  # noqa: PLC0415
 
-    for issue_id in (*ALLE_ISSUES, *MELDING_ISSUES):
+    for issue_id in (*ALLE_ISSUES, *MELDING_ISSUES, *BOILER_ISSUES):
         ir.async_delete_issue(hass, DOMAIN, issue_id)

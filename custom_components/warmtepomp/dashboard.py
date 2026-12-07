@@ -41,12 +41,14 @@ KOP = (
 
 
 def maak_dashboard(
-    algemeen: list[str], kamers: list[dict[str, Any]], meldingen: list[str] | None = None
+    algemeen: list[str], kamers: list[dict[str, Any]], meldingen: list[str] | None = None,
+    boiler: list[str] | None = None, boiler_temp: str | None = None,
 ) -> dict[str, Any]:
     """Bouw de dashboardconfiguratie.
 
     algemeen: entiteiten bovenaan (standen, naar de UVR, vakantie, controller).
     meldingen: stand, laatste melding en de knoppen test en bevestigen.
+    boiler: de boilerkaart (optie), met boiler_temp voor een grafiek van 48 uur.
     kamers: per kamer naam, thermostaat, temp, vocht, dauwpunt, doel, comfort,
     laag en toeslag (een entity_id of None), en of het de woonkamer is.
     """
@@ -55,6 +57,12 @@ def maak_dashboard(
         kaarten.append({"type": "entities", "title": "Warmtepomp", "entities": algemeen})
     if meldingen:
         kaarten.append({"type": "entities", "title": "Meldingen", "entities": meldingen})
+    if boiler:
+        kaart: dict[str, Any] = {"type": "entities", "title": "Boiler", "entities": boiler}
+        if boiler_temp:
+            kaart = {"type": "vertical-stack", "cards": [kaart, {
+                "type": "history-graph", "title": "Boiler (48 uur)", "hours_to_show": 48, "entities": [boiler_temp]}]}
+        kaarten.append(kaart)
     for k in kamers:
         rijen = []
         for sleutel, naam in (
@@ -119,7 +127,7 @@ def naar_yaml(config: dict[str, Any]) -> str:
     return KOP + yaml.safe_dump(config, allow_unicode=True, sort_keys=False, width=120)
 
 
-def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], list[dict[str, Any]], list[str]]:
+def _entiteiten(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], list[dict[str, Any]], list[str]]:  # noqa: C901
     reg = er.async_get(hass)
     regeling = entry.runtime_data
     eid = entry.entry_id
@@ -184,7 +192,8 @@ def _schrijf(pad: Path, tekst: str) -> bool:
 
 async def async_schrijf_dashboard(hass: HomeAssistant, entry: ConfigEntry) -> None:
     algemeen, kamers, meldingen = _entiteiten(hass, entry)
-    tekst = naar_yaml(maak_dashboard(algemeen, kamers, meldingen))
+    boiler, boiler_temp = _boiler(hass, entry)
+    tekst = naar_yaml(maak_dashboard(algemeen, kamers, meldingen, boiler, boiler_temp))
     pad = Path(hass.config.path(DASHBOARD_BESTAND))
     try:
         gewijzigd = await hass.async_add_executor_job(_schrijf, pad, tekst)
@@ -193,3 +202,29 @@ async def async_schrijf_dashboard(hass: HomeAssistant, entry: ConfigEntry) -> No
         return
     if gewijzigd:
         _LOGGER.info("Dashboardbestand %s bijgewerkt", pad)
+
+
+def _boiler(hass: HomeAssistant, entry: ConfigEntry) -> tuple[list[str], str | None]:
+    """De boilerkaart, alleen met de optie aan."""
+    from .const import K_B_LAADVERMOGEN, K_B_S6, K_OPT_KAART  # noqa: PLC0415
+
+    regeling = entry.runtime_data
+    if not regeling.cfg.get(K_OPT_KAART):
+        return [], None
+    reg = er.async_get(hass)
+    eid = entry.entry_id
+
+    def zoek(platform: str, uid: str) -> str | None:
+        return reg.async_get_entity_id(platform, DOMAIN, uid)
+
+    temp = regeling.eid(regeling.cfg.get(K_B_S6))
+    lijst = [e for e in (
+        zoek("select", f"{eid}_stand_boiler"),
+        temp,
+        zoek("sensor", f"{eid}_boiler_plan"),
+        regeling.eid(regeling.cfg.get(K_B_LAADVERMOGEN)),
+        zoek("sensor", f"{eid}_boiler_leerpunten"),
+        zoek("sensor", f"{eid}_boiler_laadlogboek"),
+        zoek("button", f"{eid}_leerpunten_wissen"),
+    ) if e]
+    return lijst, temp
