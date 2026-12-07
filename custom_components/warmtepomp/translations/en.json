@@ -315,7 +315,6 @@
         "data": {
           "zon_vandaag": "Zon: verwachte opbrengst vandaag",
           "zon_morgen": "Zon: verwachte opbrengst morgen",
-          "zon_piek": "Zon: tijd van de hoogste piek vandaag",
           "zon_drempel": "Genoeg zon vanaf",
           "weekend_overdag": "In het weekend overdag laden",
           "grens_normaal": "Normale grens",
@@ -327,7 +326,8 @@
           "ochtend_om": "Ochtendplan om",
           "optie_boilerkaart": "Boilerkaart op het dashboard",
           "optie_laadlogboek": "Laadlogboek",
-          "optie_opruimhulp": "Opruimhulp"
+          "optie_opruimhulp": "Opruimhulp",
+          "min_startgrens": "Zonneladen start nooit onder"
         },
         "data_description": {
           "zon_drempel": "Komt er morgen minstens zoveel zon (Forecast.Solar), dan wacht hij 's nachts. Viel de zon tegen, dan verhoogt hij dit getal zelf een beetje (maximaal +50 %, na een week zonder misser weer terug).",
@@ -335,10 +335,12 @@
           "grens_wacht": "Komt er morgen genoeg zon: 's nachts alleen laden onder deze temperatuur.",
           "nacht_tot": "Het venster voor het nachtladen; bij een dal-tarief begint het niet voor het daltarief.",
           "dag_tot": "Om deze tijd kijkt hij of de zon tegenviel.",
-          "ochtend_om": "Dan plant hij het laden overdag in het weekend (optie) of bij een negatieve prijs.",
+          "ochtend_om": "Dan plant hij één keer laden bij een negatieve stroomprijs overdag (alleen Dynamisch).",
           "optie_boilerkaart": "Een kaart Boiler in het dashboardbestand, met een grafiek van 48 uur.",
           "optie_laadlogboek": "Een sensor met de laatste 20 laadbeurten.",
-          "optie_opruimhulp": "Een melding bij Reparaties met welke oude automatiseringen en packages weg kunnen, zodra een onderdeel op Regelen staat."
+          "optie_opruimhulp": "Een melding bij Reparaties met welke oude automatiseringen en packages weg kunnen, zodra een onderdeel op Regelen staat.",
+          "min_startgrens": "Uit de prijzen rekent de integratie de startgrens van het zonneladen uit, maar nooit lager dan dit. Zo start de controller niet op een beetje zon, en breekt hij af en wacht hij als de zon tegenvalt.",
+          "weekend_overdag": "Is morgen weekend, dan laadt hij 's nachts alleen onder de wachtgrens. Overdag laadt de controller op zon, met afbreken en afwachten als de zon tegenvalt."
         }
       },
       "boiler_controller": {
@@ -684,7 +686,6 @@
         "data": {
           "zon_vandaag": "Zon: verwachte opbrengst vandaag",
           "zon_morgen": "Zon: verwachte opbrengst morgen",
-          "zon_piek": "Zon: tijd van de hoogste piek vandaag",
           "zon_drempel": "Genoeg zon vanaf",
           "weekend_overdag": "In het weekend overdag laden",
           "grens_normaal": "Normale grens",
@@ -696,7 +697,8 @@
           "ochtend_om": "Ochtendplan om",
           "optie_boilerkaart": "Boilerkaart op het dashboard",
           "optie_laadlogboek": "Laadlogboek",
-          "optie_opruimhulp": "Opruimhulp"
+          "optie_opruimhulp": "Opruimhulp",
+          "min_startgrens": "Zonneladen start nooit onder"
         },
         "data_description": {
           "zon_drempel": "Komt er morgen minstens zoveel zon (Forecast.Solar), dan wacht hij 's nachts. Viel de zon tegen, dan verhoogt hij dit getal zelf een beetje (maximaal +50 %, na een week zonder misser weer terug).",
@@ -704,10 +706,12 @@
           "grens_wacht": "Komt er morgen genoeg zon: 's nachts alleen laden onder deze temperatuur.",
           "nacht_tot": "Het venster voor het nachtladen; bij een dal-tarief begint het niet voor het daltarief.",
           "dag_tot": "Om deze tijd kijkt hij of de zon tegenviel.",
-          "ochtend_om": "Dan plant hij het laden overdag in het weekend (optie) of bij een negatieve prijs.",
+          "ochtend_om": "Dan plant hij één keer laden bij een negatieve stroomprijs overdag (alleen Dynamisch).",
           "optie_boilerkaart": "Een kaart Boiler in het dashboardbestand, met een grafiek van 48 uur.",
           "optie_laadlogboek": "Een sensor met de laatste 20 laadbeurten.",
-          "optie_opruimhulp": "Een melding bij Reparaties met welke oude automatiseringen en packages weg kunnen, zodra een onderdeel op Regelen staat."
+          "optie_opruimhulp": "Een melding bij Reparaties met welke oude automatiseringen en packages weg kunnen, zodra een onderdeel op Regelen staat.",
+          "min_startgrens": "Uit de prijzen rekent de integratie de startgrens van het zonneladen uit, maar nooit lager dan dit. Zo start de controller niet op een beetje zon, en breekt hij af en wacht hij als de zon tegenvalt.",
+          "weekend_overdag": "Is morgen weekend, dan laadt hij 's nachts alleen onder de wachtgrens. Overdag laadt de controller op zon, met afbreken en afwachten als de zon tegenvalt."
         }
       },
       "boiler_controller": {

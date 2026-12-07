@@ -361,7 +361,7 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     ok(r["step_id"] == "boiler", "stap boiler")
     controleer_vertaling("config", "boiler", r)
     inv = invoer_uit_schema(r["data_schema"])
-    ok(inv["zon_morgen"] == "sensor.energy_production_tomorrow" and inv["zon_piek"] == "sensor.power_highest_peak_time_today"
+    ok(inv["zon_morgen"] == "sensor.energy_production_tomorrow" and inv["min_startgrens"] == 1.5
        and inv["zon_drempel"] == 10.0 and inv["grens_normaal"] == 45.0 and inv["grens_wacht"] == 40.0
        and inv["optie_boilerkaart"] is False, "Forecast.Solar en de oude helpers voorgesteld, opties uit")
     r = await f.async_step_boiler({**inv, "grens_wacht": 46.0})
@@ -1240,6 +1240,9 @@ async def test_boiler(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> Non
     ok(warmtepomp_boiler.startgrens_kw(0.30, 0.15, 0.05, 3.0) == 1.8, "dag 0,30, nacht 0,15, terug 0,05: vanaf 1,8 kW zon")
     ok(warmtepomp_boiler.startgrens_kw(0.28, 0.26, 0.05, 3.0) == 0.6, "nacht bijna even duur: al bij weinig zon (0,6 kW)")
     ok(warmtepomp_boiler.startgrens_kw(0.25, 0.25, 0.30, 3.0) is None, "terugleveren duurder dan kopen: geen advies")
+    b.cfg.update({"prijs_normaal": 0.28, "prijs_dal": 0.26, "terugleververgoeding": 0.05, "dal_weekend": False})
+    await tot_lokaal(hass, 16, 50)
+    ok(st(plan).attributes["startgrens_zon"] == 1.5, "nacht bijna even duur (0,6 kW): toch nooit onder 1,5 kW starten")
     b.cfg.update({"prijs_normaal": 0.30, "prijs_dal": 0.15, "terugleververgoeding": 0.05, "dal_weekend": False})
     hass.states.async_set(f"sensor.{P}boiler_s6", 41.0, {"device_class": "temperature"})
     await tot_lokaal(hass, 16, 50)
@@ -1276,10 +1279,9 @@ async def test_boiler(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> Non
     hass.states.async_set("sensor.power_highest_peak_time_today",
                           dt_util.now().replace(hour=13, minute=0).astimezone(dt_util.DEFAULT_TIME_ZONE).isoformat())
     n = len(hass.services.aanroepen)
-    await tot_lokaal(hass, 13, 0)
-    ok([d for (a, s, d) in hass.services.aanroepen[n:] if a == "button" and s == "press"] ==
-       [{"entity_id": f"button.{P}boiler_een_keer_laden"}],
-       "zaterdag: één keer laden rond de piek van de zon (12:30)")
+    await tot_lokaal(hass, 16, 0)
+    ok(not [d for (a, s, d) in hass.services.aanroepen[n:] if a == "button" and s == "press"],
+       "zaterdag: niet geforceerd laden; de controller laadt op zon (afbreken en afwachten)")
     os.makedirs(os.path.join(map_, "packages"), exist_ok=True)
     open(os.path.join(map_, "packages", "warmtepomp_boiler.yaml"), "w").close()
     await tijd(hass, 16 * 60)

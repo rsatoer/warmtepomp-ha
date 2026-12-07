@@ -12,10 +12,10 @@ Vanaf versie 0.4.0 maakt de integratie het boilerplan. Nu doet de automatisering
 | 5 minuten na de avondcheck | Melding **boilerplan** (soort *Boiler: het plan*) |
 | 20 minuten na het nachtvenster | Controle: is er geladen? |
 | 06:00 | Grens terug naar normaal (45 °C) en de startgrens van het zonneladen op de controller |
-| Ochtendplan (09:30) | Alleen met *In het weekend overdag laden*, of bij een negatieve prijs: één keer laden plannen (rond de piek van de zon) |
+| Ochtendplan (09:30) | Alleen bij een negatieve stroomprijs overdag (Dynamisch): één keer laden plannen, want stroom van het net levert dan geld op |
 | Overdag: klaar voor (16:30) | Controle: viel de zon tegen terwijl hij erop wachtte? |
 
-Op zonnige doordeweekse dagen laadt de controller zelf op zon; de integratie forceert niets.
+Overdag forceert de integratie niets, ook niet in het weekend. De controller laadt op zon. Valt de zon een tijd tegen, dan breekt hij de laadbeurt af en wacht hij tot er weer genoeg zon is (C11; de UVR is daarop ingericht). *In het weekend overdag laden* betekent: is morgen weekend, dan laadt hij 's nachts alleen onder de wachtgrens.
 
 ## Wat het goedkoopst is
 
@@ -23,12 +23,12 @@ Een kWh laden overdag met een deel *s* eigen zon kost *s* × terugleververgoedin
 
 > *s* > (dagprijs − nachtprijs) / (dagprijs − terugleververgoeding)
 
-De integratie rekent dat elke avond uit en zet de **startgrens van het zonneladen** op de controller: *s* × het gemeten laadvermogen.
+De integratie rekent dat elke avond uit en zet de **startgrens van het zonneladen** op de controller: *s* × het gemeten laadvermogen, maar nooit lager dan **Zonneladen start nooit onder** (standaard 1,5 kW). Zo start hij nooit op een beetje zon.
 
 | Voorbeeld | Startgrens (3 kW laden) |
 | --- | --- |
 | Dag 0,30, nacht 0,15, terug 0,05 | 1,8 kW |
-| Dag 0,28, nacht 0,26, terug 0,05 | 0,6 kW (bijna altijd op zon) |
+| Dag 0,28, nacht 0,26, terug 0,05 | 0,6 kW, dus de ondergrens: 1,5 kW |
 | Prijzen niet ingevuld | blijft zoals op de controller (nu 2,5 kW) |
 
 ## Leren
@@ -51,7 +51,7 @@ Elke melding zegt wat er misging, wat hij nu doet en wat hij leert. De leerpunte
 | Onderdeel | Wat je kiest |
 | --- | --- |
 | **Energiecontract** | Vast, Variabel of Dynamisch. Prijs normaal en dal (alles inbegrepen), daltijden, weekend dal, terugleververgoeding. Bij Dynamisch: Nord Pool, gebied, opslag. Prijzen mogen leeg. Wissel je van contract: hier aanpassen. |
-| **Boiler: plan** | Forecast.Solar, genoeg zon vanaf, weekend overdag, normale grens en wachtgrens, de tijden, en de opties boilerkaart, laadlogboek en opruimhulp (standaard uit) |
+| **Boiler: plan** | Forecast.Solar, genoeg zon vanaf, weekend overdag, normale grens en wachtgrens, zonneladen start nooit onder, de tijden, en de opties boilerkaart, laadlogboek en opruimhulp (standaard uit) |
 | **Boiler: controller** | De 11 entiteiten van de controller (worden zelf gevonden) |
 
 ## Entiteiten (bij het apparaat Warmtepomp)

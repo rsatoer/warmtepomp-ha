@@ -59,6 +59,7 @@ from .const import (
     K_DAL_WEEKEND,
     K_GRENS_NORMAAL,
     K_GRENS_WACHT,
+    K_MIN_STARTGRENS,
     K_NACHT_TOT,
     K_NACHT_VAN,
     K_NORDPOOL,
@@ -73,7 +74,6 @@ from .const import (
     K_WEEKEND_OVERDAG,
     K_ZON_DREMPEL,
     K_ZON_MORGEN,
-    K_ZON_PIEK,
     LAADBEURTEN_LEREN,
     LAADLOGBOEK,
     LEERPUNTEN_DAGEN,
@@ -95,6 +95,7 @@ from .const import (
     STANDAARD_GRENS_WACHT,
     STANDAARD_LAAD_KW,
     STANDAARD_LAADDUUR,
+    STANDAARD_MIN_STARTGRENS,
     STANDAARD_NACHT_TOT,
     STANDAARD_NACHT_VAN,
     STANDAARD_OCHTEND_OM,
@@ -526,6 +527,9 @@ class BoilerPlan:
         kw = startgrens_kw(dag, nacht, terug, self.laad_kw)
         if kw is None:
             return None, "Zonneladen: de startgrens blijft zoals ingesteld."
+        # Nooit op een beetje zon starten: dan betekent "te weinig zon" (afbreken en
+        # afwachten in de controller) altijd iets.
+        kw = max(kw, self._f(K_MIN_STARTGRENS, STANDAARD_MIN_STARTGRENS))
         return kw, (f"Zonneladen morgen vanaf {_komma(kw)} kW teruglevering: dan is laden op zon goedkoper "
                     f"dan 's nachts (dag € {_komma(dag, 3)}, nacht € {_komma(nacht, 3)}, terug € {_komma(terug, 3)} per kWh).")
 
@@ -747,7 +751,11 @@ class BoilerPlan:
                 self._meld()
 
     async def _ochtendplan(self, nu: datetime) -> None:
-        """Weekend overdag laden, of een negatieve prijs overdag: de controller één keer laten laden."""
+        """Een negatieve prijs overdag: de controller één keer laten laden (stroom van het net levert dan geld op).
+
+        Weekend overdag laden drukt niets in: overdag laadt de controller op zon, met afbreken en
+        afwachten als de zon tegenvalt. De integratie wacht dan alleen 's nachts (de wachtgrens).
+        """
         self.overdag_om, self.overdag_reden = None, ""
         s6 = self.waarde(K_B_S6)
         duur = self.laadduur()
@@ -762,14 +770,6 @@ class BoilerPlan:
             if blok is not None and blok[1] < 0 and s6 < NEGATIEF_GRENS:
                 self.overdag_om = blok[0].isoformat()
                 self.overdag_reden = f"negatieve prijs (€ {_komma(blok[1], 3)} per kWh)"
-        if self.overdag_om is None and self.cfg.get(K_WEEKEND_OVERDAG) and nu.isoweekday() in (6, 7) \
-                and s6 < self.grens_normaal:
-            piek_state = self._state(K_ZON_PIEK)
-            piek = dt_util.parse_datetime(piek_state.state) if piek_state is not None else None
-            moment = dt_util.as_local(piek) - timedelta(minutes=duur // 2) if piek else vroegste + (laatste - vroegste) / 2
-            moment = min(max(moment, vroegste), laatste)
-            self.overdag_om = moment.isoformat()
-            self.overdag_reden = "weekend"
         self._bewaar()
         self._meld()
 
