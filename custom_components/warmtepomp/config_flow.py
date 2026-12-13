@@ -39,6 +39,8 @@ from .const import (
     K_GRENS_NORMAAL,
     K_GRENS_WACHT,
     K_MIN_STARTGRENS,
+    K_DOEL_PLAN,
+    K_WEEKEND_OM,
     K_NACHT_TOT,
     K_NACHT_VAN,
     K_NORDPOOL,
@@ -61,6 +63,8 @@ from .const import (
     STANDAARD_DAL_TOT,
     STANDAARD_DAL_VAN,
     STANDAARD_MIN_STARTGRENS,
+    STANDAARD_DOEL_PLAN,
+    STANDAARD_WEEKEND_OM,
     STANDAARD_GRENS_NORMAAL,
     STANDAARD_GRENS_WACHT,
     STANDAARD_NACHT_TOT,
@@ -445,6 +449,8 @@ def voorstel_boiler(hass: HomeAssistant) -> dict[str, Any]:
         K_ZON_MORGEN: _zoek(hass, "sensor", eindigt="energy_production_tomorrow"),
         K_ZON_DREMPEL: _getal_van(hass, "input_number.boiler_zon_drempel", STANDAARD_ZON_DREMPEL),
         K_WEEKEND_OVERDAG: weekend is not None and weekend.state == "on",
+        K_WEEKEND_OM: STANDAARD_WEEKEND_OM,
+        K_DOEL_PLAN: STANDAARD_DOEL_PLAN,
         K_GRENS_NORMAAL: STANDAARD_GRENS_NORMAAL,
         K_GRENS_WACHT: STANDAARD_GRENS_WACHT,
         K_MIN_STARTGRENS: STANDAARD_MIN_STARTGRENS,
@@ -513,6 +519,8 @@ def schema_boiler(w: dict[str, Any]) -> vol.Schema:
         vol.Optional(K_ZON_MORGEN, description=_voorstel(w.get(K_ZON_MORGEN))): _entiteit("sensor"),
         vol.Required(K_ZON_DREMPEL, default=float(w.get(K_ZON_DREMPEL, STANDAARD_ZON_DREMPEL))): _getal(0, 100, 0.5, "kWh"),
         vol.Required(K_WEEKEND_OVERDAG, default=bool(w.get(K_WEEKEND_OVERDAG))): sel.BooleanSelector(),
+        vol.Required(K_WEEKEND_OM, default=str(w.get(K_WEEKEND_OM) or STANDAARD_WEEKEND_OM)): sel.TimeSelector(),
+        vol.Required(K_DOEL_PLAN, default=float(w.get(K_DOEL_PLAN, STANDAARD_DOEL_PLAN))): _getal(40, 52, 0.5, "°C"),
         vol.Required(K_GRENS_NORMAAL, default=float(w.get(K_GRENS_NORMAAL, STANDAARD_GRENS_NORMAAL))): _getal(30, 51, 0.5, "°C"),
         vol.Required(K_GRENS_WACHT, default=float(w.get(K_GRENS_WACHT, STANDAARD_GRENS_WACHT))): _getal(30, 51, 0.5, "°C"),
         vol.Required(K_MIN_STARTGRENS, default=float(w.get(K_MIN_STARTGRENS, STANDAARD_MIN_STARTGRENS))):
@@ -561,9 +569,11 @@ def boiler_uit_invoer(invoer: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
         K_GRENS_NORMAAL: float(invoer[K_GRENS_NORMAAL]),
         K_GRENS_WACHT: float(invoer[K_GRENS_WACHT]),
         K_MIN_STARTGRENS: float(invoer[K_MIN_STARTGRENS]),
+        K_DOEL_PLAN: float(invoer.get(K_DOEL_PLAN, STANDAARD_DOEL_PLAN)),
     }
     for k in (K_NACHT_VAN, K_NACHT_TOT, K_DAG_VAN, K_DAG_TOT, K_OCHTEND_OM):
         uit[k] = str(invoer[k])
+    uit[K_WEEKEND_OM] = str(invoer.get(K_WEEKEND_OM) or STANDAARD_WEEKEND_OM)
     for k in (K_OPT_KAART, K_OPT_LOGBOEK, K_OPT_OPRUIM):
         uit[k] = bool(invoer.get(k))
     fouten = {K_GRENS_WACHT: "wacht_boven_normaal"} if uit[K_GRENS_WACHT] > uit[K_GRENS_NORMAAL] else {}
