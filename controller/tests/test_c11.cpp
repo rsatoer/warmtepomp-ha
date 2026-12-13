@@ -34,16 +34,19 @@ int main(){
   // 1. laadvermogen meten: 4 kW teruglevering, laden begint, P1 gaat naar 0 -> 4 kW verschil
   p1w=-4000; loop(11*60000); assert(zon()); printf("1a. zonneladen gestart bij 4 kW: ok\n");
   A=LAADT; p1w=0; loop(6*60000);
-  assert(inlog("Laadvermogen gemeten: 4.0 kW")); assert(std::fabs(c.laad_w()-3650.0f)<1.0f);
-  printf("1b. laadvermogen gemeten: 4,0 kW, gemiddeld 3,65 kW: ok\n");
+  // C12: niet meer na 5 minuten meten, maar aan het eind van de lading
+  assert(!inlog("Laadvermogen gemeten")); assert(std::fabs(c.laad_w()-3500.0f)<1.0f);
+  printf("1b. C12: na 5 minuten nog niets gemeten (dat gebeurt aan het eind), 3,5 kW: ok\n");
 
-  // 2. buffer: de wasmachine gaat aan na 7 minuten laden. Overschot 3,65 - 2,5 = 1,15 kW, onder 2,0
+  // 2. buffer: de wasmachine gaat aan na 7 minuten laden. Overschot 3,5 - 2,5 = 1,0 kW, onder 2,0
   p1w=2500; loop(11*60000); assert(zon()); printf("2a. 13 min laden, waarvan 11 min te weinig overschot: nog niet stoppen (minimale looptijd 20): ok\n");
   loop(9*60000); assert(!zon()); assert(inlog("(boiler als buffer)")); assert(inlog("onder 2.0 kW"));
   printf("2b. na de minimale looptijd gestopt (boiler als buffer): ok\n");
+  A=0x0600; loop(60000); assert(inlog("Laadvermogen niet gemeten: de controller stopte het zonneladen"));
+  printf("2c. C12: die lading telt niet mee voor het laadvermogen: ok\n");
 
   // 3. wasmachine klaar, de zon is er weer: doorladen tot vol (na 10 min genoeg)
-  A=0x0600; p1w=-3300; loop(11*60000); assert(zon()); assert(inlog("doorladen"));
+  p1w=-3300; loop(11*60000); assert(zon()); assert(inlog("doorladen"));
   printf("3. weer genoeg zon: doorladen: ok\n");
 
   // 4. een korte piek (waterkoker, 3 min) stopt niet
@@ -60,6 +63,6 @@ int main(){
 
   // 6. buffer uit: alleen de oude regel (overschot onder 1 kW)
   n_buf.state=0; p1w=2500; loop(40*60000); assert(zon());
-  printf("6. buffer uit: overschot 1,15 kW, laadt door (zoals C10): ok\n");
+  printf("6. buffer uit: overschot ongeveer 1,0 kW, laadt door (zoals C10): ok\n");
   printf("ALLES OK\n");
 }
