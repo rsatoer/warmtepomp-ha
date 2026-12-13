@@ -1171,8 +1171,11 @@ async def test_boiler(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> Non
     n = len(hass.services.aanroepen)
     await tijd_vers(hass, 40 * 60)
     ok(not zet(n), "Meekijken: niets op de controller gezet")
-    ok(st(plan).state == "Vannacht 23:00-00:10" and st(plan).attributes["grens"] == 45.0
-       and st(plan).attributes["laadduur"] == 70, "plan: vannacht 23:00, 70 min, onder 45 °C")
+    # I3c: 29 min + 3,1 min per graad van 39 (41 min 2 zakken tot het laden) tot 48 = 57 min
+    ok(st(plan).state == "Vannacht 23:00-23:57" and st(plan).attributes["grens"] == 45.0
+       and st(plan).attributes["laadduur"] == 57 and st(plan).attributes["doel"] == 48.0
+       and "57 min, tot ongeveer 48 °C" in st(plan).attributes["tekst"],
+       "plan: vannacht 23:00-23:57 (57 min tot ongeveer 48 °C), onder 45 °C")
     m = [d for (a, s, d) in hass.services.aanroepen[n:] if a == "notify" and "boilerplan" in d["title"]]
     ok(len(m) == 1 and m[0]["title"] == "Warmtepomp: boilerplan (meekijken)" and "anders dan de integratie" in m[0]["message"]
        and "3,1 kWh" in m[0]["message"], "na de avondcheck: melding boilerplan, met het verschil met de controller")
@@ -1189,8 +1192,8 @@ async def test_boiler(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> Non
     await tot_lokaal(hass, 16, 40)
     n = len(hass.services.aanroepen)
     await tijd_vers(hass, 10 * 60)
-    ok(sorted(zet(n)) == [("nachtladen_tot", 0.25), ("nachtladen_van", 23.0)],
-       "16:45: venster 23:00 tot 00:15 op de controller (grens stond al op 45)")
+    ok(sorted(zet(n)) == [("nachtladen_tot", 0.0), ("nachtladen_van", 23.0)],
+       "16:45: venster 23:00 tot 00:00 op de controller (grens stond al op 45)")
     ok(st(plan).attributes["gelijk"] is True, "nu gelijk")
     # De controller laadt niet: controle achteraf
     await tot_lokaal(hass, 0, 40)
@@ -1200,14 +1203,49 @@ async def test_boiler(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> Non
     ok("Wat ik nu doe" in m[0]["message"] and "Wat ik leer" in m[0]["message"], "de melding zegt wat hij doet en wat hij leert")
     ok(str(st("sensor.warmtepomp_boiler_leerpunten").state) == "1", "één leerpunt")
 
-    print("Boiler: laadduur leren")
+    print("Boiler: minuten per graad leren")
     geladen = f"binary_sensor.{P}boiler_wordt_geladen"
-    for _ in range(7):
+    s6_id = f"sensor.{P}boiler_s6"
+
+    async def lading(start: float, eind: float, minuten: int, uur: int = 23) -> None:
+        await tot_lokaal(hass, uur, 0)
+        hass.states.async_set(s6_id, start, {"device_class": "temperature"})
         hass.states.async_set(geladen, "on")
-        await tijd(hass, 60 * 60)
+        await tijd(hass, minuten * 60)
+        hass.states.async_set(s6_id, eind, {"device_class": "temperature"})
         hass.states.async_set(geladen, "off")
         await tijd(hass, 60)
-    ok(b.laadduur() == 60 and len(b.laadbeurten) == 7, "7 laadbeurten van 60 min: laadduur 60")
+
+    for _ in range(2):
+        await lading(43.0, 52.0, 60)  # 9 graden in 60 min (zou 3,4 per graad zijn)
+    ok(b.min_per_graad() == 3.1, "pas na 3 laadbeurten van minstens 5 graden: eerst 3,1 min per graad")
+    for a, e, m in ((41.2, 51.9, 63), (33.8, 48.6, 74), (34.0, 52.0, 85)):  # de laadbeurten van december 2026
+        await lading(a, e, m)
+    ok(abs(b.min_per_graad() - 3.18) < 0.01 and len(b.laadbeurten) == 5, "5 laadbeurten: geleerd 3,18 min per graad (middelste)")
+    ok(b.laadduur(35.0) == 29 + round(3.18 * 15) and b.laadduur(None) == 70,
+       "boiler 35 °C: 29 + 3,18 x 15 graden (tot 48, 2 graden zakken) = 77 min; onbekend: 70")
+    ok(not b.bewaking(), "nachtladingen tot 48,6 en 52: bewaking niet nodig")
+
+    print("Boiler: bewaking, twee keer te kort")
+    n = len(hass.services.aanroepen)
+    await lading(36.0, 45.0, 60)
+    ok("Warmtepomp: boiler twee keer te kort geladen" not in berichten(n), "één nachtlading tot 45 °C: niet erg, geen melding")
+    await lading(37.0, 45.5, 60)
+    ok(b.bewaking() and "Warmtepomp: boiler twee keer te kort geladen" in berichten(n),
+       "twee nachtladingen op rij onder 46 °C: melding, en de bewaking staat aan")
+    m = [d for (a, s_, d) in hass.services.aanroepen[n:] if a == "notify" and "twee keer te kort" in d["title"]]
+    ok("tot 52 °C" in m[0]["message"], "de melding zegt: de volgende tot 52 °C")
+    hass.states.async_set(s6_id, 40.0, {"device_class": "temperature"})
+    await tot_lokaal(hass, 16, 50)
+    duur52 = 29 + round(b.min_per_graad() * 14)
+    ok(st(plan).attributes["doel"] == 52.0 and st(plan).attributes["bewaking"] is True
+       and st(plan).attributes["laadduur"] == duur52 and "Bewaking" in st(plan).attributes["tekst"],
+       f"plan: bewaking, vannacht tot 52 °C ({duur52} min)")
+    await lading(38.0, 51.0, 80)
+    ok(not b.bewaking(), "nachtlading tot 51 °C: bewaking weer uit")
+    await lading(45.0, 52.0, 40, uur=13)
+    ok(b.laadbeurten[-1]["waarom"] == "overdag" and not b.bewaking(), "een lading overdag telt niet voor de bewaking")
+    hass.states.async_set(s6_id, 41.0, {"device_class": "temperature"})
 
     print("Boiler: wachten op de zon")
     hass.states.async_set(f"sensor.{P}boiler_s6", 43.0, {"device_class": "temperature"})
@@ -1227,6 +1265,7 @@ async def test_boiler(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> Non
     hass.states.async_set("sensor.energy_production_tomorrow", 10.5)
     await tot_lokaal(hass, 16, 50)
     ok("Wacht op de zon" not in st(plan).attributes["tekst"], "10,5 kWh is nu niet meer genoeg (drempel 11)")
+    b._misser("geen_lading", "Warmtepomp: boiler vannacht niet geladen", "Test.", "test.")
     b._misser("geen_lading", "Warmtepomp: boiler vannacht niet geladen", "Test.", "test.")
     n = len(hass.services.aanroepen)
     b._misser("geen_lading", "Warmtepomp: boiler vannacht niet geladen", "Test.", "test.")
@@ -1267,21 +1306,45 @@ async def test_boiler(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> Non
     b.cfg.update({"contract": "dynamisch", "nordpool_entry": "np1", "nordpool_opslag": 0.0})
     hass.states.async_set("sensor.energy_production_tomorrow", 2.0)
     await tot_lokaal(hass, 16, 50)
-    ok(st(plan).state == "Vannacht 02:00-03:00" and st(plan).attributes["grens"] == 50.0
-       and "Negatieve prijs" in st(plan).attributes["tekst"], "dynamisch: goedkoopste blok 02:00 met negatieve prijs, laden tot 50 °C")
+    ok(st(plan).state == "Vannacht 02:00-03:10" and st(plan).attributes["grens"] == 50.0
+       and "Negatieve prijs" in st(plan).attributes["tekst"], "dynamisch: goedkoopste blok 02:00 met negatieve prijs, laden tot 50 °C (venster tot 52 °C: 70 min)")
     b.cfg.update({"contract": "variabel"})
 
-    print("Boiler: weekend overdag en opruimhulp")
+    print("Boiler: weekend overdag (12:20) en opruimhulp")
     b.cfg.update({"weekend_overdag": True, "optie_opruimhulp": True})
     hass.states.async_set(f"sensor.{P}boiler_s6", 42.0, {"device_class": "temperature"})
+    await tot_lokaal(hass, 9, 0)
+    while dt_util.now().isoweekday() != 5:
+        await tot_lokaal(hass, 9, 0)
+    await tot_lokaal(hass, 16, 50)
+    ok("Wacht op het weekend: morgen om 12:20 één keer laden als de zon het niet deed" in st(plan).attributes["tekst"]
+       and st(plan).state == "Vannacht niet nodig", "vrijdag, boiler 42 °C: wacht op het weekend, morgen om 12:20 laden")
+    n = len(hass.services.aanroepen)
+    await tot_lokaal(hass, 12, 0)
+    ok(not soort(hass, n, "button", "press"), "zaterdag tot 12:00: niets ingedrukt")
+    await tot_lokaal(hass, 12, 25)
+    knop = soort(hass, n, "button", "press")
+    ok(len(knop) == 1 and knop[0]["entity_id"] == f"button.{P}boiler_een_keer_laden"
+       and "één keer laden: boiler was 42 °C" in st(plan).attributes["weekend"],
+       "zaterdag 12:20, boiler 42 °C (onder 45): één keer laden")
+    hass.states.async_set(f"sensor.{P}boiler_s6", 51.0, {"device_class": "temperature"})
+    n = len(hass.services.aanroepen)
+    await tot_lokaal(hass, 13, 0)
+    ok(not soort(hass, n, "button", "press"), "geen tweede keer op dezelfde dag")
+    await tot_lokaal(hass, 12, 25)
+    ok(dt_util.now().isoweekday() == 7 and not soort(hass, n, "button", "press")
+       and "niet nodig: boiler 51 °C" in st(plan).attributes["weekend"], "zondag 12:20, boiler 51 °C: niet nodig")
+    hass.states.async_set(f"sensor.{P}boiler_s6", 40.0, {"device_class": "temperature"})
+    await tot_lokaal(hass, 12, 25)
+    ok(dt_util.now().isoweekday() == 1 and not soort(hass, n, "button", "press"), "maandag 12:20: niets (alleen weekend)")
+    await ent(hass, "_stand_boiler").async_select_option("meekijken")
     while dt_util.now().isoweekday() != 6:
         await tot_lokaal(hass, 9, 0)
-    hass.states.async_set("sensor.power_highest_peak_time_today",
-                          dt_util.now().replace(hour=13, minute=0).astimezone(dt_util.DEFAULT_TIME_ZONE).isoformat())
     n = len(hass.services.aanroepen)
-    await tot_lokaal(hass, 16, 0)
-    ok(not [d for (a, s, d) in hass.services.aanroepen[n:] if a == "button" and s == "press"],
-       "zaterdag: niet geforceerd laden; de controller laadt op zon (afbreken en afwachten)")
+    await tot_lokaal(hass, 12, 25)
+    ok(not soort(hass, n, "button", "press") and "meekijken" in st(plan).attributes["weekend"],
+       "meekijken: niet drukken, wel laten zien wat hij zou doen")
+    await ent(hass, "_stand_boiler").async_select_option("regelen")
     os.makedirs(os.path.join(map_, "packages"), exist_ok=True)
     open(os.path.join(map_, "packages", "warmtepomp_boiler.yaml"), "w").close()
     await tijd(hass, 16 * 60)

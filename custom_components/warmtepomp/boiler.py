@@ -1,4 +1,4 @@
-"""Boiler en energie (fase I3b): Home Assistant adviseert, de controller laadt.
+"""Boiler en energie (fase I3b, I3c): Home Assistant adviseert, de controller laadt.
 
 Elke avond, een kwartier voor de avondcheck van de controller, maakt de
 integratie het plan voor de nacht: in welk venster de controller laadt (het
@@ -9,8 +9,15 @@ zon met een beetje bijhalen, of toch liever 's nachts. Na de avondcheck volgt
 de melding boilerplan.
 
 De controller doet het werk: zonneladen op de P1-meter (C11), de avondcheck en
-het nachtladen. Home Assistant leert ervan: de laadduur (de laatste 7
-laadbeurten) en wat er misging (controle achteraf, met leerpunten).
+het nachtladen. Home Assistant leert ervan: hoeveel minuten per graad de boiler
+nodig heeft (de laatste 7 laadbeurten) en wat er misging (controle achteraf, met
+leerpunten).
+
+I3c: het nachtvenster is zo lang als nodig om tot ongeveer 48 °C te komen (29
+minuten plus de geleerde minuten per graad); de UVR laadt door tot 52 °C als er
+tijd over is. Eindigen twee nachtladingen op rij te laag, dan plant hij de
+volgende tot 52 °C (bewaking: de boiler mag niet stelselmatig afkoelen). In het
+weekend laadt hij op 12:20 één keer als de zon het niet deed.
 
 Stand Uit: niets. Meekijken: rekenen en tonen, de oude automatisering zet de
 controller. Regelen: de integratie zet de controller.
@@ -37,8 +44,12 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    BEWAKING_AANTAL,
+    BEWAKING_MARGE,
     BOILER_NODIG,
+    BOILER_VOL,
     CONTRACT_DYNAMISCH,
+    DALING_TOT_START,
     DOMAIN,
     K_B_AVOND_GRENS,
     K_B_AVOND_TIJD,
@@ -57,6 +68,7 @@ from .const import (
     K_DAL_TOT,
     K_DAL_VAN,
     K_DAL_WEEKEND,
+    K_DOEL_PLAN,
     K_GRENS_NORMAAL,
     K_GRENS_WACHT,
     K_MIN_STARTGRENS,
@@ -71,9 +83,11 @@ from .const import (
     K_PRIJS_NORMAAL,
     K_STAND_BOILER,
     K_TERUGLEVER,
+    K_WEEKEND_OM,
     K_WEEKEND_OVERDAG,
     K_ZON_DREMPEL,
     K_ZON_MORGEN,
+    LAAD_BASIS_MIN,
     LAADBEURTEN_LEREN,
     LAADLOGBOEK,
     LEERPUNTEN_DAGEN,
@@ -91,14 +105,17 @@ from .const import (
     STANDAARD_DAG_VAN,
     STANDAARD_DAL_TOT,
     STANDAARD_DAL_VAN,
+    STANDAARD_DOEL_PLAN,
     STANDAARD_GRENS_NORMAAL,
     STANDAARD_GRENS_WACHT,
     STANDAARD_LAAD_KW,
     STANDAARD_LAADDUUR,
+    STANDAARD_MIN_PER_GRAAD,
     STANDAARD_MIN_STARTGRENS,
     STANDAARD_NACHT_TOT,
     STANDAARD_NACHT_VAN,
     STANDAARD_OCHTEND_OM,
+    STANDAARD_WEEKEND_OM,
     STANDAARD_ZON_DREMPEL,
     STANDEN,
     ZON_FACTOR_MAX,
@@ -202,6 +219,7 @@ class BoilerPlan:
         self.zon_misser_op: str | None = None
         self.overdag_om: str | None = None
         self.overdag_reden = ""
+        self.weekend_tekst = ""
         self._gedaan: dict[str, str] = {}
         self._laden_sinds: datetime | None = None
         self._s6_start: float | None = None
@@ -260,12 +278,37 @@ class BoilerPlan:
         w = self.waarde(K_B_LAADVERMOGEN)
         return w / 1000 if w and 500 <= w <= 8000 else STANDAARD_LAAD_KW
 
-    def laadduur(self) -> int:
-        """De middelste van de laatste 7 echte laadbeurten (minstens 15 min), anders 70."""
-        duren = [b["minuten"] for b in self.laadbeurten if b.get("minuten", 0) >= 15][-LAADBEURTEN_LEREN:]
-        if len(duren) < LAADBEURTEN_LEREN:
+    @property
+    def doel_plan(self) -> float:
+        return self._f(K_DOEL_PLAN, STANDAARD_DOEL_PLAN)
+
+    def min_per_graad(self) -> float:
+        """Minuten per graad erbij: de middelste van de laatste 7 laadbeurten die minstens 5 graden
+        opwarmden (minuten min de 29 minuten opstart, gedeeld door de graden). Eerst 3,1."""
+        monsters = []
+        for b in self.laadbeurten:
+            minuten, a, e = b.get("minuten"), b.get("s6_start"), b.get("s6_eind")
+            if not minuten or a is None or e is None or minuten < 15 or e - a < 5:
+                continue
+            x = (minuten - LAAD_BASIS_MIN) / (e - a)
+            if 1.0 <= x <= 8.0:
+                monsters.append(x)
+        monsters = monsters[-LAADBEURTEN_LEREN:]
+        return round(median(monsters), 2) if len(monsters) >= 3 else STANDAARD_MIN_PER_GRAAD
+
+    def laadduur(self, s6: float | None = None, doel: float | None = None) -> int:
+        """Minuten om van S6 (min de daling tot het laden) tot het doel te komen; 70 als S6 onbekend is."""
+        if s6 is None:
             return STANDAARD_LAADDUUR
-        return int(round(median(duren)))
+        doel = self.doel_plan if doel is None else doel
+        graden = max(doel - (s6 - DALING_TOT_START), 0.0)
+        return int(round(min(max(LAAD_BASIS_MIN + self.min_per_graad() * graden, 30), 240)))
+
+    def bewaking(self) -> bool:
+        """Eindigden de laatste twee nachtladingen allebei te laag? Dan de volgende tot 52 °C."""
+        nacht = [b for b in self.laadbeurten if b.get("waarom") == "nacht" and b.get("minuten", 0) >= 15
+                 and b.get("s6_eind") is not None][-BEWAKING_AANTAL:]
+        return len(nacht) == BEWAKING_AANTAL and all(b["s6_eind"] < self.doel_plan - BEWAKING_MARGE for b in nacht)
 
     def bezig(self) -> bool:
         s = self._state(K_B_WORDT_GELADEN)
@@ -311,6 +354,7 @@ class BoilerPlan:
         self.zon_factor = float(data.get("zon_factor") or 0.0)
         self.zon_misser_op = data.get("zon_misser_op")
         self.overdag_om = data.get("overdag_om")
+        self.weekend_tekst = str(data.get("weekend_tekst") or "")
         self._gedaan = dict(data.get("gedaan") or {})
         self.herabonneer()
         if self.bezig():
@@ -339,6 +383,7 @@ class BoilerPlan:
             "zon_factor": self.zon_factor,
             "zon_misser_op": self.zon_misser_op,
             "overdag_om": self.overdag_om,
+            "weekend_tekst": self.weekend_tekst,
             "gedaan": self._gedaan,
         }
 
@@ -396,12 +441,14 @@ class BoilerPlan:
         }
         self.laadbeurten = (self.laadbeurten + [beurt])[-LAADLOGBOEK:]
         _LOGGER.info("Boiler geladen: %d min, %s tot %s °C", minuten, self._s6_start, s6)
-        if minuten >= 15 and s6 is not None and s6 < self.grens_normaal - 3:
+        # Bewaking: één te korte nachtlading is niet erg (de volgende trekt hem bij), twee op rij wel.
+        if not overdag and self.bewaking():
+            ondergrens = self.doel_plan - BEWAKING_MARGE
             self._misser(
-                "te_kort", "Warmtepomp: boiler niet warm genoeg",
-                f"De boiler laadde {minuten} minuten en is nu {_komma(s6)} °C (grens {_komma(self.grens_normaal)} °C). "
-                "Wat ik nu doe: de avondcheck laadt hem vannacht bij als dat nodig is.",
-                f"de laadduur volgt de laatste {LAADBEURTEN_LEREN} laadbeurten (nu {self.laadduur()} min).",
+                "te_kort", "Warmtepomp: boiler twee keer te kort geladen",
+                f"De laatste {BEWAKING_AANTAL} nachtladingen eindigden onder {_komma(ondergrens)} °C (nu {_komma(s6)} °C). "
+                f"Wat ik nu doe: de volgende nachtlading plan ik tot {_komma(BOILER_VOL)} °C.",
+                f"ik reken nu met {_komma(self.min_per_graad())} minuten per graad.",
             )
         self._bewaar()
         self._meld()
@@ -554,7 +601,9 @@ class BoilerPlan:
                 ws = d
             dal_tekst = " Daltarief."
         we = _volgende(ws, _tijd(self.cfg.get(K_NACHT_TOT), STANDAARD_NACHT_TOT))
-        duur = self.laadduur()
+        bewaking = self.bewaking()
+        doel = BOILER_VOL if bewaking else self.doel_plan
+        duur = self.laadduur(s6, doel)
         start, prijs_tekst, nacht_prijs = ws, dal_tekst, None
         if self.cfg.get(K_CONTRACT) == CONTRACT_DYNAMISCH:
             slots = await self._nordpool(ws.date())
@@ -566,6 +615,8 @@ class BoilerPlan:
                 prijs_tekst = f" Goedkoopste blok: € {_komma(nacht_prijs, 3)} per kWh."
                 if nacht_prijs < 0:
                     grens = max(grens, NEGATIEF_GRENS)
+                    doel = BOILER_VOL
+                    duur = self.laadduur(s6, doel)
                     prijs_tekst += " Negatieve prijs: extra laden."
             else:
                 prijs_tekst = " Geen Nord Pool-prijzen: begin van het venster."
@@ -577,7 +628,8 @@ class BoilerPlan:
         if wacht and zon_ok:
             reden = f"Wacht op de zon: morgen {_komma(kwh_morgen)} kWh verwacht (genoeg vanaf {_komma(drempel)})."
         elif wacht:
-            reden = "Wacht op het weekend: morgen overdag laden."
+            om_tekst = _tijd(self.cfg.get(K_WEEKEND_OM), STANDAARD_WEEKEND_OM).strftime("%H:%M")
+            reden = f"Wacht op het weekend: morgen om {om_tekst} één keer laden als de zon het niet deed."
         elif zon_ok or weekend_morgen:
             reden = "Boiler te koud om op de zon te wachten."
         elif kwh_morgen is not None:
@@ -590,8 +642,10 @@ class BoilerPlan:
                 "Boiler regelen door de controller staat uit: de UVR laadt op zijn eigen tijdprogramma.")
         elif nodig:
             kort = f"Vannacht {start:%H:%M}-{eind:%H:%M}"
+            doel_tekst = (f" Bewaking: de laatste {BEWAKING_AANTAL} nachtladingen waren te kort, dus tot "
+                          f"{_komma(doel)} °C ({duur} min)." if bewaking else f" {duur} min, tot ongeveer {_komma(doel)} °C.")
             tekst = (f"Vannacht {start:%H:%M}-{eind:%H:%M} laden als de boiler onder {_komma(grens)} °C is "
-                     f"(nu {s6_tekst}).{prijs_tekst} {reden}").strip()
+                     f"(nu {s6_tekst}).{doel_tekst}{prijs_tekst} {reden}").strip()
         else:
             kort = "Vannacht niet nodig"
             tekst = (f"Vannacht niet laden: de boiler is {s6_tekst}, de grens is {_komma(grens)} °C. "
@@ -608,8 +662,12 @@ class BoilerPlan:
             "start": start.isoformat(timespec="minutes"),
             "eind": eind.isoformat(timespec="minutes"),
             "laadduur": duur,
+            "doel": doel,
+            "min_per_graad": self.min_per_graad(),
+            "bewaking": bewaking,
             "nodig": nodig,
             "wacht": wacht,
+            "wacht_zon": wacht and zon_ok,
             "kwh_morgen": kwh_morgen,
             "zon_drempel": drempel,
             "startgrens_zon": zon_kw,
@@ -721,7 +779,8 @@ class BoilerPlan:
         """Na het overdag-venster: viel de zon tegen terwijl we erop wachtten?"""
         plan = self.plan
         vandaag = nu.date().isoformat()
-        if self.regelen and plan is not None and plan.get("wacht") and plan.get("kwh_morgen") is not None \
+        if self.regelen and plan is not None and plan.get("wacht_zon", plan.get("wacht")) \
+                and plan.get("kwh_morgen") is not None \
                 and str(plan.get("gemaakt", ""))[:10] == (nu.date() - timedelta(days=1)).isoformat():
             s6 = self.waarde(K_B_S6)
             dag_van = datetime.combine(nu.date(), _tijd(self.cfg.get(K_DAG_VAN), STANDAARD_DAG_VAN), nu.tzinfo)
@@ -753,12 +812,12 @@ class BoilerPlan:
     async def _ochtendplan(self, nu: datetime) -> None:
         """Een negatieve prijs overdag: de controller één keer laten laden (stroom van het net levert dan geld op).
 
-        Weekend overdag laden drukt niets in: overdag laadt de controller op zon, met afbreken en
-        afwachten als de zon tegenvalt. De integratie wacht dan alleen 's nachts (de wachtgrens).
+        Overdag laadt de controller verder op zon, met afbreken en afwachten als de zon tegenvalt. Alleen in
+        het weekend laadt de integratie op de weekendtijd één keer als de zon het niet deed (_weekend_laden).
         """
         self.overdag_om, self.overdag_reden = None, ""
         s6 = self.waarde(K_B_S6)
-        duur = self.laadduur()
+        duur = self.laadduur(s6, NEGATIEF_GRENS)
         dag_van = datetime.combine(nu.date(), _tijd(self.cfg.get(K_DAG_VAN), STANDAARD_DAG_VAN), nu.tzinfo)
         dag_tot = datetime.combine(nu.date(), _tijd(self.cfg.get(K_DAG_TOT), STANDAARD_DAG_TOT), nu.tzinfo)
         vroegste = max(dag_van, nu + timedelta(minutes=5))
@@ -787,6 +846,30 @@ class BoilerPlan:
             _LOGGER.info("Boiler: overdag één keer laden (%s)", self.overdag_reden)
         except Exception as err:  # noqa: BLE001
             _LOGGER.warning("Boiler: één keer laden lukt niet: %s", err)
+        self._bewaar()
+        self._meld()
+
+    async def _weekend_laden(self, nu: datetime) -> None:
+        """Weekend: deed de zon het niet (boiler onder de normale grens, laadt niet), dan één keer laden."""
+        s6 = self.waarde(K_B_S6)
+        regie = self._state(K_B_REGIE)
+        knop = self.eid(K_B_EEN_KEER)
+        if s6 is None or s6 >= self.grens_normaal:
+            self.weekend_tekst = f"{nu:%H:%M} niet nodig: boiler {_komma(s6) if s6 is not None else '?'} °C."
+        elif self.bezig():
+            self.weekend_tekst = f"{nu:%H:%M} niet nodig: de boiler laadt al."
+        elif not self.regelen:
+            self.weekend_tekst = f"{nu:%H:%M} zou ik laden (boiler {_komma(s6)} °C); meekijken: de oude automatisering doet het."
+        elif not knop or (regie is not None and regie.state != STATE_ON):
+            self.weekend_tekst = f"{nu:%H:%M} niet geladen: de controller regelt de boiler niet."
+        else:
+            try:
+                await self.hass.services.async_call("button", "press", {"entity_id": knop}, blocking=True)
+                self.weekend_tekst = f"{nu:%H:%M} één keer laden: boiler was {_komma(s6)} °C."
+                _LOGGER.info("Boiler: weekend, één keer laden (%s °C)", s6)
+            except Exception as err:  # noqa: BLE001
+                self.weekend_tekst = f"{nu:%H:%M} één keer laden lukte niet."
+                _LOGGER.warning("Boiler: één keer laden lukt niet: %s", err)
         self._bewaar()
         self._meld()
 
@@ -821,6 +904,9 @@ class BoilerPlan:
                 await self._schrijf(waarden)
             if self._taak("ochtend", om(_tijd(self.cfg.get(K_OCHTEND_OM), STANDAARD_OCHTEND_OM)), nu):
                 await self._ochtendplan(nu)
+            if self.cfg.get(K_WEEKEND_OVERDAG) and nu.isoweekday() in (6, 7) and self._taak(
+                    "weekend", om(_tijd(self.cfg.get(K_WEEKEND_OM), STANDAARD_WEEKEND_OM)), nu):
+                await self._weekend_laden(nu)
             if self._taak("controle_dag", om(_tijd(self.cfg.get(K_DAG_TOT), STANDAARD_DAG_TOT)), nu):
                 await self._controle_dag(nu)
             if self.overdag_om:

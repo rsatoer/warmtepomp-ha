@@ -229,10 +229,14 @@ class BoilerPlanSensor(_BoilerSensor):
             "start": plan.get("start"),
             "eind": plan.get("eind"),
             "startgrens_zon": plan.get("startgrens_zon"),
-            "laadduur": b.laadduur(),
+            "laadduur": plan.get("laadduur"),
+            "doel": plan.get("doel"),
+            "bewaking": plan.get("bewaking"),
+            "minuten_per_graad": b.min_per_graad(),
             "genoeg_zon_vanaf": b.zon_drempel,
             "gemaakt": plan.get("gemaakt"),
             "overdag_laden_om": b.overdag_om,
+            "weekend": b.weekend_tekst or None,
             "stand": b.stand,
             "nu_op_de_controller": b.nu_op_de_controller(),
             "gelijk": b.gelijk(),
@@ -256,7 +260,8 @@ class BoilerLeerpunten(_BoilerSensor):
             "laatste": [f"{lp['tijd'][:16].replace('T', ' ')} {lp['tekst']}" for lp in b.leerpunten[-10:]],
             "zon_factor": b.zon_factor,
             "genoeg_zon_vanaf": b.zon_drempel,
-            "laadduur": b.laadduur(),
+            "minuten_per_graad": b.min_per_graad(),
+            "bewaking_actief": b.bewaking(),
         }
 
 
