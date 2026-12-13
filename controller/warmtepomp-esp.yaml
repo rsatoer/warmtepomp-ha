@@ -105,6 +105,13 @@
 #     zou doen; de UVR blijft dan op de woonkamer. Nieuwe sensor
 #     "Kamerregeling". Minimale tijd per stand standaard 30 min.
 #     Hoogste ruimtetemperatuur: standaard overal 25 °C.
+#   - nieuw in C11: boiler als buffer. Zonneladen stopt als het overschot
+#     (teruglevering plus laadvermogen) te ver onder de startgrens zakt, pas
+#     na de minimale looptijd; daarna doorladen als de zon terugkomt. Sensor
+#     "Laadvermogen boiler (gemeten)".
+#   - nieuw in C12: het laadvermogen gemeten over de hele lading (gemiddelde
+#     vanaf minuut 5 tot het eind) in plaats van na 5 minuten; blijft bewaard
+#     na een herstart.
 #
 # Sinds C7b (15 november) gebruikt de UVR deze signalen: zolang "HA verbonden"
 # (D0) aan is, regelt hij de woonkamer met de Zigbee-meting en de gewenste
@@ -136,7 +143,7 @@
 
 substitutions:
   naam: warmtepomp-esp
-  versie: "C11 2026-12-04"
+  versie: "C12 2026-12-13"
   # C8: wachtwoord van de admin uit secrets.yaml (geen " of \ of $)
   admin_ww: !secret warmtepomp_admin
 
@@ -577,7 +584,8 @@ sensor:
   - platform: uptime
     name: "Uptime"
     entity_category: diagnostic
-  # C11: het laadvermogen van de boiler, gemeten met de P1-meter
+  # C11/C12: het laadvermogen van de boiler, gemeten met de P1-meter over de
+  # hele lading (bewaard na een herstart)
   - platform: template
     name: "Laadvermogen boiler (gemeten)"
     device_class: power

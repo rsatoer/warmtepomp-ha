@@ -73,6 +73,10 @@
 // buffer_stop_min minuten onder zon_start_kw min buffer_stop_kw (de marge),
 // dan stopt hij, maar pas na buffer_min_loop minuten laden. Het laadvermogen
 // meet de controller zelf met de P1-meter (start 3,5 kW).
+// Stap C12: het laadvermogen meten over de hele lading (P1-gemiddelde vanaf
+// minuut 5 tot het eind, tegen 2 minuten vóór de start) in plaats van één
+// meting na 5 minuten; niet als de compressor net voor het verwarmen draaide
+// of als de controller het zonneladen stopte. Blijft bewaard na een herstart.
 // Stap C10: regelen per kamer. De integratie (of een test vanuit HA) stuurt
 //          met de actie "kamers" per groep: temperatuur, vocht, doel, stand
 //          (0 = geen kamer, 1 = regelen, 2 = uit), bodem, vochtgrens en naam.
@@ -1075,6 +1079,7 @@ class Core {
     ond_laad_();
     inr_laad_();
     ver_laad_();
+    laad_laad_();
     verwerk_rij_();
     coe_tick_(nu);
     klus_tick_(nu);
@@ -2285,28 +2290,102 @@ class Core {
   // Hij stopt ook als de laadbeurt klaar is (zie laad_volg_).
   // Tijdstempel als merkteken: 0 betekent "niet gezet", dus nooit 0.
   static uint32_t merk_(uint32_t nu) { return nu != 0 ? nu : 1; }
-  // C11: het laadvermogen meten. Vlak voor het laden de P1-waarde onthouden,
-  // na 5 minuten laden het verschil nemen. Gemiddeld (30 % nieuw), tussen 1 en 6 kW.
+  // C12: het laadvermogen meten over de hele lading. Vlak voor het laden het
+  // gemiddelde van de P1-meter over 2 minuten (de compressor stond toen stil),
+  // tijdens het laden het gemiddelde vanaf minuut 5 tot het eind. De compressor
+  // loopt tijdens het laden op (ongeveer 2 kW aan het begin, 3,5 kW aan het eind),
+  // dus één meting na 5 minuten was te laag. Het verschil telt voor 30 % mee,
+  // tussen 1 en 6 kW, en blijft bewaard na een herstart. Niet gemeten: korter
+  // dan 15 minuten geladen, de compressor draaide vlak voor het laden (verwarmen),
+  // of de controller stopte het zonneladen (dan veranderde de zon onderweg).
+  static constexpr uint32_t LAAD_VOOR_MS = 2UL * 60000UL;
+  static constexpr uint32_t LAAD_INLOOP_MS = 5UL * 60000UL;
+  static constexpr uint32_t LAAD_MIN_MS = 15UL * 60000UL;
+  static constexpr size_t LAAD_VOOR_N = 16;  // P1 elke 10 s: 2 minuten past ruim
+  struct LaadMonster {
+    uint32_t ms;
+    float w;
+  };
   void meet_laadvermogen_(uint32_t nu, bool p1) {
+    bool nieuw = p1 && p1_ok_ms_ != laad_p1_ms_;
+    if (nieuw)
+      laad_p1_ms_ = p1_ok_ms_;
     if (!boiler_laadt_echt()) {
-      laadt_sinds_ms_ = 0;
-      laad_gemeten_ = false;
-      if (p1)
-        p1_voor_ = p1_w_;
+      if (laadt_sinds_ms_ != 0)
+        laad_meting_klaar_(nu);
+      if (uvr_a(3))
+        laad_comp_ms_ = merk_(nu);  // de compressor draait voor het verwarmen
+      if (nieuw) {
+        laad_voor_[laad_voor_i_] = {merk_(nu), p1_w_};
+        laad_voor_i_ = (laad_voor_i_ + 1) % LAAD_VOOR_N;
+      }
       return;
     }
-    if (laadt_sinds_ms_ == 0)
+    if (laadt_sinds_ms_ == 0) {
       laadt_sinds_ms_ = merk_(nu);
-    if (laad_gemeten_ || !p1 || std::isnan(p1_voor_) || nu - laadt_sinds_ms_ < 5UL * 60000UL)
+      float som = 0.0f;
+      int n = 0;
+      for (auto &m : laad_voor_) {
+        if (m.ms != 0 && nu - m.ms <= LAAD_VOOR_MS + 15000UL) {
+          som += m.w;
+          n++;
+        }
+        m.ms = 0;
+      }
+      p1_voor_ = n > 0 ? som / n : NAN;
+      laad_voor_ok_ = n >= 3 && (laad_comp_ms_ == 0 || nu - laad_comp_ms_ >= LAAD_VOOR_MS);
+      laad_som_ = 0.0f;
+      laad_n_ = 0;
+      laad_zon_stop_ = false;
+    }
+    if (nieuw && nu - laadt_sinds_ms_ >= LAAD_INLOOP_MS) {
+      laad_som_ += p1_w_;
+      laad_n_++;
+    }
+  }
+  void laad_meting_klaar_(uint32_t nu) {
+    uint32_t duur = nu - laadt_sinds_ms_;
+    laadt_sinds_ms_ = 0;
+    if (duur < LAAD_MIN_MS || laad_n_ < 10)
+      return;  // te kort om te meten
+    if (laad_zon_stop_) {
+      log('b', "Laadvermogen niet gemeten: de controller stopte het zonneladen");
       return;
-    laad_gemeten_ = true;
-    float d = p1_w_ - p1_voor_;
+    }
+    if (!laad_voor_ok_ || std::isnan(p1_voor_)) {
+      log('b', "Laadvermogen niet gemeten: de compressor draaide vlak voor het laden");
+      return;
+    }
+    float d = laad_som_ / laad_n_ - p1_voor_;
     if (d < 1000.0f || d > 6000.0f) {
       log('b', "Laadvermogen niet gemeten: het verschil (%.1f kW) past niet", d / 1000.0f);
       return;
     }
     laad_w_ = 0.7f * laad_w_ + 0.3f * d;
-    log('b', "Laadvermogen gemeten: %.1f kW, gemiddeld nu %.1f kW", d / 1000.0f, laad_w_ / 1000.0f);
+    log('b', "Laadvermogen gemeten over %u min: %.1f kW, gemiddeld nu %.1f kW", (unsigned) (duur / 60000UL),
+        d / 1000.0f, laad_w_ / 1000.0f);
+    laad_bewaar_();
+  }
+  // C12: het gemeten laadvermogen bewaren ("WPL1").
+  struct LaadStand {
+    uint16_t versie;
+    float w;
+  };
+  void laad_laad_() {
+    if (laad_geladen_)
+      return;
+    laad_geladen_ = true;
+    laad_pref_ = esphome::global_preferences->make_preference<LaadStand>(0x57504C31UL);  // "WPL1"
+    LaadStand t{};
+    if (laad_pref_.load(&t) && t.versie == 1 && t.w >= 1000.0f && t.w <= 6000.0f) {
+      laad_w_ = t.w;
+      log('b', "Laadvermogen na herstart: %.1f kW (bewaard)", laad_w_ / 1000.0f);
+    }
+  }
+  void laad_bewaar_() {
+    LaadStand t{1, laad_w_};
+    laad_pref_.save(&t);
+    esphome::global_preferences->sync();
   }
   bool zon_tick_(uint32_t nu) {
     bool p1 = p1_bereikbaar() && !std::isnan(p1_w_);
@@ -2369,6 +2448,7 @@ class Core {
           zon_onderbroken_ = true;
           zon_onderbroken_min_ = klok_min_;
         }
+        laad_zon_stop_ = laadt_sinds_ms_ != 0;
         log('b', "Zonneladen gestopt: overschot %.1f kW, onder %.1f kW (boiler als buffer)", zon / 1000.0f,
             buf_grens / 1000.0f);
         return false;
@@ -2386,6 +2466,7 @@ class Core {
           zon_onderbroken_ = true;
           zon_onderbroken_min_ = klok_min_;
         }
+        laad_zon_stop_ = laadt_sinds_ms_ != 0;
         log('b', "Zonneladen gestopt: te weinig zon (ongeveer %.1f kW)", std::fmax(0.0f, zon) / 1000.0f);
         return false;
       }
@@ -3389,10 +3470,16 @@ class Core {
   bool laad_gezien_{false}, laad_klaar_{false};
   bool hand_aan_{false}, zon_onderbroken_{false};
   int zon_onderbroken_min_{0};
-  // C11: boiler als buffer en het gemeten laadvermogen
+  // C11: boiler als buffer en het gemeten laadvermogen; C12: over de hele lading
   float laad_w_{BOILER_LAAD_W}, p1_voor_{NAN};
   uint32_t zon_start_ms_{0}, buf_hoog_ms_{0}, laadt_sinds_ms_{0};
-  bool laad_gemeten_{false};
+  LaadMonster laad_voor_[LAAD_VOOR_N]{};
+  size_t laad_voor_i_{0};
+  uint32_t laad_p1_ms_{0}, laad_comp_ms_{0};
+  float laad_som_{0.0f};
+  uint32_t laad_n_{0};
+  bool laad_voor_ok_{false}, laad_zon_stop_{false}, laad_geladen_{false};
+  esphome::ESPPreferenceObject laad_pref_;
   uint32_t puls_ms_{0};
   uint32_t laad_ms_{0}, laad_klaar_ms_{0};
   uint32_t boiler_ms_{0};
