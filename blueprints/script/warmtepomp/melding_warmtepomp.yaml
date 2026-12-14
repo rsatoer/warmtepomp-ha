@@ -42,7 +42,7 @@ blueprint:
             text:
         speakers:
           name: Speakers
-          description: Deze speakers spreken een storing uit (niet die van Flinn).
+          description: Deze speakers spreken een storing uit (bijvoorbeeld niet die in de kinderkamer).
           default: []
           selector:
             entity:

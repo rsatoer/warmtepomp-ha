@@ -1,6 +1,7 @@
 """Per kamer: het dauwpunt en het doel met de reden. Woonkamer: wat naar de UVR gaat.
 
 Meldingen: de laatste melding, met wat er nog wacht op de speakers.
+Woonkamer en boiler: wie regelt nu echt (Home Assistant, controller, warmtepomp).
 """
 
 from __future__ import annotations
@@ -11,14 +12,15 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import UnitOfTemperature
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.event import async_track_state_change_event
 
 from . import WarmtepompConfigEntry
 from .entiteit import KamerEntiteit, apparaat_integratie
 from .kamers import KamerRegeling
 from .boiler import BoilerPlan
-from .const import K_OPT_LOGBOEK
+from .const import K_OPT_LOGBOEK, WIE_BOILER, WIE_WOONKAMER
 from .meldingen import Meldingen
 
 
@@ -35,6 +37,8 @@ async def async_setup_entry(
         if k.regelt:
             nieuw.append(Doel(regeling, entry.entry_id, k.nr))
     nieuw.append(NaarDeUVR(regeling, entry.entry_id))
+    nieuw.append(WoonkamerWieRegelt(regeling, entry.entry_id))
+    nieuw.append(BoilerWieRegelt(regeling.boiler, entry.entry_id))
     nieuw.append(LaatsteMelding(regeling.meldingen, entry.entry_id))
     nieuw.append(BoilerPlanSensor(regeling.boiler, entry.entry_id))
     nieuw.append(BoilerLeerpunten(regeling.boiler, entry.entry_id))
@@ -282,3 +286,82 @@ class BoilerLaadlogboek(_BoilerSensor):
             f"{laatste['start'][:16].replace('T', ' ')}, {laatste['minuten']} min" if laatste else None
         )
         self._attr_extra_state_attributes = {"laadbeurten": list(reversed(beurten))}
+
+
+class _WieRegelt(SensorEntity):
+    """Wie regelt nu echt; volgt de stand én de entiteiten van de controller."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_device_class = SensorDeviceClass.ENUM
+
+    def __init__(self, bron, entry_id: str, soort: str) -> None:
+        self.bron = bron
+        self._attr_unique_id = f"{entry_id}_{soort}"
+        self._attr_device_info = apparaat_integratie(entry_id)
+        self._ververs()
+
+    def _gevolgd(self) -> list[str]:
+        raise NotImplementedError
+
+    def _stand(self) -> str:
+        raise NotImplementedError
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        self.async_on_remove(self.bron.luister(self._bijwerken))
+        ids = self._gevolgd()
+        if ids:
+            self.async_on_remove(async_track_state_change_event(self.hass, ids, self._gewijzigd))
+
+    @callback
+    def _gewijzigd(self, _event: Event) -> None:
+        self._bijwerken()
+
+    @callback
+    def _bijwerken(self) -> None:
+        oud = (self._attr_native_value, dict(self._attr_extra_state_attributes or {}))
+        self._ververs()
+        if (self._attr_native_value, self._attr_extra_state_attributes) != oud:
+            self.async_write_ha_state()
+
+    @callback
+    def _ververs(self) -> None:
+        wie, uitleg = self.bron.wie_regelt()
+        self._attr_native_value = wie
+        self._attr_extra_state_attributes = {"uitleg": uitleg, "stand": self._stand()}
+
+
+class WoonkamerWieRegelt(_WieRegelt):
+    """Woonkamer: Home Assistant regelt, of de warmtepomp regelt (RAS)."""
+
+    _attr_translation_key = "woonkamer_wie_regelt"
+    _attr_options = WIE_WOONKAMER
+    _attr_icon = "mdi:home-thermometer"
+
+    def __init__(self, regeling: KamerRegeling, entry_id: str) -> None:
+        super().__init__(regeling, entry_id, "woonkamer_wie_regelt")
+
+    def _gevolgd(self) -> list[str]:
+        ids = self.bron.controller_ids()
+        return [e for e in (ids["gewenst"], ids["gemeten"], ids["verwarmen"]) if e]
+
+    def _stand(self) -> str:
+        return self.bron.stand_woonkamer
+
+
+class BoilerWieRegelt(_WieRegelt):
+    """Boiler: Home Assistant regelt, de controller regelt, of de warmtepomp regelt (tijdprogramma)."""
+
+    _attr_translation_key = "boiler_wie_regelt"
+    _attr_options = WIE_BOILER
+    _attr_icon = "mdi:water-boiler-auto"
+
+    def __init__(self, boiler: BoilerPlan, entry_id: str) -> None:
+        super().__init__(boiler, entry_id, "boiler_wie_regelt")
+
+    def _gevolgd(self) -> list[str]:
+        return self.bron.gevolgd_voor_wie()
+
+    def _stand(self) -> str:
+        return self.bron.stand

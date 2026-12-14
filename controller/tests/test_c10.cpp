@@ -11,7 +11,7 @@ static auto &c=wpesp::core;
 // kamergegevens zoals de integratie ze stuurt
 static std::vector<float> T{20,20,20,20,20,20}, H{50,50,50,50,50,50}, D{20,20,20,20,20,20}, B{0,0,0,0,0,0}, V{0,0,0,0,0,0};
 static std::vector<int32_t> S{1,1,1,1,1,1};
-static std::vector<std::string> N{"Badkamer","Slaapkamer","Hobby","Flinn","Woonkamer","Keuken"};
+static std::vector<std::string> N{"Badkamer","Slaapkamer","Hobby","Kind","Woonkamer","Keuken"};
 static bool stuur_kamers=true; static uint32_t kam_ms=0;
 static void kamers(){ c.zet_kamers(T,H,D,S,B,V,N); }
 int sock_tx; sockaddr_in esp{}; static uint16_t A=0x0600;
@@ -92,8 +92,8 @@ int main(){
   // 6. sensor weg: open en melding 16
   T[3]=-100; kamers(); run(3000);
   assert(heeft(kamg(4),"\"t\":null") && heeft(kamg(4),"\"zr\":\"x\""));
-  assert(heeft(logt(),"Melding 16: Kamersensor weg: Flinn"));
-  T[3]=19; kamers(); run(3000); assert(heeft(logt(),"Opgelost: Kamersensor weg: Flinn"));
+  assert(heeft(logt(),"Melding 16: Kamersensor weg: Kind"));
+  T[3]=19; kamers(); run(3000); assert(heeft(logt(),"Opgelost: Kamersensor weg: Kind"));
   printf("6. kamersensor weg: open en melding 16, terug: opgelost: ok\n");
 
   // 7. met stelmotoren (NO): de UVR krijgt de kamer met de grootste vraag

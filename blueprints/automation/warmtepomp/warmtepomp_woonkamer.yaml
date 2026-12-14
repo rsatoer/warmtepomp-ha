@@ -84,8 +84,8 @@ blueprint:
         personen:
           name: Wie telt als thuis
           default:
-            - person.rsatoer
-            - person.salina
+            - person.bewoner_1
+            - person.bewoner_2
           selector:
             entity:
               multiple: true
@@ -93,7 +93,7 @@ blueprint:
                 - domain: person
         bewegingen:
           name: Bewegingssensoren
-          description: Beweging in de laatste minuten telt ook als thuis (bijvoorbeeld als alleen Flinn thuis is).
+          description: Beweging in de laatste minuten telt ook als thuis (bijvoorbeeld als alleen de kinderen thuis zijn).
           default:
             - binary_sensor.pir_woonkamer_occupancy
           selector:

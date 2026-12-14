@@ -21,6 +21,7 @@ Home Assistant → controller (ESP32, ESPHome, `controller/`, 192.168.1.192, CoE
 
 - Eerst een voorstel. Pas bouwen na "bouwen". Pull requests pas samenvoegen na "mergen".
 - Nederlands, eenvoudige stap-voor-stap uitleg met tabellen.
+- Bij elke vraag om iets te controleren: zeggen in welk systeem (Home Assistant, de controllerwebsite of de C.M.I.) en het precieze pad daar.
 - De thermostaat in de woonkamer pas aanpassen als dat gevraagd wordt.
 - Controller-updates als complete bestanden (`warmtepomp-esp.yaml`, `warmtepomp.h`, `warmtepomp_web.h`) plus een zip als reserve.
 - In de YAML blijven `manual_ip` 192.168.1.192 (gateway en dns 192.168.1.1) en het admin-geheim `warmtepomp_admin`.
@@ -42,7 +43,7 @@ Home Assistant → controller (ESP32, ESPHome, `controller/`, 192.168.1.192, CoE
 | 1 | Badkamer |
 | 2 | Slaapkamer |
 | 3 | Hobbykamer |
-| 4 | Kinderkamer (Flinn) |
+| 4 | Kinderkamer |
 | 5 | Woonkamer |
 | 6 | Keuken (deelt de sensor van de woonkamer) |
 
@@ -59,8 +60,10 @@ Eén integratie in deze repository (via HACS), die de blueprints, packages en he
 | I3b | Boiler en energiecontract (vervangt de blueprint boiler en de packages energiecontract en boiler); daarna de oude automatiseringen weg |
 | C12 / I3c | Controller: laadvermogen over de hele lading. Integratie 0.4.1: nachtvenster per graad tot 48 °C, bewaking, weekend 12:20. Gebouwd 13 december 2026 |
 | P1 | Eigen pagina **Warmtepomp** in de zijbalk (via de integratie, `panel_custom`): overzicht en alle instellingen op één plek, in de stijl van de controllerwebsite. Gebouwd 14 december 2026 (0.5.0) |
+| 0.6.0 | Meldingen naar personen, wie regelt, verbeteringen pagina, README voor anderen. Gebouwd 14 december 2026 |
+| I4 | Koelen met het dauwpunt van alle kamers (HA neemt het over; zonder HA koelt de UVR zoals de installateur het maakte, functie 32 in het voorjaar herschrijven). Nog niet bouwen |
 
-Per onderdeel een stand Uit, Meekijken of Regelen. Oude automatiseringen kun je uitzetten (niet verwijderen) om terug te kunnen.
+Per onderdeel een stand Uit, Meekijken of Regelen. De oude automatiseringen zijn bij Robert verwijderd (december 2026); de blueprints en packages staan in de README onder *Verouderd*.
 
 Gemaakte keuzes (interview 1 december 2026):
 
@@ -75,7 +78,7 @@ Gemaakte keuzes (interview 1 december 2026):
 
 Gemaakte keuzes I3 (interview 3 december 2026):
 
-- Meldingen (I3a): controller, kamers en boilerplan, elke soort aan of uit te zetten in de integratie. Speakers: woonkamer, slaapkamer en hobbykamer (nooit die van Flinn), stille uren 22:00 tot 07:30. Een speaker spreekt pas bij beweging in zijn kamer (zonder eigen sensor: beweging ergens in huis), ook 's avonds als er iemand thuis is maar nog niets getript is. Opgelost of bevestigd voordat iemand er is: niets zeggen.
+- Meldingen (I3a): controller, kamers en boilerplan, elke soort aan of uit te zetten in de integratie. Speakers: woonkamer, slaapkamer en hobbykamer (nooit die in de kinderkamer), stille uren 22:00 tot 07:30. Een speaker spreekt pas bij beweging in zijn kamer (zonder eigen sensor: beweging ergens in huis), ook 's avonds als er iemand thuis is maar nog niets getript is. Opgelost of bevestigd voordat iemand er is: niets zeggen.
 - Overstap per onderdeel met de standen Uit, Meekijken en Regelen, ook voor Meldingen en Boiler.
 - Energiecontract (Vast, Variabel, Dynamisch, dag/nacht, begin daltarief, Nord Pool) in de integratie; het package `energiecontract.yaml` kan daarna weg.
 - Boiler (I3b): dezelfde regels als de blueprint (avondplan, ochtendplan, Forecast.Solar, Nord Pool, weekend overdag), plus:
@@ -140,3 +143,13 @@ Aanleiding: de data van 6 tot 13 december. Het gemeten laadvermogen zakte van 3,
 - Manifest: `dependencies` frontend, http, panel_custom, websocket_api.
 - Tests: integratie 514 controles (pagina, overzicht, herladen, verwijderen); browser 52 controles (`tests_paneel/`).
 
+## Integratie 0.6.0 (gebouwd 14 december 2026)
+
+Gevraagd door Robert na het gebruik van de pagina ("ok. bouwen?"), punten 1 tot en met 8 van de lijst; koelen (I4) is een aparte stap.
+
+- **Meldingen naar personen** (`meldingen.py`, `config_flow.py`): *Meldingen: naar wie* met `persoon_1` en `persoon_2` (person-entiteiten, bewaard als UUID) en `niet_naar` (lijst van notify-diensten). De apparaten van een persoon: `device_trackers` van de persoon, in het entiteitenregister platform `mobile_app`, de config entry daarvan, `data["device_name"]`, dus `notify.mobile_app_<slug>`. Een nieuwe telefoon met de app gaat dus vanzelf mee. In de keuzelijst *Niet naar deze apparaten* staat de naam van het apparaat met de persoon. Een oude telefoon zonder persoon blijft werken (`melding`, `melding_2`). Reparaties `meldingen_persoon_geen_app` en `meldingen_persoon_2_geen_app`. Migratie naar MINOR_VERSION 6: een telefoon die bij een persoon hoort, wordt die persoon.
+- **Wie regelt** (`kamers.py`, `boiler.py`, `sensor.py`): enum-sensoren *Woonkamer: wie regelt* (`home_assistant`, `warmtepomp`) en *Boiler: wie regelt* (`home_assistant`, `controller`, `warmtepomp`), met het attribuut *uitleg*. Woonkamer: Regelen met de woonkamergroep en de controller-entiteiten bereikbaar = Home Assistant, anders de warmtepomp (RAS). Boiler: controller weg of *Boiler regelen door ESP* uit = de warmtepomp (tijdprogramma); niet op Regelen of iets ontbreekt = de controller; anders Home Assistant. De reparaties *woonkamer_niemand* en *boiler_niemand* gebruiken dezelfde tekst; geen staat meer voor de oude automatisering.
+- **Pagina**: *Regelt op* (woning, of kamer met de grootste vraag) in plaats van de ruwe tekst Regeling; lampjes groen = werkt, oranje = terugval, rood = weg (geen grijs meer bij iets dat werkt); per stand één zin wat er nu gebeurt; knop **Weekschema** bij de woonkamer en naast het veld Weekschema (opent `hass-more-info` met `view: "settings"`, de editor van de schedule-helper); het blok Meldingen (laatste, Testmelding, Bevestigen) staat bij Instellingen boven de tegels van Meldingen; wie regelt in de blokken Woonkamer en Boiler. Het overzicht geeft per kamer ook `schema`.
+- **GitHub**: README voor anderen (Engelse samenvatting, tekening `docs/architectuur.svg`, schermafdrukken met nepgegevens in `docs/afbeeldingen/`, CoE-tabel), `docs/UVR-en-CMI.md`, MIT-licentie, namen van gezinsleden algemeen gemaakt (in oude commits staan ze nog). De beschrijving van de repository kan Claude niet zetten (geen schrijfrecht op de instellingen via de proxy): Robert doet dat zelf.
+- Nog niet algemeen: `controller/web/analyse_kern.js` gebruikt de sensornaam van de kinderkamer om de HA-export te herkennen. Dat verandert pas bij een volgende controllerbouw (de website zit in `warmtepomp_web.h`).
+- Tests: integratie 534 controles, browser 86 controles.

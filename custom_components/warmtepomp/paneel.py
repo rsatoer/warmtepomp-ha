@@ -27,6 +27,7 @@ from .const import (
     DOMAIN,
     G_NAAM,
     G_REGELEN,
+    G_SCHEMA,
     G_TEMP,
     G_VOCHT,
     GROEPEN,
@@ -153,6 +154,7 @@ def overzicht(hass: HomeAssistant, beheerder: bool) -> dict[str, Any]:
             "regelen": bool(g.get(G_REGELEN)),
             "temp": g.get(G_TEMP),
             "vocht": g.get(G_VOCHT),
+            "schema": g.get(G_SCHEMA),
             "thermostaat": eigen.get(f"g{nr}_thermostaat"),
             "doel": eigen.get(f"g{nr}_doel"),
         })

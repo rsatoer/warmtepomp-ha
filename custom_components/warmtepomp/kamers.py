@@ -29,6 +29,8 @@ from homeassistant.util import dt as dt_util
 from .verwijzing import naar_id
 from .woonkamer import NaarUVR, WoonkamerSturen, bereken_naar_uvr, getal, oude_automatiseringen
 from .const import (
+    WIE_HA,
+    WIE_WARMTEPOMP,
     DOMAIN,
     G_BODEM,
     G_COMFORT,
@@ -205,6 +207,23 @@ class KamerRegeling:
             "verwarmen": self.eid(self.cfg.get(K_VERWARMEN)),
             "koelvraag": self.eid(self.cfg.get(K_KOELVRAAG)),
         }
+
+    def wie_regelt(self) -> tuple[str, str]:
+        """Wie regelt de woonkamer nu echt: Home Assistant, of de UVR op de RAS. Met de uitleg."""
+        stand = self.stand_woonkamer
+        if stand != STAND_REGELEN:
+            return WIE_WARMTEPOMP, (f"Woonkamer staat op {stand.capitalize()}: Home Assistant stuurt geen "
+                                    "temperaturen, dus de UVR regelt op de RAS.")
+        if self.woonkamer is None:
+            return WIE_WARMTEPOMP, "Er is geen woonkamergroep die regelt: de UVR regelt op de RAS."
+        ids = self.controller_ids()
+        for sleutel in ("gewenst", "gemeten", "verwarmen"):
+            if not ids[sleutel]:
+                return WIE_WARMTEPOMP, "Er ontbreekt een entiteit van de controller: de UVR regelt op de RAS."
+            st = self.hass.states.get(ids[sleutel])
+            if st is None or st.state == STATE_UNAVAILABLE:
+                return WIE_WARMTEPOMP, "De controller is niet bereikbaar: na een kwartier regelt de UVR op de RAS."
+        return WIE_HA, "Home Assistant stuurt de gewenste en gemeten temperatuur naar de UVR."
 
     def eid(self, ref: str | None) -> str | None:
         """De huidige entity-ID van een bewaarde verwijzing."""
@@ -566,12 +585,13 @@ class KamerRegeling:
         oude_woonkamer_aan = any(
             is_aan for _eid, _naam, is_aan, bp in oude or [] if bp == "warmtepomp_woonkamer.yaml"
         )
-        self._issue(ISSUE_NIEMAND, oude is not None and not regelen and not oude_woonkamer_aan,
-                    {"stand": self.stand_woonkamer.capitalize()})
         ids = self.controller_ids()
         ontbreekt = [n for n, e in ids.items() if not e or self.hass.states.get(e) is None]
-        self._issue(ISSUE_ONVOLLEDIG, regelen and (bool(ontbreekt) or self.woonkamer is None),
-                    {"ontbreekt": ", ".join(ontbreekt) or "de woonkamergroep regelt niet"})
+        onvolledig = regelen and (bool(ontbreekt) or self.woonkamer is None)
+        self._issue(ISSUE_ONVOLLEDIG, onvolledig, {"ontbreekt": ", ".join(ontbreekt) or "de woonkamergroep regelt niet"})
+        wie, uitleg = self.wie_regelt()
+        self._issue(ISSUE_NIEMAND, oude is not None and wie == WIE_WARMTEPOMP and not onvolledig and not oude_woonkamer_aan,
+                    {"stand": self.stand_woonkamer.capitalize(), "uitleg": uitleg})
 
     @callback
     def _issue(self, issue_id: str, actief: bool, plaats: dict[str, str]) -> None:

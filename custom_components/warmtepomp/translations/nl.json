@@ -212,7 +212,7 @@
         },
         "data_description": {
           "personen": "Personen in Home Assistant. Thuis is iemand die op Thuis staat.",
-          "bewegingen": "Beweging telt ook als thuis, bijvoorbeeld als alleen Flinn thuis is.",
+          "bewegingen": "Beweging telt ook als thuis, bijvoorbeeld als alleen de kinderen thuis zijn.",
           "beweging_minuten": "Zo lang na de laatste beweging telt het nog als thuis.",
           "vakantie_temp": "Voor alle kamers die regelen, zolang Vakantie aan staat. Draai je op vakantie aan een thermostaat, dan verschuift deze temperatuur."
         }
@@ -229,7 +229,7 @@
       },
       "meldingen": {
         "title": "Meldingen: welke",
-        "description": "Een melding gaat **altijd** naar Home Assistant (de bel). Je telefoon en de speakers komen erbij als je ze instelt. Je hoeft dus niet te kiezen.\n\n| Waar de melding heen gaat | Instellen bij |\n|---|---|\n| Home Assistant (de bel) | altijd |\n| Telefoon 1 en 2 | Meldingen: telefoon |\n| Speakers (storingen, C.M.I., controller offline) | Meldingen: speakers en stille uren |\n\nHier kies je welke meldingen er zijn. Wat je uitzet, komt nergens.",
+        "description": "Een melding gaat **altijd** naar Home Assistant (de bel). Je telefoon en de speakers komen erbij als je ze instelt. Je hoeft dus niet te kiezen.\n\n| Waar de melding heen gaat | Instellen bij |\n|---|---|\n| Home Assistant (de bel) | altijd |\n| Persoon 1 en 2 | Meldingen: naar wie |\n| Speakers (storingen, C.M.I., controller offline) | Meldingen: speakers en stille uren |\n\nHier kies je welke meldingen er zijn. Wat je uitzet, komt nergens.",
         "data": {
           "melding_soorten": "Welke meldingen",
           "batterij_grens": "Batterij bijna leeg onder",
@@ -267,23 +267,25 @@
           "speaker_2_beweging": "Leeg: beweging ergens in huis telt.",
           "speaker_3_beweging": "Leeg: beweging ergens in huis telt.",
           "speaker_4_beweging": "Leeg: beweging ergens in huis telt.",
-          "speaker_1": "Een speaker die een storing mag uitspreken. Kies niet die van Flinn."
+          "speaker_1": "Een speaker die een storing mag uitspreken. Kies geen speaker in een kinderkamer."
         }
       },
       "telefoon": {
-        "title": "Meldingen: telefoon",
-        "description": "Naar welke telefoons een melding gaat, en per telefoon welke soorten. Home Assistant en de speakers krijgen hun meldingen los hiervan. Een soort die bij *Meldingen: welke* uit staat, gaat nergens heen, ook al staat hij hier aan.",
+        "title": "Meldingen: naar wie",
+        "description": "Naar wie een melding gaat, en per persoon welke soorten. Een melding gaat naar elk apparaat met de Home Assistant-app van die persoon: een nieuwe telefoon gaat vanzelf mee zodra je in de app inlogt met je eigen account. Home Assistant en de speakers krijgen hun meldingen los hiervan. Een soort die bij *Meldingen: welke* uit staat, gaat nergens heen, ook al staat hij hier aan.",
         "data": {
-          "melding": "Telefoon 1",
-          "melding_soorten_1": "Wat naar telefoon 1",
-          "melding_2": "Telefoon 2 (optioneel)",
-          "melding_soorten_2": "Wat naar telefoon 2"
+          "persoon_1": "Persoon 1",
+          "melding_soorten_1": "Wat naar persoon 1",
+          "persoon_2": "Persoon 2 (optioneel)",
+          "melding_soorten_2": "Wat naar persoon 2",
+          "niet_naar": "Niet naar deze apparaten"
         },
         "data_description": {
-          "melding": "De Home Assistant-app op je telefoon (mobile_app_...). Nieuwe telefoon? Kies hem hier.",
-          "melding_soorten_1": "Het bericht 'opgelost' gaat naar dezelfde telefoons als de melding.",
-          "melding_2": "Bijvoorbeeld de telefoon van je partner. Leeg: alleen telefoon 1.",
-          "melding_soorten_2": "Alleen als er een telefoon 2 is gekozen."
+          "persoon_1": "De persoon in Home Assistant (Instellingen > Personen). De meldingen gaan naar zijn of haar apparaten met de app.",
+          "melding_soorten_1": "Het bericht 'opgelost' gaat naar dezelfde apparaten als de melding.",
+          "persoon_2": "Bijvoorbeeld je partner. Leeg: alleen persoon 1.",
+          "melding_soorten_2": "Alleen als er een persoon 2 is gekozen.",
+          "niet_naar": "Apparaten met de app die nooit een melding krijgen, bijvoorbeeld een tablet aan de muur."
         }
       },
       "energie": {
@@ -597,14 +599,14 @@
         },
         "data_description": {
           "personen": "Personen in Home Assistant. Thuis is iemand die op Thuis staat.",
-          "bewegingen": "Beweging telt ook als thuis, bijvoorbeeld als alleen Flinn thuis is.",
+          "bewegingen": "Beweging telt ook als thuis, bijvoorbeeld als alleen de kinderen thuis zijn.",
           "beweging_minuten": "Zo lang na de laatste beweging telt het nog als thuis.",
           "vakantie_temp": "Voor alle kamers die regelen, zolang Vakantie aan staat. Draai je op vakantie aan een thermostaat, dan verschuift deze temperatuur."
         }
       },
       "meldingen": {
         "title": "Meldingen: welke",
-        "description": "Een melding gaat **altijd** naar Home Assistant (de bel). Je telefoon en de speakers komen erbij als je ze instelt. Je hoeft dus niet te kiezen.\n\n| Waar de melding heen gaat | Instellen bij |\n|---|---|\n| Home Assistant (de bel) | altijd |\n| Telefoon 1 en 2 | Meldingen: telefoon |\n| Speakers (storingen, C.M.I., controller offline) | Meldingen: speakers en stille uren |\n\nHier kies je welke meldingen er zijn. Wat je uitzet, komt nergens.",
+        "description": "Een melding gaat **altijd** naar Home Assistant (de bel). Je telefoon en de speakers komen erbij als je ze instelt. Je hoeft dus niet te kiezen.\n\n| Waar de melding heen gaat | Instellen bij |\n|---|---|\n| Home Assistant (de bel) | altijd |\n| Persoon 1 en 2 | Meldingen: naar wie |\n| Speakers (storingen, C.M.I., controller offline) | Meldingen: speakers en stille uren |\n\nHier kies je welke meldingen er zijn. Wat je uitzet, komt nergens.",
         "data": {
           "melding_soorten": "Welke meldingen",
           "batterij_grens": "Batterij bijna leeg onder",
@@ -642,23 +644,25 @@
           "speaker_2_beweging": "Leeg: beweging ergens in huis telt.",
           "speaker_3_beweging": "Leeg: beweging ergens in huis telt.",
           "speaker_4_beweging": "Leeg: beweging ergens in huis telt.",
-          "speaker_1": "Een speaker die een storing mag uitspreken. Kies niet die van Flinn."
+          "speaker_1": "Een speaker die een storing mag uitspreken. Kies geen speaker in een kinderkamer."
         }
       },
       "telefoon": {
-        "title": "Meldingen: telefoon",
-        "description": "Naar welke telefoons een melding gaat, en per telefoon welke soorten. Home Assistant en de speakers krijgen hun meldingen los hiervan. Een soort die bij *Meldingen: welke* uit staat, gaat nergens heen, ook al staat hij hier aan.",
+        "title": "Meldingen: naar wie",
+        "description": "Naar wie een melding gaat, en per persoon welke soorten. Een melding gaat naar elk apparaat met de Home Assistant-app van die persoon: een nieuwe telefoon gaat vanzelf mee zodra je in de app inlogt met je eigen account. Home Assistant en de speakers krijgen hun meldingen los hiervan. Een soort die bij *Meldingen: welke* uit staat, gaat nergens heen, ook al staat hij hier aan.",
         "data": {
-          "melding": "Telefoon 1",
-          "melding_soorten_1": "Wat naar telefoon 1",
-          "melding_2": "Telefoon 2 (optioneel)",
-          "melding_soorten_2": "Wat naar telefoon 2"
+          "persoon_1": "Persoon 1",
+          "melding_soorten_1": "Wat naar persoon 1",
+          "persoon_2": "Persoon 2 (optioneel)",
+          "melding_soorten_2": "Wat naar persoon 2",
+          "niet_naar": "Niet naar deze apparaten"
         },
         "data_description": {
-          "melding": "De Home Assistant-app op je telefoon (mobile_app_...). Nieuwe telefoon? Kies hem hier.",
-          "melding_soorten_1": "Het bericht 'opgelost' gaat naar dezelfde telefoons als de melding.",
-          "melding_2": "Bijvoorbeeld de telefoon van je partner. Leeg: alleen telefoon 1.",
-          "melding_soorten_2": "Alleen als er een telefoon 2 is gekozen."
+          "persoon_1": "De persoon in Home Assistant (Instellingen > Personen). De meldingen gaan naar zijn of haar apparaten met de app.",
+          "melding_soorten_1": "Het bericht 'opgelost' gaat naar dezelfde apparaten als de melding.",
+          "persoon_2": "Bijvoorbeeld je partner. Leeg: alleen persoon 1.",
+          "melding_soorten_2": "Alleen als er een persoon 2 is gekozen.",
+          "niet_naar": "Apparaten met de app die nooit een melding krijgen, bijvoorbeeld een tablet aan de muur."
         }
       },
       "energie": {
@@ -831,6 +835,21 @@
       },
       "boiler_laadlogboek": {
         "name": "Boiler: laadlogboek"
+      },
+      "woonkamer_wie_regelt": {
+        "name": "Woonkamer: wie regelt",
+        "state": {
+          "home_assistant": "Home Assistant regelt",
+          "warmtepomp": "Warmtepomp regelt (RAS)"
+        }
+      },
+      "boiler_wie_regelt": {
+        "name": "Boiler: wie regelt",
+        "state": {
+          "home_assistant": "Home Assistant regelt",
+          "controller": "Controller regelt",
+          "warmtepomp": "Warmtepomp regelt (tijdprogramma)"
+        }
       }
     },
     "number": {
@@ -889,8 +908,8 @@
       "description": "Woonkamer staat op **Regelen**, maar deze automatiseringen staan nog aan: {automatiseringen}. Zet ze uit (Instellingen > Automatiseringen en scènes, niet verwijderen), anders sturen ze en de integratie allebei de woonkamer. Terug kan altijd: zet ze weer aan en Woonkamer op Meekijken."
     },
     "woonkamer_niemand": {
-      "title": "Warmtepomp: niemand stuurt de woonkamer",
-      "description": "Woonkamer staat op **{stand}**, en de automatisering *Warmtepomp woonkamer* staat uit of bestaat niet. Dan krijgt de UVR geen gewenste en gemeten temperatuur en valt hij na een kwartier terug op de RAS. Zet Woonkamer op Regelen, of zet de automatisering weer aan."
+      "title": "Warmtepomp: de warmtepomp regelt de woonkamer (RAS)",
+      "description": "{uitleg}\n\nDe UVR krijgt dan geen gewenste en gemeten temperatuur uit Home Assistant en regelt op de ruimtevoeler (RAS). Wil je dat Home Assistant de woonkamer regelt: zet **Woonkamer** op **Regelen** (Warmtepomp in de zijbalk > Overzicht > Standen). Wil je dat de warmtepomp zelf regelt, dan kun je deze melding negeren."
     },
     "woonkamer_controller_onvolledig": {
       "title": "Warmtepomp: woonkamer kan niet naar de controller",
@@ -901,24 +920,24 @@
       "description": "Meldingen staat op **Regelen**, maar deze automatiseringen staan nog aan: {automatiseringen}. Dan krijg je alles dubbel. Zet ze uit (Instellingen > Automatiseringen en scènes, niet verwijderen). Terug kan altijd: zet ze weer aan en Meldingen op Meekijken."
     },
     "meldingen_niemand": {
-      "title": "Warmtepomp: niemand verstuurt de meldingen van de controller",
-      "description": "Meldingen staat op **{stand}**, en de automatisering *Warmtepomp meldingen* staat uit of bestaat niet. Dan hoor je niets bij een storing. Zet Meldingen op Regelen, of zet de automatisering weer aan."
+      "title": "Warmtepomp: storingen gaan niet naar telefoons en speakers",
+      "description": "Meldingen staat op **{stand}**: storingen van de controller gaan niet naar de personen en niet naar de speakers. Wil je ze wel krijgen: zet **Meldingen** op **Regelen** (Warmtepomp in de zijbalk > Overzicht > Standen). Wil je het zo laten, dan kun je deze melding negeren."
     },
     "meldingen_telefoon_onbekend": {
       "title": "Warmtepomp: telefoon 1 niet gevonden",
-      "description": "De meldingen gaan naar **{dienst}** (telefoon {telefoon}), maar die bestaat niet (meer). Nieuwe telefoon? Kies hem bij Warmtepomp > Configureren > Meldingen: telefoon."
+      "description": "De meldingen gaan naar **{dienst}** (telefoon {telefoon}), maar die bestaat niet (meer). Kies een persoon bij Warmtepomp > Configureren > Meldingen: naar wie; dan gaan nieuwe telefoons vanzelf mee."
     },
     "meldingen_telefoon_2_onbekend": {
       "title": "Warmtepomp: telefoon 2 niet gevonden",
-      "description": "De meldingen gaan naar **{dienst}** (telefoon {telefoon}), maar die bestaat niet (meer). Kies een andere bij Warmtepomp > Configureren > Meldingen: telefoon, of maak het veld leeg."
+      "description": "De meldingen gaan naar **{dienst}** (telefoon {telefoon}), maar die bestaat niet (meer). Kies een persoon bij Warmtepomp > Configureren > Meldingen: naar wie, of maak het veld leeg."
     },
     "boiler_oude_automatisering_aan": {
       "title": "Warmtepomp: oude boiler-automatisering staat nog aan",
       "description": "Boiler staat op **Regelen**, maar deze automatisering staat nog aan: {automatiseringen}. Dan zetten twee dingen de controller. Zet hem uit (Instellingen > Automatiseringen en scènes, niet verwijderen). Terug kan altijd: zet hem weer aan en Boiler op Meekijken."
     },
     "boiler_niemand": {
-      "title": "Warmtepomp: niemand maakt het boilerplan",
-      "description": "Boiler staat op **{stand}**, en de automatisering *Warmtepomp boiler* staat uit of bestaat niet. De controller laadt dan met zijn laatste instellingen. Zet Boiler op Regelen, of de automatisering weer aan."
+      "title": "Warmtepomp: {wie}",
+      "description": "{uitleg}\n\nWil je dat Home Assistant elke avond het boilerplan maakt: zet **Boiler** op **Regelen** (Warmtepomp in de zijbalk > Overzicht > Standen) en zet op de controller *Boiler regelen door ESP* aan. Wil je het zo laten, dan kun je deze melding negeren."
     },
     "boiler_controller_onvolledig": {
       "title": "Warmtepomp: boiler-entiteiten van de controller ontbreken",
@@ -927,6 +946,14 @@
     "opruimen": {
       "title": "Warmtepomp: dit kan weg",
       "description": "Deze onderdelen staan op Regelen; dit oude spul wordt niet meer gebruikt: {lijst}. Verwijder het als alles goed werkt. Een package verwijder je uit de map /config/packages, en herstart daarna Home Assistant. Deze melding staat uit bij Configureren > Boiler: plan > Opruimhulp."
+    },
+    "meldingen_persoon_geen_app": {
+      "title": "Warmtepomp: persoon 1 heeft geen apparaat met de app",
+      "description": "De meldingen gaan naar **{persoon}** (persoon {nr}), maar bij die persoon hoort geen apparaat met de Home Assistant-app (of alleen apparaten bij *Niet naar deze apparaten*). Log op de telefoon in de Home Assistant-app in met het account van deze persoon, of kijk bij Instellingen > Personen > deze persoon > Volg apparaten."
+    },
+    "meldingen_persoon_2_geen_app": {
+      "title": "Warmtepomp: persoon 2 heeft geen apparaat met de app",
+      "description": "De meldingen gaan naar **{persoon}** (persoon {nr}), maar bij die persoon hoort geen apparaat met de Home Assistant-app (of alleen apparaten bij *Niet naar deze apparaten*). Log op de telefoon in de Home Assistant-app in met het account van deze persoon, of kijk bij Instellingen > Personen > deze persoon > Volg apparaten."
     }
   }
 }

@@ -73,8 +73,8 @@ def maak_hass(map_: str) -> HomeAssistant:
     s("input_number.woonkamer_toeslag_thuis", 1.0)
     s("input_number.woonkamer_vakantie", 15.0)
     s("schedule.warmtepomp_comfort", "on")
-    s("person.robert", "home")
-    s("person.salina", "not_home")
+    s("person.robert", "home", {"friendly_name": "Robert", "device_trackers": ["device_tracker.pixel", "device_tracker.gps_robert"]})
+    s("person.partner", "not_home")
     s("binary_sensor.beweging_woonkamer", "off", {"device_class": "motion"},
       last_changed=dt_util.NU[0] - timedelta(hours=2))
     # De controller: woonkamer naar de UVR
@@ -99,7 +99,7 @@ def maak_hass(map_: str) -> HomeAssistant:
     s("binary_sensor.schuur_ketelruimte_warmtepomp_esp_onderhoud_bezig", "off")
     s("button.schuur_ketelruimte_warmtepomp_esp_melding_bevestigen", "unknown")
     s("tts.google_translate_en_com", "unknown")
-    for kamer in ("woonkamer", "slaapkamer", "hobbykamer", "flinn"):
+    for kamer in ("woonkamer", "slaapkamer", "hobbykamer", "kinderkamer"):
         s(f"media_player.{kamer}", "idle")
     s("binary_sensor.beweging_hobbykamer", "off", {"device_class": "motion"},
       last_changed=dt_util.NU[0] - timedelta(hours=2))
@@ -149,6 +149,13 @@ def maak_hass(map_: str) -> HomeAssistant:
     hass.services.async_register("switch", "turn_on", schakel(True))
     hass.services.async_register("switch", "turn_off", schakel(False))
     hass.config_entries = NepEntries(hass)
+    # De Home Assistant-app op de telefoon van Robert (mobile_app): tracker + registratie
+    app = ConfigEntry("app_pixel", {"device_name": "Pixel"}, title="Pixel")
+    app.domain = "mobile_app"
+    hass.config_entries.andere = {"app_pixel": app}
+    er.async_get(hass).async_get_or_create("device_tracker", "mobile_app", "pixel-tracker", "device_tracker.pixel",
+                                           config_entry_id="app_pixel")
+    s("device_tracker.pixel", "home", {"source_type": "gps"})
     return hass
 
 
@@ -165,6 +172,13 @@ class NepEntries:
 
     def async_entries(self, domain=None):
         return list(getattr(self, "nep_entries", {}).get(domain, []))
+
+    def async_get_entry(self, entry_id):
+        for lijst in getattr(self, "nep_entries", {}).values():
+            for e in lijst:
+                if e.entry_id == entry_id:
+                    return e
+        return getattr(self, "andere", {}).get(entry_id)
 
     async def async_forward_entry_setups(self, entry, platforms):
         for p in platforms:
@@ -300,8 +314,8 @@ async def test_wizard(hass: HomeAssistant) -> dict:
             ok(fout["errors"] == {"laag": "laag_boven_comfort"}, "laag boven comfort geweigerd")
         if nr == 4:
             ok(inv["naam"] == "Kinderkamer" and inv["temp"] == "sensor.klimaat_kinderkamer_temperature", "groep 4: kinderkamer")
-            lang, _ = cf.groep_uit_invoer({**inv, "naam": "Kamer van Flinn, beneden"}, 4)
-            ok(lang["naam"] == "Kamer van Flinn, ben", "naam ingekort tot 20 tekens")
+            lang, _ = cf.groep_uit_invoer({**inv, "naam": "Kamer van de kinderen, beneden"}, 4)
+            ok(lang["naam"] == "Kamer van de kindere", "naam ingekort tot 20 tekens")
         if nr == 5:
             ok(inv["comfort"] == 19.5 and inv["laag"] == 18.5 and inv["toeslag"] == 1.0, "groep 5: temperaturen uit de woonkamer-helpers")
             ok(inv["schema"] == "schedule.warmtepomp_comfort", "groep 5: weekschema van de woonkamer")
@@ -311,7 +325,7 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     ok(r["step_id"] == "aanwezigheid", "stap aanwezigheid")
     controleer_vertaling("config", "aanwezigheid", r)
     inv = invoer_uit_schema(r["data_schema"])
-    ok(inv["personen"] == ["person.robert", "person.salina"], "personen voorgesteld")
+    ok(inv["personen"] == ["person.partner", "person.robert"], "personen voorgesteld")
     ok(inv["bewegingen"] == ["binary_sensor.beweging_woonkamer"], "bewegingssensor woonkamer voorgesteld")
     ok(inv["vakantie_temp"] == 15.0, "vakantietemperatuur uit de helper")
     ok("melding" not in inv, "telefoon staat niet meer bij aanwezigheid")
@@ -320,7 +334,7 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     controleer_vertaling("config", "meldingen", r)
     inv = invoer_uit_schema(r["data_schema"])
     ok(set(inv) == {"melding_soorten", "batterij_grens", "offline_minuten"}, "Meldingen: welke: alleen de soorten en de grenzen")
-    ok("| Telefoon 1 en 2 |" in NL["config"]["step"]["meldingen"]["description"], "uitleg: waar een melding heen gaat")
+    ok("| Persoon 1 en 2 |" in NL["config"]["step"]["meldingen"]["description"], "uitleg: waar een melding heen gaat")
     ok(inv["melding_soorten"] == ["controller", "kamer_sensor", "kamer_vocht", "vakantie", "boiler", "boilerplan"],
        "standaard alles behalve te koud")
     ok(set(NL["selector"]["melding_soorten"]["options"]) == {"controller", "kamer_sensor", "kamer_vocht", "kamer_koud", "vakantie", "boiler", "boilerplan"},
@@ -328,14 +342,16 @@ async def test_wizard(hass: HomeAssistant) -> dict:
     r = await f.async_step_meldingen(inv)
     ok(r["step_id"] == "telefoon", "stap telefoon")
     controleer_vertaling("config", "telefoon", r)
-    keuzes = next(v for k, v in r["data_schema"].schema.items() if str(k) == "melding").config["options"]
-    ok(keuzes == ["mobile_app_pixel"], "in de lijst alleen telefoons (geen persistent_notification)")
+    keuzes = next(v for k, v in r["data_schema"].schema.items() if str(k) == "niet_naar").config["options"]
+    ok(keuzes == [{"value": "mobile_app_pixel", "label": "Pixel (Robert)"}], "Niet naar: alleen apparaten met de app, met hun naam en van wie")
+    sel_p = next(v for k, v in r["data_schema"].schema.items() if str(k) == "persoon_1")
+    ok(sel_p.config["filter"]["domain"] == "person", "persoon kiezen uit de personen")
     inv = invoer_uit_schema(r["data_schema"])
-    ok(inv["melding"] == "mobile_app_pixel", "telefoon 1 voorgesteld (de enige mobile_app)")
+    ok(inv["persoon_1"] == "person.robert", "persoon 1 voorgesteld: de enige met de app")
     ok(inv["melding_soorten_1"] == inv["melding_soorten_2"] == ["controller", "kamer_sensor", "kamer_vocht", "kamer_koud", "vakantie",
                                                                "boiler", "boilerplan"],
-       "per telefoon standaard alles aangevinkt")
-    ok("melding_2" not in inv, "telefoon 2 standaard leeg")
+       "per persoon standaard alles aangevinkt")
+    ok("persoon_2" not in inv and inv.get("niet_naar") == [], "persoon 2 standaard leeg, niets uitgesloten")
     r = await f.async_step_telefoon(inv)
     ok(r["step_id"] == "speakers", "stap speakers")
     controleer_vertaling("config", "speakers", r)
@@ -436,7 +452,7 @@ async def test_regeling(hass: HomeAssistant, data: dict, map_: str) -> ConfigEnt
     await tijd(hass, 4)
     ok(laatste(hass)["doel"][4:] == [18.5, 18.5], "buiten het weekschema: laag 18,5")
     hass.states.async_set("schedule.warmtepomp_comfort", "on")
-    hass.states.async_set("person.robert", "not_home")
+    hass.states.async_set("person.robert", "not_home", hass.states.get("person.robert").attributes)
     await tijd(hass, 4)
     ok(laatste(hass)["doel"][4] == 19.5, "niemand thuis: comfort zonder toeslag")
     hass.states.async_set("binary_sensor.beweging_woonkamer", "on", {"device_class": "motion"})
@@ -451,7 +467,7 @@ async def test_regeling(hass: HomeAssistant, data: dict, map_: str) -> ConfigEnt
     await tijd(hass, 4)
     ok(laatste(hass)["doel"] == [15.0] * 6, "vakantie: overal 15")
     hass.states.async_set("switch.schuur_ketelruimte_warmtepomp_esp_vakantie", "off")
-    hass.states.async_set("person.robert", "home")
+    hass.states.async_set("person.robert", "home", hass.states.get("person.robert").attributes)
     await tijd(hass, 4)
 
     print("Thermostaat bedienen")
@@ -585,7 +601,7 @@ async def test_configureren(hass: HomeAssistant, entry: ConfigEntry) -> None:
     opties = r["data_schema"].schema[next(iter(r["data_schema"].schema))].config["options"]
     ok(opties[4]["label"] == "Groep 4: Kinderkamer", "groep met de naam van de kamer")
     ok([(o["value"], o["label"]) for o in opties[-6:]] == [
-        ("meldingen", "Meldingen: welke"), ("telefoon", "Meldingen: telefoon"),
+        ("meldingen", "Meldingen: welke"), ("telefoon", "Meldingen: naar wie"),
         ("speakers", "Meldingen: speakers en stille uren"), ("energie", "Energiecontract"),
         ("boiler", "Boiler: plan"), ("boiler_controller", "Boiler: controller")],
        "Meldingen en boiler in aparte onderdelen")
@@ -684,7 +700,12 @@ async def test_woonkamer(hass: HomeAssistant, entry: ConfigEntry) -> None:
     ok(not [i for i in ir.ISSUES if i[1].startswith("woonkamer")], "oude automatiseringen aan, stand Meekijken: geen waarschuwing")
     hass.states.async_set("automation.warmtepomp_woonkamer", "off", {"friendly_name": "Warmtepomp woonkamer"})
     await tijd(hass, 65)
-    ok((DOMAIN, "woonkamer_niemand") in ir.ISSUES, "oude automatisering uit en Meekijken: waarschuwing niemand stuurt")
+    i = ir.ISSUES.get((DOMAIN, "woonkamer_niemand"))
+    ok(i is not None and i["plaats"]["uitleg"].startswith("Woonkamer staat op Meekijken: Home Assistant stuurt geen"),
+       "oude automatisering uit en Meekijken: waarschuwing, de warmtepomp regelt (RAS)")
+    wie = st("sensor.warmtepomp_woonkamer_wie_regelt")
+    ok(wie.state == "warmtepomp" and wie.attributes["options"] == ["home_assistant", "warmtepomp"]
+       and wie.attributes["stand"] == "meekijken", "sensor Woonkamer: wie regelt: warmtepomp (RAS)")
     hass.states.async_set("automation.warmtepomp_woonkamer", "on", {"friendly_name": "Warmtepomp woonkamer"})
     await tijd(hass, 65)
     ok((DOMAIN, "woonkamer_niemand") not in ir.ISSUES, "weer aan: waarschuwing weg")
@@ -705,6 +726,18 @@ async def test_woonkamer(hass: HomeAssistant, entry: ConfigEntry) -> None:
         hass.states.async_set(a, "off", {"friendly_name": a})
     await tijd(hass, 65)
     ok(not [i for i in ir.ISSUES if i[1].startswith("woonkamer")], "oude automatiseringen uit: geen waarschuwing")
+    ok(st("sensor.warmtepomp_woonkamer_wie_regelt").state == "home_assistant", "Woonkamer: wie regelt: Home Assistant")
+    oud_gewenst = st(gewenst)
+    hass.states.async_set(gewenst, "unavailable")
+    await tijd(hass, 65)
+    wie = st("sensor.warmtepomp_woonkamer_wie_regelt")
+    i = ir.ISSUES.get((DOMAIN, "woonkamer_niemand"))
+    ok(wie.state == "warmtepomp" and "niet bereikbaar" in wie.attributes["uitleg"] and i is not None
+       and "niet bereikbaar" in i["plaats"]["uitleg"], "controller weg: de warmtepomp regelt (RAS), sensor meteen en reparatie")
+    hass.states.async_set(gewenst, oud_gewenst.state, oud_gewenst.attributes)
+    await tijd(hass, 65)
+    ok(st("sensor.warmtepomp_woonkamer_wie_regelt").state == "home_assistant"
+       and (DOMAIN, "woonkamer_niemand") not in ir.ISSUES, "controller terug: Home Assistant regelt weer")
     n = len(aanroepen(hass, "number", "set_value", "gewenste"))
     await tijd(hass, 120)
     ok(len(aanroepen(hass, "number", "set_value", "gewenste")) == n, "gewenst alleen als hij verandert")
@@ -1078,9 +1111,11 @@ async def test_meldingen(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await tijd(hass, 1)
     ok(not meldingen(hass, n), "kamersensor weg van de controller: niet dubbel (de integratie meldt dat zelf)")
 
-    print("Meldingen: twee telefoons")
-    hass.services.async_register("notify", "mobile_app_salina")
-    m.cfg["melding_2"] = "mobile_app_salina"
+    print("Meldingen: persoon 1 en een oude telefoon 2")
+    ok(m.eid(m.cfg.get("persoon_1")) == "person.robert" and not m.cfg.get("melding") and [(nr, naam, d) for nr, naam, d, _s in m.telefoons()][:1]
+       == [(1, "Robert", ["mobile_app_pixel"])], "persoon 1: Robert (vast nummer), naar zijn telefoon met de app (via device_trackers)")
+    hass.services.async_register("notify", "mobile_app_partner")
+    m.cfg["melding_2"] = "mobile_app_partner"
     m.cfg["melding_soorten_2"] = ["controller", "vakantie"]
 
     def telefoons(van: int) -> list:
@@ -1091,29 +1126,51 @@ async def test_meldingen(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await tijd(hass, 65)
     ok(telefoons(n) == [("mobile_app_pixel", "Warmtepomp: batterij Slaapkamer bijna leeg")],
        "batterij: alleen naar telefoon 1 (telefoon 2 wil alleen storingen en vakantie)")
-    ok(st(laatst).attributes["verstuurd"] == "dashboard, telefoon 1", "sensor: verstuurd naar dashboard en telefoon 1")
+    ok(st(laatst).attributes["verstuurd"] == "dashboard, Robert", "sensor: verstuurd naar dashboard en Robert")
     hass.states.async_set(bat, 100, {"device_class": "battery"})
     await tijd(hass, 65)
     n = len(hass.services.aanroepen)
     hass.states.async_set(tekst, "Hoge druk")
     await tijd(hass, 1)
-    ok([b for b, _t in telefoons(n)] == ["mobile_app_pixel", "mobile_app_salina"], "storing naar beide telefoons")
-    ok(st(laatst).attributes["verstuurd"].startswith("dashboard, telefoon 1, telefoon 2"), "sensor: naar beide telefoons")
+    ok([b for b, _t in telefoons(n)] == ["mobile_app_pixel", "mobile_app_partner"], "storing naar beide telefoons")
+    ok(st(laatst).attributes["verstuurd"].startswith("dashboard, Robert, telefoon 2"), "sensor: naar Robert en de oude telefoon 2")
     hass.states.async_set(tekst, "Geen")
     await tijd(hass, 1)
     ok([x for x in telefoons(n) if x[1] == "Warmtepomp: opgelost"] == [
-        ("mobile_app_pixel", "Warmtepomp: opgelost"), ("mobile_app_salina", "Warmtepomp: opgelost")],
+        ("mobile_app_pixel", "Warmtepomp: opgelost"), ("mobile_app_partner", "Warmtepomp: opgelost")],
        "opgelost naar dezelfde telefoons")
     n = len(hass.services.aanroepen)
     await ent(hass, "_testmelding").async_press()
-    ok([b for b, _t in telefoons(n)] == ["mobile_app_pixel", "mobile_app_salina"], "testmelding naar beide telefoons")
-    hass.services.async_remove("notify", "mobile_app_salina")
+    ok([b for b, _t in telefoons(n)] == ["mobile_app_pixel", "mobile_app_partner"], "testmelding naar beide telefoons")
+    hass.services.async_remove("notify", "mobile_app_partner")
     await tijd(hass, 65)
     i = ir.ISSUES.get((DOMAIN, "meldingen_telefoon_2_onbekend"))
-    ok(i is not None and i["plaats"] == {"dienst": "notify.mobile_app_salina", "telefoon": "2"}, "telefoon 2 weg: eigen waarschuwing")
+    ok(i is not None and i["plaats"] == {"dienst": "notify.mobile_app_partner", "telefoon": "2"}, "telefoon 2 weg: eigen waarschuwing")
     m.cfg["melding_2"] = None
     await tijd(hass, 65)
     ok((DOMAIN, "meldingen_telefoon_2_onbekend") not in ir.ISSUES, "telefoon 2 leeggemaakt: waarschuwing weg")
+
+    print("Meldingen: nieuwe telefoon en Niet naar deze apparaten")
+    reg = er.async_get(hass)
+    for naam, uid in (("Robert nieuw", "nieuw"), ("Tablet muur", "tablet")):
+        app = ConfigEntry(f"app_{uid}", {"device_name": naam}, title=naam)
+        app.domain = "mobile_app"
+        hass.config_entries.andere[app.entry_id] = app
+        reg.async_get_or_create("device_tracker", "mobile_app", f"{uid}-tracker", f"device_tracker.{uid}", config_entry_id=app.entry_id)
+        hass.services.async_register("notify", f"mobile_app_{slug(naam)}")
+    pr = hass.states.get("person.robert")
+    hass.states.async_set("person.robert", pr.state, {**pr.attributes, "device_trackers": [
+        *pr.attributes["device_trackers"], "device_tracker.nieuw", "device_tracker.tablet"]})
+    n = len(hass.services.aanroepen)
+    await ent(hass, "_testmelding").async_press()
+    ok([b for b, _t in telefoons(n)] == ["mobile_app_pixel", "mobile_app_robert_nieuw", "mobile_app_tablet_muur"],
+       "nieuwe telefoon en tablet bij de persoon: krijgen het vanzelf")
+    m.cfg["niet_naar"] = ["mobile_app_tablet_muur"]
+    n = len(hass.services.aanroepen)
+    await ent(hass, "_testmelding").async_press()
+    ok([b for b, _t in telefoons(n)] == ["mobile_app_pixel", "mobile_app_robert_nieuw"], "Niet naar: de tablet krijgt niets")
+    hass.states.async_set("person.robert", pr.state, dict(pr.attributes))
+    m.cfg["niet_naar"] = []
 
     print("Meldingen: test, telefoon en stand Uit")
     n = len(hass.services.aanroepen)
@@ -1124,11 +1181,12 @@ async def test_meldingen(hass: HomeAssistant, entry: ConfigEntry) -> None:
        "testmelding: Home Assistant, telefoon en meteen alle speakers")
     hass.services.async_remove("notify", "mobile_app_pixel")
     await tijd(hass, 65)
-    i = ir.ISSUES.get((DOMAIN, "meldingen_telefoon_onbekend"))
-    ok(i is not None and i["plaats"] == {"dienst": "notify.mobile_app_pixel", "telefoon": "1"}, "telefoon weg: waarschuwing met de naam")
+    i = ir.ISSUES.get((DOMAIN, "meldingen_persoon_geen_app"))
+    ok(i is not None and i["plaats"] == {"persoon": "person.robert", "nr": "1"}, "telefoon van persoon 1 weg: waarschuwing met de persoon")
+    ok((DOMAIN, "meldingen_telefoon_onbekend") not in ir.ISSUES, "geen oude telefoon-waarschuwing als er een persoon is")
     hass.services.async_register("notify", "mobile_app_pixel")
     await tijd(hass, 65)
-    ok((DOMAIN, "meldingen_telefoon_onbekend") not in ir.ISSUES, "telefoon terug: waarschuwing weg")
+    ok((DOMAIN, "meldingen_persoon_geen_app") not in ir.ISSUES, "telefoon terug: waarschuwing weg")
     await ent(hass, "_stand_meldingen").async_select_option("uit")
     n = len(hass.services.aanroepen)
     hass.states.async_set(tekst, "Hoge druk")
@@ -1143,7 +1201,7 @@ async def test_meldingen(hass: HomeAssistant, entry: ConfigEntry) -> None:
     await tijd(hass, 65)
     ok(not [x for x in ir.ISSUES if x[1].startswith("meldingen")], "terug op Meekijken met de oude automatisering: geen waarschuwing")
     for issue in ("meldingen_oude_automatisering_aan", "meldingen_niemand", "meldingen_telefoon_onbekend",
-                  "meldingen_telefoon_2_onbekend"):
+                  "meldingen_telefoon_2_onbekend", "meldingen_persoon_geen_app", "meldingen_persoon_2_geen_app"):
         for taal, tt in (("nl", NL), ("en", EN)):
             ok(issue in tt["issues"] and {"title", "description"} <= set(tt["issues"][issue]), f"{taal}: tekst voor {issue}")
 
@@ -1180,6 +1238,10 @@ async def test_boiler(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> Non
     ok(len(m) == 1 and m[0]["title"] == "Warmtepomp: boilerplan (meekijken)" and "anders dan de integratie" in m[0]["message"]
        and "3,1 kWh" in m[0]["message"], "na de avondcheck: melding boilerplan, met het verschil met de controller")
     ok(st(plan).attributes["gelijk"] is False, "sensor: niet gelijk (de controller heeft nog 02:00)")
+    wie = "sensor.warmtepomp_boiler_wie_regelt"
+    ok(st(wie).state == "controller" and st(wie).attributes["uitleg"].startswith("Boiler staat op Meekijken")
+       and st(wie).attributes["options"] == ["home_assistant", "controller", "warmtepomp"],
+       "Boiler: wie regelt: de controller (Meekijken)")
 
     print("Boiler: Regelen")
     await ent(hass, "_stand_boiler").async_select_option("regelen")
@@ -1189,6 +1251,16 @@ async def test_boiler(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> Non
     hass.states.async_set("automation.warmtepomp_boiler", "off", {"friendly_name": "Warmtepomp boiler"})
     await tijd(hass, 65)
     ok(not [x for x in ir.ISSUES if x[1].startswith("boiler")], "oude automatisering uit: geen waarschuwing")
+    ok(st(wie).state == "home_assistant", "Boiler: wie regelt: Home Assistant")
+    hass.states.async_set(f"switch.{P}boiler_regelen_door_esp", "off")
+    await tijd(hass, 65)
+    i = ir.ISSUES.get((DOMAIN, "boiler_niemand"))
+    ok(st(wie).state == "warmtepomp" and i is not None and i["plaats"]["wie"] == "de warmtepomp regelt de boiler (tijdprogramma)"
+       and "Boiler regelen door ESP staat uit" in i["plaats"]["uitleg"],
+       "Boiler regelen door ESP uit: de warmtepomp regelt (tijdprogramma), sensor en reparatie")
+    hass.states.async_set(f"switch.{P}boiler_regelen_door_esp", "on")
+    await tijd(hass, 65)
+    ok(st(wie).state == "home_assistant" and (DOMAIN, "boiler_niemand") not in ir.ISSUES, "weer aan: Home Assistant regelt")
     await tot_lokaal(hass, 16, 40)
     n = len(hass.services.aanroepen)
     await tijd_vers(hass, 10 * 60)
@@ -1369,7 +1441,7 @@ async def test_migratie(hass: HomeAssistant) -> None:
     entry = ConfigEntry("e2", oud, minor_version=1)
     ok(await warmtepomp.async_migrate_entry(hass, entry), "migratie gelukt")
     reg = er.async_get(hass)
-    ok(entry.minor_version == 5 and "." not in entry.data["groepen"][0]["temp"]
+    ok(entry.minor_version == 6 and "." not in entry.data["groepen"][0]["temp"]
        and er.async_resolve_entity_id(reg, entry.data["groepen"][0]["temp"]) == "sensor.klimaat_slaapkamer_temperature",
        "entity-ID's omgezet naar vaste nummers")
     ok(entry.data["groepen"][0]["schema"] is None and entry.data["dienst"] == "warmtepomp_esp_kamers", "de rest blijft")
@@ -1381,22 +1453,31 @@ async def test_migratie(hass: HomeAssistant) -> None:
        and entry.data["stand_meldingen"] == "meekijken" and entry.data["melding_soorten"][0] == "controller"
        and entry.data["stil_van"] == "22:00:00",
        "0.3.0: meldingen erbij, stand Meekijken, stille uren")
-    ok(entry.data["melding"] == "mobile_app_pixel", "telefoon voorgesteld (de enige)")
+    ok(er.async_resolve_entity_id(reg, entry.data["persoon_1"]) == "person.robert" and not entry.data.get("melding"),
+       "persoon 1 voorgesteld: de enige met de app")
     entry = ConfigEntry("e3", {**oud, "personen": []}, options={"dienst": "warmtepomp_esp_kamers", "groepen": oud["groepen"]}, minor_version=2)
     ok(await warmtepomp.async_migrate_entry(hass, entry), "migratie vanaf 0.1.1 gelukt")
-    ok(entry.minor_version == 5 and "gemeten" in entry.options and "gemeten" in entry.data, "ook de opties aangevuld")
+    ok(entry.minor_version == 6 and "gemeten" in entry.options and "gemeten" in entry.data, "ook de opties aangevuld")
     entry = ConfigEntry("e4", {**oud, "melding": "mobile_app_oude_telefoon"}, minor_version=3)
     ok(await warmtepomp.async_migrate_entry(hass, entry), "migratie vanaf 0.2.x gelukt")
-    ok(entry.data["melding"] == "mobile_app_oude_telefoon" and entry.data["stand_meldingen"] == "meekijken",
-       "de gekozen telefoon blijft")
+    ok(entry.data["melding"] == "mobile_app_oude_telefoon" and entry.data["stand_meldingen"] == "meekijken"
+       and not entry.data.get("persoon_1"), "de gekozen telefoon blijft (niemand heeft hem): geen persoon erbij")
     entry = ConfigEntry("e5", {**oud, "melding_soorten": ["controller"], "melding_soorten_1": ["controller", "vakantie"]},
                         minor_version=4)
     ok(await warmtepomp.async_migrate_entry(hass, entry), "migratie vanaf 0.3.x gelukt")
-    ok(entry.minor_version == 5 and entry.data["stand_boiler"] == "meekijken" and entry.data["contract"] == "variabel"
+    ok(entry.minor_version == 6 and entry.data["stand_boiler"] == "meekijken" and entry.data["contract"] == "variabel"
        and entry.data["melding_soorten"] == ["controller", "boiler", "boilerplan"]
        and entry.data["melding_soorten_1"] == ["controller", "vakantie", "boiler", "boilerplan"]
        and er.async_resolve_entity_id(reg, entry.data["boiler_s6"]) == "sensor.schuur_ketelruimte_warmtepomp_esp_boiler_s6",
        "0.4.0: boiler erbij (Meekijken), boilerplan aan voor telefoon 1, controller-entiteiten gevonden")
+    print("Van 0.5 naar 0.6: telefoon naar persoon")
+    entry = ConfigEntry("e6", {**oud, "melding": "mobile_app_pixel", "melding_2": "mobile_app_onbekend"}, minor_version=5)
+    ok(await warmtepomp.async_migrate_entry(hass, entry), "migratie vanaf 0.5 gelukt")
+    ok(entry.minor_version == 6 and er.async_resolve_entity_id(reg, entry.data["persoon_1"]) == "person.robert"
+       and entry.data["melding"] is None and entry.data["niet_naar"] == [],
+       "de telefoon van Robert: nu persoon 1 (Robert), telefoon leeg")
+    ok(not entry.data.get("persoon_2") and entry.data["melding_2"] == "mobile_app_onbekend",
+       "telefoon 2 hoort bij niemand: die blijft gewoon werken")
 
 
 # ------------------------------------------------------------------ P1: pagina

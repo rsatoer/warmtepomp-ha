@@ -1,8 +1,8 @@
 # Integratie Warmtepomp: woonkamer (I2)
 
-Vanaf versie 0.2.0 kan de integratie de woonkamer naar de UVR sturen. Dat doen nu de automatiseringen **Warmtepomp woonkamer** en **Warmtepomp thermostaat**. De thermostaat **Warmtepomp Woonkamer** van de integratie wordt dan de huisthermostaat.
+Vanaf versie 0.2.0 stuurt de integratie de woonkamer naar de UVR. Vroeger deden de automatiseringen **Warmtepomp woonkamer** en **Warmtepomp thermostaat** dat (blueprints, nu verouderd). De thermostaat **Warmtepomp Woonkamer** van de integratie is de huisthermostaat.
 
-| Wat de integratie doet | Zoals de oude automatisering |
+| Wat de integratie doet | Zoals de oude blueprint |
 | --- | --- |
 | Gewenste temperatuur naar de controller: het doel van de woonkamer, tussen 15 en 25 °C, alleen als hij verandert | Ja |
 | Gemeten temperatuur naar de controller: bij elke verandering en minstens elke 5 minuten | Ja |
@@ -30,19 +30,23 @@ Keuzelijst **Woonkamer: stand** bij het apparaat *Warmtepomp*.
 
 | Stand | Wat de integratie doet |
 | --- | --- |
-| Uit | Niets met de woonkamer |
-| **Meekijken** | Rekent uit wat hij zou sturen. De sensor **Woonkamer naar de UVR** toont dat getal, met *nu op de controller* (van de oude automatisering) en *gelijk* ja of nee. |
+| Uit | Niets met de woonkamer. Na een kwartier regelt de UVR op de RAS (de ruimtevoeler). |
+| **Meekijken** | Rekent uit wat hij zou sturen. De sensor **Woonkamer naar de UVR** toont dat getal, met *nu op de controller* en *gelijk* ja of nee. De UVR regelt op de RAS. |
 | Regelen | Stuurt de woonkamer echt naar de controller |
+
+De sensor **Woonkamer: wie regelt** zegt wie de woonkamer nu echt regelt: *Home Assistant regelt* (groen op de pagina) of *Warmtepomp regelt (RAS)* (rood), met de reden in het attribuut *uitleg*.
 
 Waarschuwingen bij **Instellingen > Reparaties**:
 
 | Waarschuwing | Wanneer |
 | --- | --- |
-| Oude automatisering staat nog aan | Woonkamer op Regelen, en *Warmtepomp woonkamer* of *Warmtepomp thermostaat* staat nog aan |
-| Niemand stuurt de woonkamer | Woonkamer op Uit of Meekijken, en *Warmtepomp woonkamer* staat uit |
+| Oude automatisering staat nog aan | Woonkamer op Regelen, en een automatisering van de oude blueprints *Warmtepomp woonkamer* of *Warmtepomp thermostaat* staat nog aan |
+| De warmtepomp regelt de woonkamer (RAS) | Woonkamer op Uit of Meekijken, of de controller is niet bereikbaar. Wil je dat zo, dan kun je hem negeren |
 | Woonkamer kan niet naar de controller | Woonkamer op Regelen, maar een entiteit van de controller ontbreekt |
 
-## Overstappen
+## Overstappen van de blueprints
+
+Alleen als je de oude blueprints gebruikte. Begin je nieuw, zet Woonkamer dan meteen op **Regelen**.
 
 ### 1. Bijwerken en vergelijken (een paar dagen)
 
@@ -53,15 +57,10 @@ Waarschuwingen bij **Instellingen > Reparaties**:
 
 ### 2. Overstappen
 
-1. Ga naar **Instellingen > Automatiseringen en scènes** en zet **Warmtepomp woonkamer** en **Warmtepomp thermostaat** **uit**. Niet verwijderen!
+1. Ga naar **Instellingen > Automatiseringen en scènes** en verwijder **Warmtepomp woonkamer** en **Warmtepomp thermostaat** (of zet ze uit).
 2. Zet **Woonkamer: stand** op **Regelen**.
 3. Controleer na een minuut op de controllerwebsite, bij Bediening: *Gewenst* is gelijk aan *Woonkamer naar de UVR*.
 4. Zet op je dashboard de woonkamerkaart om naar de nieuwe entiteiten (zie hieronder).
-
-### Terug
-
-1. Zet **Woonkamer: stand** op **Meekijken**.
-2. Zet de twee automatiseringen weer **aan**.
 
 ## Dashboard
 
@@ -94,4 +93,4 @@ features:
 
 ## Opruimen (later)
 
-Werkt het een paar weken goed, dan kunnen weg: de twee automatiseringen, hun blueprints, het package `warmtepomp_thermostaat.yaml` en de helpers `input_number.woonkamer_...` en `input_select.woonkamer_stand`. Het weekschema `schedule.warmtepomp_comfort` blijft: dat gebruikt de integratie zelf. Opruimen hoort bij I3; tot dan kun je altijd terug.
+Werkt het een paar weken goed, dan kunnen weg: de twee automatiseringen, hun blueprints, het package `warmtepomp_thermostaat.yaml` en de helpers `input_number.woonkamer_...` en `input_select.woonkamer_stand`. Het weekschema `schedule.warmtepomp_comfort` blijft: dat gebruikt de integratie zelf.

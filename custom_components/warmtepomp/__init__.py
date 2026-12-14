@@ -29,6 +29,10 @@ from .const import (
     K_GEWENST,
     K_KOELVRAAG,
     K_MELDING,
+    K_MELDING_2,
+    K_NIET_NAAR,
+    K_PERSOON_1,
+    K_PERSOON_2,
     K_SOORTEN,
     K_STAND_BOILER,
     K_STAND_MELDINGEN,
@@ -92,7 +96,9 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             **voorstel_telefoon(hass), **voorstel_speakers(hass),
         }
         if {**entry.data, **entry.options}.get(K_MELDING):
+            # Er was al een telefoon gekozen: die blijft (de overstap naar personen volgt bij 0.6.0).
             extra.pop(K_MELDING, None)
+            extra.pop(K_PERSOON_1, None)
         extra[K_STAND_MELDINGEN] = STAND_MEEKIJKEN
         extra = cfg_naar_vast(hass, extra)
         data = {**entry.data, **extra}
@@ -115,6 +121,25 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         options = {**entry.options, **extra} if entry.options else entry.options
         hass.config_entries.async_update_entry(entry, data=data, options=options, minor_version=5)
         _LOGGER.info("Warmtepomp: boiler toegevoegd (stand Meekijken)")
+    if entry.minor_version < 6:
+        # 0.6.0: meldingen naar personen. De persoon bij de gekozen telefoon wordt
+        # Persoon 1 of 2; vindt hij die niet, dan blijft de telefoon gewoon werken.
+        from .meldingen import persoon_van_dienst  # noqa: PLC0415
+
+        huidig = {**entry.data, **entry.options}
+        extra: dict[str, Any] = {K_NIET_NAAR: list(huidig.get(K_NIET_NAAR) or [])}
+        for persoon_k, telefoon_k in ((K_PERSOON_1, K_MELDING), (K_PERSOON_2, K_MELDING_2)):
+            if huidig.get(persoon_k):
+                continue
+            persoon = persoon_van_dienst(hass, huidig.get(telefoon_k))
+            if persoon:
+                extra[persoon_k] = persoon
+                extra[telefoon_k] = None
+                _LOGGER.info("Warmtepomp: meldingen van %s gaan nu naar %s", huidig.get(telefoon_k), persoon)
+        extra = cfg_naar_vast(hass, extra)
+        data = {**entry.data, **extra}
+        options = {**entry.options, **extra} if entry.options else entry.options
+        hass.config_entries.async_update_entry(entry, data=data, options=options, minor_version=6)
     return True
 
 

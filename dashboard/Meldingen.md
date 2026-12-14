@@ -1,13 +1,14 @@
 # Integratie Warmtepomp: meldingen (I3a)
 
-Vanaf versie 0.3.0 kan de integratie de meldingen versturen. Nu doen de automatisering **Warmtepomp meldingen** en het script **Melding warmtepomp** dat. De integratie doet hetzelfde, en meer:
+Vanaf versie 0.3.0 verstuurt de integratie de meldingen. Vroeger deden de automatisering **Warmtepomp meldingen** en het script **Melding warmtepomp** dat (blueprints, nu verouderd). De integratie doet hetzelfde, en meer:
 
 - kamermeldingen: sensor weg, batterij bijna leeg, vocht te hoog;
-- speakers die pas iets zeggen als er iemand is.
+- speakers die pas iets zeggen als er iemand is;
+- vanaf 0.6.0 naar **personen** in plaats van telefoons: krijg je een nieuwe telefoon, dan gaan de meldingen vanzelf mee.
 
 ## Welke meldingen
 
-| Soort | Wanneer | Telefoon | Home Assistant | Speakers |
+| Soort | Wanneer | Persoon (app) | Home Assistant | Speakers |
 | --- | --- | --- | --- | --- |
 | Storing (controller) | Hoge druk, Lage druk en de andere storingen, met wat je kunt doen | ✓ met voorrang | ✓ | ✓ |
 | C.M.I. onbereikbaar | De controller hoort de C.M.I. niet | ✓ | ✓ | ✓ |
@@ -22,7 +23,7 @@ Vanaf versie 0.3.0 kan de integratie de meldingen versturen. Nu doen de automati
 | Te koud | 3 uur lang 1,5 graad onder het doel. **Staat standaard uit** | ✓ | ✓ | – |
 | Vakantie | Vakantie aan of uit | ✓ | ✓ | – |
 
-- Elke soort kun je aan- of uitzetten bij **Configureren > Meldingen: welke**. Per telefoon kies je daarnaast wat erheen gaat (zie *Instellen*).
+- Elke soort kun je aan- of uitzetten bij **Configureren > Meldingen: welke**. Per persoon kies je daarnaast wat erheen gaat (zie *Instellen*).
 - Woonkamer en keuken hebben dezelfde sensor, en krijgen dus samen één melding ("sensor Woonkamer en Keuken weg").
 - De batterij zoekt de integratie zelf: de batterijsensor van hetzelfde apparaat als de klimaatsensor.
 
@@ -46,12 +47,14 @@ Elke speaker zegt een melding één keer. De knop **Meldingen: bevestigen** laat
 
 **Instellingen > Apparaten en diensten > Warmtepomp > tandwieltje.**
 
-Een melding gaat **altijd** naar Home Assistant (de bel). Je telefoon en de speakers komen erbij als je ze instelt; je hoeft niet te kiezen.
+Een melding gaat **altijd** naar Home Assistant (de bel). Personen en speakers komen erbij als je ze instelt; je hoeft niet te kiezen.
+
+Alles kan ook op de pagina **Warmtepomp** in de zijbalk, bij **Instellingen**. Daar staan boven de onderdelen van Meldingen ook de laatste melding, **Testmelding** en **Bevestigen**.
 
 | Onderdeel | Wat je kiest |
 | --- | --- |
 | **Meldingen: welke** | Welke meldingen er zijn (wat je uitzet, komt nergens). De batterijgrens. Na hoeveel minuten de controller offline is. |
-| **Meldingen: telefoon** | Telefoon 1 en (optioneel) telefoon 2, elk met een eigen lijst *Wat naar telefoon ...*. In de keuzelijst staan alleen telefoons (*mobile_app_...*). |
+| **Meldingen: naar wie** | Persoon 1 en (optioneel) persoon 2 (de personen van Home Assistant), elk met een eigen lijst *Wat naar persoon ...*. De melding gaat naar elk apparaat van die persoon met de Home Assistant-app. Bij **Niet naar deze apparaten** vink je apparaten aan die nooit iets krijgen, bijvoorbeeld een tablet aan de muur. |
 | **Meldingen: speakers en stille uren** | Spraakdienst (bijv. `tts.google_translate_en_com`) en taal `nl`. Stil vanaf en tot. Tot vier speakers, elk met de bewegingssensor van die kamer. |
 | **Controller** | Onderaan de vier entiteiten van de controller voor de meldingen (Melding, Melding actief, Onderhoud bezig, Melding bevestigen). Die worden zelf gevonden. |
 
@@ -60,11 +63,11 @@ Hoe de lijsten samenwerken:
 | Lijst | Wat hij bepaalt |
 | --- | --- |
 | Meldingen: welke | Of een soort bestaat. Uit: nergens, ook niet in Home Assistant of op de speakers |
-| Wat naar telefoon 1 / 2 | Welke van die soorten ook naar die telefoon gaan. Standaard alles. "Opgelost" gaat naar dezelfde telefoons als de melding |
+| Wat naar persoon 1 / 2 | Welke van die soorten ook naar die persoon gaan. Standaard alles. "Opgelost" gaat naar dezelfde apparaten als de melding |
 
-Voorbeeld: telefoon 1 krijgt alles, telefoon 2 alleen *Storingen en onderhoud* en *Vakantie*.
+Voorbeeld: persoon 1 krijgt alles, persoon 2 alleen *Storingen en onderhoud* en *Vakantie*.
 
-De speakers (niet die van Flinn):
+De speakers (bijvoorbeeld niet die in de kinderkamer):
 
 | Speaker | Bewegingssensor |
 | --- | --- |
@@ -74,7 +77,11 @@ De speakers (niet die van Flinn):
 
 Een speaker zonder bewegingssensor wacht op beweging ergens in huis.
 
-Nieuwe telefoon? Kies hem bij *Meldingen: telefoon*. Staat er een telefoon die niet meer bestaat, dan zie je een waarschuwing bij Reparaties (per telefoon).
+Nieuwe telefoon? Log in de app in met je eigen account. Home Assistant koppelt de telefoon dan aan je persoon, en de meldingen gaan vanzelf mee. Heeft een persoon geen apparaat met de app meer (of staan ze allemaal bij *Niet naar deze apparaten*), dan zie je een waarschuwing bij Reparaties.
+
+### Van telefoons naar personen (0.6.0)
+
+Bij het bijwerken naar 0.6.0 zoekt de integratie bij elke gekozen telefoon de persoon van wie hij is, en kiest die persoon. Hoort een telefoon bij niemand, dan blijft hij gewoon staan (*telefoon 1* of *telefoon 2*); kies dan zelf een persoon bij *Meldingen: naar wie*.
 
 ## Stand Meldingen
 
@@ -83,7 +90,7 @@ Keuzelijst **Meldingen: stand** bij het apparaat *Warmtepomp*.
 | Stand | Meldingen van de controller | Kamers en vakantie |
 | --- | --- | --- |
 | Uit | Niets | Niets |
-| **Meekijken** | Alleen in de sensor *Meldingen: laatste*; de oude automatisering verstuurt ze | Wel versturen (de oude automatisering kent die niet) |
+| **Meekijken** | Alleen in Home Assistant (de sensor *Meldingen: laatste*), niet naar personen of speakers | Wel versturen |
 | Regelen | Versturen, met de speakers | Versturen |
 
 ## Entiteiten (bij het apparaat Warmtepomp)
@@ -91,8 +98,8 @@ Keuzelijst **Meldingen: stand** bij het apparaat *Warmtepomp*.
 | Entiteit | Wat |
 | --- | --- |
 | **Meldingen: stand** | Uit, Meekijken, Regelen |
-| **Meldingen: laatste** | De titel van de laatste melding. Attributen: tekst, soort, tijd, *verstuurd* (dashboard, telefoon 1, telefoon 2, speakers of "alleen getoond"), *wachtend* (wat de speakers nog moeten zeggen) en *stille uren nu* |
-| **Meldingen: test** | Meteen een testmelding naar Home Assistant, beide telefoons en alle speakers (ook in de stille uren, je drukt er zelf op) |
+| **Meldingen: laatste** | De titel van de laatste melding. Attributen: tekst, soort, tijd, *verstuurd* (dashboard, de namen van de personen, speakers of "alleen getoond"), *wachtend* (wat de speakers nog moeten zeggen) en *stille uren nu* |
+| **Meldingen: test** | Meteen een testmelding naar Home Assistant, beide personen en alle speakers (ook in de stille uren, je drukt er zelf op) |
 | **Meldingen: bevestigen** | Wat nog wacht vervalt; de buzzer van de controller gaat uit |
 
 Het dashboardbestand (`Kamers.md`) krijgt een kaart **Meldingen** met deze vier.
@@ -101,17 +108,20 @@ Het dashboardbestand (`Kamers.md`) krijgt een kaart **Meldingen** met deze vier.
 
 | Waarschuwing | Wanneer |
 | --- | --- |
-| Oude meldingen staan nog aan | Meldingen op Regelen, en *Warmtepomp meldingen* staat nog aan (dan krijg je alles dubbel) |
-| Niemand verstuurt de meldingen | Meldingen op Uit of Meekijken, en *Warmtepomp meldingen* staat uit |
-| Telefoon 1 of 2 niet gevonden | De gekozen telefoon bestaat niet (meer) |
+| Oude meldingen staan nog aan | Meldingen op Regelen, en een automatisering van de oude blueprint *Warmtepomp meldingen* staat nog aan (dan krijg je alles dubbel) |
+| Niemand verstuurt de meldingen | Meldingen op Uit of Meekijken: storingen van de controller gaan dan niet naar personen of speakers |
+| Persoon 1 of 2 heeft geen apparaat met de app | De persoon heeft geen apparaat met de Home Assistant-app (meer), of alle apparaten staan bij *Niet naar deze apparaten* |
+| Telefoon 1 of 2 niet gevonden | Alleen bij een oude telefoon zonder persoon: die telefoon bestaat niet meer |
 
-## Overstappen
+## Overstappen van de blueprint
+
+Alleen als je de oude blueprint gebruikte. Begin je nieuw: stel *naar wie* en de speakers in, druk op **Meldingen: test** en zet Meldingen op **Regelen**.
 
 ### 1. Bijwerken en instellen
 
 1. Werk de integratie bij naar **0.3.0** (Marketplace) en herstart Home Assistant. De integratie zoekt zelf de entiteiten van de controller. Meldingen gaat op **Meekijken**. Je telefoon blijft.
 2. **Configureren > Meldingen: speakers en stille uren**: kies de spraakdienst, de speakers en hun bewegingssensoren (zie hierboven).
-3. **Configureren > Meldingen: telefoon**: kies je telefoon (*mobile_app_...*) en eventueel een tweede.
+3. **Configureren > Meldingen: naar wie**: kies jezelf (en eventueel een tweede persoon).
 4. Druk op **Meldingen: test**. Je hoort de speakers, je krijgt een bericht op je telefoon en een melding in Home Assistant.
 
 Let op: in Meekijken gaan kamer- en vakantiemeldingen al naar je telefoon. Is er nu al een batterij bijna leeg, dan krijg je dat meteen.
@@ -122,11 +132,7 @@ Komt er een melding van de controller, dan verstuurt de oude automatisering hem 
 
 ### 3. Overschakelen
 
-1. Zet de automatisering **Warmtepomp meldingen** uit: Instellingen > Automatiseringen en scènes. Niet verwijderen.
+1. Verwijder de automatisering **Warmtepomp meldingen** (of zet hem uit): Instellingen > Automatiseringen en scènes.
 2. Zet **Meldingen: stand** op **Regelen**.
 
-Het script *Melding warmtepomp* wordt dan niet meer gebruikt. Laat het staan tot alles goed werkt.
-
-### Terug
-
-Zet *Warmtepomp meldingen* weer aan en Meldingen op **Meekijken**.
+Het script *Melding warmtepomp* wordt dan niet meer gebruikt en kan weg.

@@ -7,9 +7,12 @@ speaker zonder eigen bewegingssensor wacht op beweging ergens in huis. Is de
 melding opgelost of bevestigd voordat iemand er is, dan zegt hij niets.
 
 Stand Uit: geen meldingen. Meekijken: wat van de controller komt, staat alleen
-in de sensor Meldingen: laatste (de oude automatisering verstuurt het); kamer-
-en vakantiemeldingen gaan wel naar telefoon en dashboard, want die kent de
-oude automatisering niet. Regelen: alles.
+in de sensor Meldingen: laatste; kamer-, vakantie- en boilermeldingen gaan wel
+naar telefoon en dashboard. Regelen: alles.
+
+Sinds 0.6.0 kies je personen in plaats van telefoons: een melding gaat naar elk
+apparaat met de Home Assistant-app van die persoon (behalve wat bij "Niet naar
+deze apparaten" staat). Een nieuwe telefoon gaat zo vanzelf mee.
 """
 
 from __future__ import annotations
@@ -24,14 +27,14 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, HomeAssistant, State, callback
-from homeassistant.helpers import entity_registry as er, issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.helpers.event import (
     async_call_later,
     async_track_state_change_event,
     async_track_time_interval,
 )
 from homeassistant.helpers.storage import Store
-from homeassistant.util import dt as dt_util
+from homeassistant.util import dt as dt_util, slugify
 
 from .const import (
     BATTERIJ_TERUG,
@@ -44,6 +47,9 @@ from .const import (
     K_CONTROLLER_MELDING,
     K_MELDING,
     K_MELDING_2,
+    K_NIET_NAAR,
+    K_PERSOON_1,
+    K_PERSOON_2,
     K_MELDING_ACTIEF,
     K_OFFLINE_MIN,
     K_ONDERHOUD_BEZIG,
@@ -108,7 +114,52 @@ ISSUE_OUDE_AAN = "meldingen_oude_automatisering_aan"
 ISSUE_NIEMAND = "meldingen_niemand"
 ISSUE_TELEFOON = "meldingen_telefoon_onbekend"
 ISSUE_TELEFOON_2 = "meldingen_telefoon_2_onbekend"
-ALLE_ISSUES = (ISSUE_OUDE_AAN, ISSUE_NIEMAND, ISSUE_TELEFOON, ISSUE_TELEFOON_2)
+ISSUE_PERSOON = "meldingen_persoon_geen_app"
+ISSUE_PERSOON_2 = "meldingen_persoon_2_geen_app"
+ALLE_ISSUES = (ISSUE_OUDE_AAN, ISSUE_NIEMAND, ISSUE_TELEFOON, ISSUE_TELEFOON_2, ISSUE_PERSOON, ISSUE_PERSOON_2)
+
+
+def apparaten_van(hass: HomeAssistant, persoon: str | None) -> list[tuple[str, str]]:
+    """(meldingsdienst, naam) van elk apparaat met de Home Assistant-app dat bij deze persoon hoort.
+
+    Via de apparaten die de persoon volgt (device_trackers): een tracker van mobile_app
+    hoort bij een registratie van de app; de meldingsdienst is mobile_app_ plus de naam
+    van het apparaat, zoals de app hem aanmeldde.
+    """
+    st = hass.states.get(persoon) if persoon else None
+    if st is None:
+        return []
+    reg = er.async_get(hass)
+    uit: list[tuple[str, str]] = []
+    for tracker in st.attributes.get("device_trackers") or []:
+        item = reg.async_get(tracker)
+        if item is None or item.platform != "mobile_app":
+            continue
+        naam = None
+        ce_id = getattr(item, "config_entry_id", None)
+        ce = hass.config_entries.async_get_entry(ce_id) if ce_id else None
+        if ce is not None:
+            naam = ce.data.get("device_name")
+        if not naam and item.device_id:
+            toestel = dr.async_get(hass).async_get(item.device_id)
+            naam = (getattr(toestel, "name", None) if toestel else None)
+        if not naam:
+            continue
+        paar = (f"mobile_app_{slugify(naam)}", str(naam))
+        if paar not in uit:
+            uit.append(paar)
+    return uit
+
+
+def persoon_van_dienst(hass: HomeAssistant, dienst: str | None) -> str | None:
+    """De persoon bij wie deze telefoon hoort (voor de overstap van telefoons naar personen)."""
+    dienst = str(dienst or "").strip().removeprefix("notify.")
+    if not dienst:
+        return None
+    for st in sorted(hass.states.async_all("person"), key=lambda s: s.entity_id):
+        if any(d == dienst for d, _n in apparaten_van(hass, st.entity_id)):
+            return st.entity_id
+    return None
 
 # --------------------------------------------------------------- de controller
 # Dezelfde teksten als de oude blueprint "Warmtepomp: meldingen".
@@ -307,14 +358,30 @@ class Meldingen:
         """Telefoon 1."""
         return self._dienst(self.cfg.get(K_MELDING))
 
-    def telefoons(self) -> list[tuple[int, str, set[str]]]:
-        """(nummer, meldingsdienst, welke soorten erheen gaan) voor telefoon 1 en 2."""
+    @property
+    def niet_naar(self) -> set[str]:
+        return {self._dienst(d) for d in self.cfg.get(K_NIET_NAAR) or []}
+
+    def telefoons(self) -> list[tuple[int, str, list[str], set[str]]]:
+        """(nummer, naam, meldingsdiensten, welke soorten erheen gaan) voor ontvanger 1 en 2.
+
+        Met een persoon: alle apparaten met de app van die persoon, behalve Niet naar.
+        Zonder persoon: de oude telefoon (van voor 0.6.0)."""
         uit = []
-        for nr, sleutel, soorten in ((1, K_MELDING, K_TELEFOON_SOORTEN), (2, K_MELDING_2, K_TELEFOON_2_SOORTEN)):
+        for nr, persoon_k, sleutel, soorten in ((1, K_PERSOON_1, K_MELDING, K_TELEFOON_SOORTEN),
+                                                (2, K_PERSOON_2, K_MELDING_2, K_TELEFOON_2_SOORTEN)):
+            lijst = self.cfg.get(soorten)
+            wil = set(SOORTEN if lijst is None else lijst)
+            persoon = self.eid(self.cfg.get(persoon_k))
+            if persoon:
+                st = self.hass.states.get(persoon)
+                naam = (st.attributes.get("friendly_name") if st else None) or persoon.split(".", 1)[1]
+                diensten = [d for d, _n in apparaten_van(self.hass, persoon) if d not in self.niet_naar]
+                uit.append((nr, str(naam), diensten, wil))
+                continue
             dienst = self._dienst(self.cfg.get(sleutel))
             if dienst:
-                lijst = self.cfg.get(soorten)
-                uit.append((nr, dienst, set(SOORTEN if lijst is None else lijst)))
+                uit.append((nr, f"telefoon {nr}", [dienst], wil))
         return uit
 
     @property
@@ -738,23 +805,27 @@ class Meldingen:
         if storing:
             extra.update({"importance": "high", "priority": "high", "ttl": 0})
         gelukt: list[str] = []
-        for nr, dienst, soorten in self.telefoons():
+        for nr, naam, diensten, soorten in self.telefoons():
             if m.soort != SOORT_TEST and m.soort not in soorten:
                 continue
-            if not self.hass.services.has_service("notify", dienst):
-                if dienst not in self._telefoon_gewaarschuwd:
-                    _LOGGER.warning("Meldingsdienst notify.%s (telefoon %d) niet gevonden", dienst, nr)
-                    self._telefoon_gewaarschuwd.add(dienst)
-                continue
-            try:
-                await self.hass.services.async_call(
-                    "notify", dienst, {"title": m.titel, "message": m.tekst, "data": dict(extra)}, blocking=True
-                )
-            except Exception as err:  # noqa: BLE001
-                _LOGGER.warning("Melding naar telefoon %d lukt niet: %s", nr, err)
-                continue
-            self._telefoon_gewaarschuwd.discard(dienst)
-            gelukt.append(f"telefoon {nr}")
+            raak = False
+            for dienst in diensten:
+                if not self.hass.services.has_service("notify", dienst):
+                    if dienst not in self._telefoon_gewaarschuwd:
+                        _LOGGER.warning("Meldingsdienst notify.%s (%s) niet gevonden", dienst, naam)
+                        self._telefoon_gewaarschuwd.add(dienst)
+                    continue
+                try:
+                    await self.hass.services.async_call(
+                        "notify", dienst, {"title": m.titel, "message": m.tekst, "data": dict(extra)}, blocking=True
+                    )
+                except Exception as err:  # noqa: BLE001
+                    _LOGGER.warning("Melding naar %s (%s) lukt niet: %s", naam, dienst, err)
+                    continue
+                self._telefoon_gewaarschuwd.discard(dienst)
+                raak = True
+            if raak:
+                gelukt.append(naam)
         return gelukt
 
     # ------------------------------------------------------------ speakers
@@ -932,11 +1003,20 @@ class Meldingen:
         self._issue(ISSUE_OUDE_AAN, regelen and bool(aan), {"automatiseringen": ", ".join(aan)})
         self._issue(ISSUE_NIEMAND, oude is not None and not regelen and not aan,
                     {"stand": self.stand.capitalize()})
-        for nr, sleutel, issue_id in ((1, K_MELDING, ISSUE_TELEFOON), (2, K_MELDING_2, ISSUE_TELEFOON_2)):
+        for nr, persoon_k, sleutel, issue_id, issue_p in (
+                (1, K_PERSOON_1, K_MELDING, ISSUE_TELEFOON, ISSUE_PERSOON),
+                (2, K_PERSOON_2, K_MELDING_2, ISSUE_TELEFOON_2, ISSUE_PERSOON_2)):
+            persoon = self.eid(self.cfg.get(persoon_k))
             dienst = self._dienst(self.cfg.get(sleutel))
             self._issue(issue_id,
-                        self.stand != STAND_UIT and bool(dienst) and not self.hass.services.has_service("notify", dienst),
+                        self.stand != STAND_UIT and not persoon and bool(dienst)
+                        and not self.hass.services.has_service("notify", dienst),
                         {"dienst": f"notify.{dienst}", "telefoon": str(nr)})
+            geen = False
+            if persoon and self.stand != STAND_UIT:
+                diensten = [d for d, _n in apparaten_van(self.hass, persoon) if d not in self.niet_naar]
+                geen = not any(self.hass.services.has_service("notify", d) for d in diensten)
+            self._issue(issue_p, geen, {"persoon": persoon or "", "nr": str(nr)})
 
     @callback
     def _issue(self, issue_id: str, actief: bool, plaats: dict[str, str]) -> None:

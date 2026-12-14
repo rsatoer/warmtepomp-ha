@@ -76,7 +76,7 @@ const maakHass = () => ({
 });
 hass = maakHass();
 let el;
-window.addEventListener("hass-more-info", (e) => { window.__info = e.detail.entityId; });
+window.addEventListener("hass-more-info", (e) => { window.__info = e.detail.entityId; window.__infoView = e.detail.view; });
 window.addEventListener("hass-toggle-menu", () => { window.__menu = (window.__menu || 0) + 1; });
 await import("../custom_components/warmtepomp/paneel/warmtepomp-paneel.js");
 el = document.createElement("warmtepomp-paneel");
