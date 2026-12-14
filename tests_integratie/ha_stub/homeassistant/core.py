@@ -136,6 +136,8 @@ class HomeAssistant:
         self._intervallen: list[Callable] = []
         self._later: list[list] = []  # [moment, actie, actief]
         self.config_entries = None
+        from homeassistant.components.http import Http
+        self.http = Http()
 
     async def async_add_executor_job(self, func, *args):
         return func(*args)

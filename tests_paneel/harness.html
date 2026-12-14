@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warmtepomp paneel test</title>
+<style>html,body{margin:0;height:100%;background:#111}warmtepomp-paneel{position:fixed;inset:0}</style>
+</head><body>
+<script type="module">
+// Nep-Home Assistant: toestanden en formulieren komen uit de integratietest (_data.json).
+const P = "schuur_ketelruimte_warmtepomp_esp_";
+const C = "schuur_ketelruimte_warmtepomp_controller_";
+const nu = new Date().toISOString();
+const st = (entity_id, state, attributes = {}) => ({ entity_id, state: String(state), attributes, last_changed: nu, last_updated: nu });
+const CONTROLLER = [
+  st(`sensor.${P}buiten_s5`, 8.7, { unit_of_measurement: "°C" }), st(`sensor.${P}aanvoer_s4`, 39.5), st(`sensor.${P}retour_s3`, 26.4),
+  st(`sensor.${P}boiler_s6`, 42.5), st(`sensor.${P}van_de_bron_s2`, 5.4), st(`sensor.${P}naar_de_bron_s1`, 5.3),
+  st(`binary_sensor.${P}compressor_uvr`, "on"), st(`binary_sensor.${P}boiler_wordt_geladen`, "off"),
+  st(`sensor.${P}boiler_laden_reden`, "geen"), st(`sensor.${P}ras_stand`, "Normaal"),
+  st(`sensor.${P}melding`, "Geen"), st(`binary_sensor.${P}melding_actief`, "off"), st(`button.${P}melding_bevestigen`, "unknown"),
+  st(`binary_sensor.${P}c_m_i_bereikbaar`, "on"), st(`binary_sensor.${P}p1_meter_bereikbaar`, "on"),
+  st(`sensor.${P}uptime`, 34204), st(`sensor.${P}wifi_signaal`, -61), st(`button.${P}boiler_een_keer_laden`, "unknown"),
+  st(`sensor.${C}laadvermogen_boiler_gemeten`, 2810.4), st(`sensor.${C}kamerregeling`, "Woonkamer"),
+  st(`sensor.${C}verdeler`, "Geen stelmotoren: alle groepen open"),
+  st(`binary_sensor.${P}filter_1_schoonmaken`, "off"), st(`binary_sensor.${P}filter_2_schoonmaken`, "off"),
+  st(`binary_sensor.${P}onderhoud_bezig`, "off"),
+  ...["1_bad", "2_slaapkamer", "3_hobby", "4_kinderkamer", "5_woonkamer", "6_keuken"].map((g) => st(`switch.${C}verdeler_groep_${g}_open`, "on")),
+];
+
+const data = await (await fetch("_data.json")).json();
+const states = { ...data.toestanden };
+for (const s of CONTROLLER) states[s.entity_id] = s;
+const o = data.overzicht;
+o.controller = CONTROLLER.map((s) => s.entity_id);
+o.controller_url = "http://192.168.1.192";
+// Wat de integratie na een paar dagen laat zien
+const doelen = [19, 18, 15, 20, 20, 20];
+for (const k of o.kamers) if (k.doel) states[k.doel] = st(k.doel, doelen[k.nr - 1].toFixed(1));
+states[o.eigen.naar_de_uvr] = st(o.eigen.naar_de_uvr, "20.0");
+const plan = o.eigen.boiler_plan;
+states[plan] = st(plan, "Vannacht 23:00-23:57", { ...(states[plan]?.attributes || {}), tekst: "Vannacht 23:00-23:57 laden als de boiler onder 45 °C is (nu 41,0 °C). 57 min, tot ongeveer 48 °C.", minuten_per_graad: 3.1, weekend: "12:20 niet nodig: boiler 51 °C." });
+states[o.eigen.laatste_melding] = { ...st(o.eigen.laatste_melding, "Warmtepomp: sensor Kinderkamer terug"), last_changed: new Date(Date.now() - 42 * 60000).toISOString() };
+
+window.__api = []; window.__diensten = []; window.__fouten = [];
+let stap = "init";
+const kloon = (x) => JSON.parse(JSON.stringify(x));
+const zonderFout = new URLSearchParams(location.search).has("zonderfout");
+
+let hass;
+const maakHass = () => ({
+  states, language: "nl", user: { is_admin: !new URLSearchParams(location.search).has("gast"), name: "Robert" }, entities: {},
+  formatEntityState: (s, v) => v,
+  async callWS(msg) {
+    if (msg.type === "warmtepomp/overzicht") return kloon(o);
+    if (msg.type === "frontend/get_translations") {
+      const voor = `component.warmtepomp.${msg.category}.`;
+      return { resources: Object.fromEntries(Object.entries(data.vertalingen).filter(([k]) => k.startsWith(voor))) };
+    }
+    throw new Error(`onbekend ${msg.type}`);
+  },
+  async callApi(method, path, body) {
+    window.__api.push({ method, path, body: kloon(body ?? null) });
+    if (method === "POST" && path === "config/config_entries/options/flow") { stap = "init"; return kloon(data.stappen.init); }
+    if (method === "DELETE") return {};
+    if (method === "POST" && path.startsWith("config/config_entries/options/flow/")) {
+      if (stap === "init") { stap = body.onderdeel; return kloon(data.stappen[body.onderdeel]); }
+      if (stap === "boiler" && !zonderFout && body.grens_wacht > body.grens_normaal) {
+        const f = kloon(data.stappen.boiler); f.errors = { grens_wacht: "wacht_boven_normaal" }; return f;
+      }
+      stap = "klaar";
+      return { type: "create_entry", flow_id: "f1", handler: o.entry_id, title: "", description: null };
+    }
+    throw { status_code: 404, body: { message: "Niet gevonden" } };
+  },
+  async callService(domain, service, d) {
+    window.__diensten.push({ domain, service, data: d });
+    if (domain === "select") { states[d.entity_id] = { ...states[d.entity_id], state: d.option, last_updated: new Date().toISOString() }; hass = maakHass(); el.hass = hass; }
+  },
+});
+hass = maakHass();
+let el;
+window.addEventListener("hass-more-info", (e) => { window.__info = e.detail.entityId; });
+window.addEventListener("hass-toggle-menu", () => { window.__menu = (window.__menu || 0) + 1; });
+await import("../custom_components/warmtepomp/paneel/warmtepomp-paneel.js");
+el = document.createElement("warmtepomp-paneel");
+el.hass = hass;
+el.narrow = window.innerWidth < 870;
+el.panel = data.paneel;
+document.body.appendChild(el);
+window.__el = el;
+window.__klaar = true;
+</script>
+</body></html>
