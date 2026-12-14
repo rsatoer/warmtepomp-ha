@@ -79,8 +79,20 @@ def main():
             tekst = page.evaluate("() => [...document.querySelector('warmtepomp-paneel').shadowRoot.children].map((c) => c.innerText || '').join('\\n')")
             for woord in ("WARMTEPOMP", "Buiten (S5)", "39,5", "Compressor aan, verwarmt", "Kamers", "Woonkamer",
                           "Vannacht 23:00-23:57", "Minuten per graad", "2,8", "Controller-website openen",
-                          "Warmtepomp: sensor Kinderkamer terug", "9 u 30 min"):
+                          "9 u 30 min", "Regelt op", "woning", "Warmtepomp regelt (RAS)", "Home Assistant regelt",
+                          "Meekijken: alleen tonen wat Home Assistant zou sturen", "Regelen: elke avond het plan op de controller",
+                          "Geen stelmotoren: alle groepen open"):
                 ok(woord in tekst, f"{naam}: '{woord}' op de pagina")
+            ok("Warmtepomp: sensor Kinderkamer terug" not in tekst and "Testmelding" not in tekst,
+               f"{naam}: de laatste melding staat niet meer op het overzicht (die staat bij Instellingen)")
+            ok("Uit: niets. Meekijken" not in tekst, f"{naam}: geen algemene zin meer onder de standen")
+            kleuren = page.evaluate("""() => { const r = document.querySelector('warmtepomp-paneel').shadowRoot;
+                return [...r.querySelectorAll('.wie')].map((w) => w.dataset.wie + ':' + w.querySelector('.stip').className)
+                  .concat([...r.querySelectorAll('.lijst li')].map((li) => li.querySelector('.naam').innerText + ':' + li.querySelector('.stip').className)); }""")
+            ok("woonkamer_wie_regelt:stip fout" in kleuren and "boiler_wie_regelt:stip ok" in kleuren,
+               f"{naam}: wie regelt: woonkamer rood (warmtepomp), boiler groen (Home Assistant)")
+            ok("Regelt op:stip ok" in kleuren and "Verdeler:stip ok" in kleuren and not [k for k in kleuren if k.endswith("stip ")],
+               f"{naam}: Regelt op en Verdeler groen, geen grijze lampjes ({kleuren})")
             page.screenshot(path=str(AFDRUK / f"overzicht_{naam}.png"), full_page=False)
             hoog = page.evaluate("() => { const el = document.querySelector('warmtepomp-paneel'); return el.scrollHeight; }")
             page.set_viewport_size({"width": breedte, "height": min(hoog, 3000)})
@@ -102,6 +114,15 @@ def main():
                and d[-1]["data"]["entity_id"].endswith("boiler_stand"), "Boiler op Regelen: select.select_option")
             ok(page.locator("warmtepomp-paneel .stand >> nth=3 >> button[aria-pressed=true]").inner_text() == "Regelen",
                "de knop Regelen staat aan")
+            page.locator("warmtepomp-paneel .stand >> nth=1 >> button >> text=Uit").click()
+            page.wait_for_timeout(200)
+            ok(page.locator("warmtepomp-paneel .stand >> nth=1 >> .uitleg").inner_text().startswith("Uit: Home Assistant stuurt niets"),
+               "Woonkamer op Uit: de zin past zich aan")
+            page.locator("warmtepomp-paneel .stand >> nth=1 >> button >> text=Meekijken").click()
+            page.wait_for_timeout(200)
+            page.locator("warmtepomp-paneel button >> text=Weekschema").click()
+            ok(page.evaluate("window.__info") == "schedule.warmtepomp_comfort" and page.evaluate("window.__infoView") == "settings",
+               "Woonkamer: knop Weekschema opent de instellingen (editor) van het schema")
             knop = page.locator("warmtepomp-paneel button >> text=Boiler één keer laden")
             knop.click()
             ok(page.locator("warmtepomp-paneel button >> text=Nog een keer tikken").count() == 1, "één keer laden: eerst bevestigen")
@@ -118,9 +139,19 @@ def main():
             page.locator("warmtepomp-paneel nav button >> text=Instellingen").click()
             page.wait_for_selector("warmtepomp-paneel .deel")
             tekst = page.locator("warmtepomp-paneel main").inner_text()
-            for woord in ("Algemeen", "Controller", "Groep 4: Kinderkamer", "Meldingen: telefoon", "Boiler: plan", "Energiecontract"):
-                ok(woord in tekst, f"onderdeel '{woord}'")
+            for woord in ("Algemeen", "Controller", "Groep 4: Kinderkamer", "Meldingen: naar wie", "Boiler: plan", "Energiecontract",
+                          "Laatste melding", "Warmtepomp: sensor Kinderkamer terug", "42 min geleden"):
+                ok(woord in tekst, f"instellingen: '{woord}'")
+            volgorde = page.evaluate("""() => [...document.querySelector('warmtepomp-paneel').shadowRoot.querySelectorAll('main h3, main #meldingenblok, main .delen')]
+                .map((e) => e.tagName === 'H3' ? e.innerText : e.id || 'tegels')""")
+            i = volgorde.index("Meldingen")
+            ok(volgorde[i + 1:i + 3] == ["meldingenblok", "tegels"], f"de laatste melding staat boven de tegels van Meldingen ({volgorde})")
             page.screenshot(path=str(AFDRUK / "instellingen.png"))
+            page.locator("warmtepomp-paneel #meldingenblok button >> text=Testmelding").click()
+            page.wait_for_timeout(100)
+            d = page.evaluate("window.__diensten")
+            ok(d[-1]["domain"] == "button" and d[-1]["data"]["entity_id"] == "button.warmtepomp_meldingen_test", "Testmelding vanaf Instellingen")
+            ok(page.locator("warmtepomp-paneel .deel").count() > 5, "na de knop: de instellingen staan er nog (niet het overzicht)")
             page.locator("warmtepomp-paneel .deel >> text=Boiler: plan").click()
             page.wait_for_selector("warmtepomp-paneel #formulier")
             tekst = page.locator("warmtepomp-paneel main").inner_text()
@@ -144,7 +175,21 @@ def main():
                and laatste["weekend_overdag"] in (True, False), "opslaan: getallen als getal, tijd als 12:35:00, schakelaar als ja/nee")
             ok("Opgeslagen" in page.locator("warmtepomp-paneel main").inner_text(), "melding: opgeslagen, integratie start opnieuw")
 
-            print("Meldingen: telefoon (keuzelijst en vinkjes)")
+            print("Meldingen: naar wie (personen en Niet naar deze apparaten)")
+            page.locator("warmtepomp-paneel .deel >> text=Meldingen: naar wie").click()
+            page.wait_for_selector("warmtepomp-paneel select[data-naam=persoon_1]")
+            ok(page.locator("warmtepomp-paneel select[data-naam=persoon_1]").input_value() == "person.robert", "persoon 1: Robert")
+            tekst = page.locator("warmtepomp-paneel main").inner_text()
+            ok("Niet naar deze apparaten" in tekst and "Pixel (Robert)" in tekst and "tablet muur" in tekst, "veld Niet naar deze apparaten met de apparaten")
+            page.screenshot(path=str(AFDRUK / "naar_wie.png"))
+            page.locator("warmtepomp-paneel .vink >> text=tablet muur").click()
+            page.locator("warmtepomp-paneel button >> text=Opslaan").click()
+            page.wait_for_selector("warmtepomp-paneel .goed")
+            laatste = opgeslagen(page)
+            ok(laatste["persoon_1"] == "person.robert" and laatste["niet_naar"] == ["mobile_app_tablet_muur"],
+               "opslaan: persoon en de tablet bij Niet naar")
+
+            print("Meldingen: welke (keuzelijst en vinkjes)")
             page.locator("warmtepomp-paneel .deel >> text=Meldingen: welke").click()
             page.wait_for_selector("warmtepomp-paneel .vinkjes")
             page.screenshot(path=str(AFDRUK / "meldingen.png"))
@@ -163,6 +208,12 @@ def main():
                "huidige temperatuursensor gekozen")
             ok(page.locator("warmtepomp-paneel main h2").inner_text() == "Groep 5: Woonkamer", "titel met groep en kamer ingevuld")
             page.screenshot(path=str(AFDRUK / "groep5.png"))
+            ok(page.locator("warmtepomp-paneel select[data-naam=schema]").input_value() == "schedule.warmtepomp_comfort", "schema gekozen")
+            page.locator("warmtepomp-paneel .veld button >> text=Weekschema").click()
+            ok(page.evaluate("window.__info") == "schedule.warmtepomp_comfort" and page.evaluate("window.__infoView") == "settings",
+               "knop Weekschema naast het veld: opent het gekozen schema")
+            page.locator("warmtepomp-paneel select[data-naam=schema]").select_option("")
+            ok(page.locator("warmtepomp-paneel .veld button >> text=Weekschema").is_disabled(), "geen schema gekozen: knop uit")
             page.locator("warmtepomp-paneel button >> text=Annuleren").click()
             page.wait_for_selector("warmtepomp-paneel .deel")
             ok(any(a["method"] == "DELETE" for a in page.evaluate("window.__api")), "annuleren ruimt de flow op")

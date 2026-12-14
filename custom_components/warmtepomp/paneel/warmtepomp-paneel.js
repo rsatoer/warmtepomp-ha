@@ -1,4 +1,4 @@
-// Warmtepomp: eigen pagina in de zijbalk van Home Assistant (fase P1).
+// Warmtepomp: eigen pagina in de zijbalk van Home Assistant (fase P1, 0.6.0).
 // Eén bestand, geen bouwstap. Leest de toestanden uit hass; de instellingen
 // lopen via de gewone opties-flow van de integratie (dezelfde stappen en
 // controles als Configureren). In de stijl van de controllerwebsite.
@@ -6,12 +6,33 @@
 const DOMEIN = "warmtepomp";
 const FONT_URL = new URL("./wp-kop.woff", import.meta.url).href;
 
+// Per stand: wat er nu gebeurt.
 const STANDEN = [
-  { sleutel: "stand_kamers", naam: "Kamers", uitleg: "Elke kamer naar de controller; de kleppen pas met stelmotoren." },
-  { sleutel: "stand_woonkamer", naam: "Woonkamer", uitleg: "Gewenste en gemeten temperatuur naar de UVR." },
-  { sleutel: "stand_meldingen", naam: "Meldingen", uitleg: "Naar telefoon, speakers en Home Assistant." },
-  { sleutel: "stand_boiler", naam: "Boiler", uitleg: "Avondplan, startgrens zon en leren." },
+  { sleutel: "stand_kamers", naam: "Kamers", uitleg: {
+    uit: "Uit: de integratie stuurt geen kamers naar de controller.",
+    meekijken: "Meekijken: alleen tonen; de woning regelt op de woonkamer.",
+    regelen: "Regelen: elke kamer regelt zijn eigen klep (met stelmotoren).",
+  } },
+  { sleutel: "stand_woonkamer", naam: "Woonkamer", uitleg: {
+    uit: "Uit: Home Assistant stuurt niets; na een kwartier regelt de UVR op de RAS.",
+    meekijken: "Meekijken: alleen tonen wat Home Assistant zou sturen; de UVR regelt op de RAS.",
+    regelen: "Regelen: gewenste en gemeten temperatuur gaan naar de UVR.",
+  } },
+  { sleutel: "stand_meldingen", naam: "Meldingen", uitleg: {
+    uit: "Uit: geen meldingen.",
+    meekijken: "Meekijken: storingen van de controller alleen in Home Assistant; kamers, vakantie en boiler wel naar telefoon en speakers.",
+    regelen: "Regelen: alles naar telefoon, speakers en Home Assistant.",
+  } },
+  { sleutel: "stand_boiler", naam: "Boiler", uitleg: {
+    uit: "Uit: Home Assistant doet niets; de controller laadt met zijn laatste instellingen.",
+    meekijken: "Meekijken: Home Assistant rekent het plan en toont het; de controller laadt met zijn laatste instellingen.",
+    regelen: "Regelen: elke avond het plan op de controller; de controller laadt.",
+  } },
 ];
+// Wie regelt nu echt: groen = Home Assistant, oranje = controller, rood = de warmtepomp zelf.
+const WIE_KLEUR = { home_assistant: "ok", controller: "let", warmtepomp: "fout" };
+const WIE_WOONKAMER = { home_assistant: "Home Assistant regelt", warmtepomp: "Warmtepomp regelt (RAS)" };
+const WIE_BOILER = { home_assistant: "Home Assistant regelt", controller: "Controller regelt", warmtepomp: "Warmtepomp regelt (tijdprogramma)" };
 const STAND_NAAM = { uit: "Uit", meekijken: "Meekijken", regelen: "Regelen" };
 const MODUS_NAAM = { heat: "Verwarmen", cool: "Koelen", auto: "Automatisch", off: "Uit", heat_cool: "Verwarmen en koelen" };
 
@@ -169,6 +190,9 @@ p{max-width:72ch;margin:0 0 10px}
 .melding{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;background:var(--letbg);border:1px solid rgba(255,178,36,.45);border-left:5px solid var(--let);padding:13px 16px;border-radius:var(--r)}
 .melding b{font-family:var(--kop);font-size:19px;font-weight:700;letter-spacing:.02em}
 .melding .ruimte{flex:1;min-width:12em}
+.wie{display:flex;gap:10px;align-items:flex-start;margin:0 0 16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(7,11,22,.45)}
+.wie .stip{margin-top:8px}
+.wie b{display:block}
 
 .waarden{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:16px 18px}
 .waarde{padding-left:11px;border-left:3px solid rgba(140,165,255,.22)}
@@ -300,6 +324,7 @@ class WarmtepompPaneel extends HTMLElement {
     this._hass = hass;
     if (eerste) this._start();
     else if (this._tab === "overzicht") this._planVerversen();
+    else this._meldingenVerversen();
   }
 
   get hass() { return this._hass; }
@@ -475,7 +500,7 @@ class WarmtepompPaneel extends HTMLElement {
     }
     main.innerHTML = `<div class="indeling">
       <div class="kolom">${this._melding()}${this._nu()}${this._woonkamer()}${this._kamers()}</div>
-      <div class="kolom">${this._standen()}${this._boiler()}${this._meldingen()}${this._controller()}</div>
+      <div class="kolom">${this._standen()}${this._boiler()}${this._controller()}</div>
     </div>`;
   }
 
@@ -518,14 +543,25 @@ class WarmtepompPaneel extends HTMLElement {
     let modus = th ? (MODUS_NAAM[th.state] || this._staat(th, th.state)) : "–";
     if (th?.attributes?.preset_mode === "vakantie") modus = "Vakantie";
     return `<div class="vlak"><h2>${esc(kamer.naam || "Woonkamer")}</h2>
+      ${this._wie("woonkamer_wie_regelt", WIE_WOONKAMER)}
       <div class="waarden">
         ${this._waarde("Gemeten", gemeten, "°C")}
         ${this._waarde("Doel nu", doelNu, "°C")}
         ${this._waarde("Naar de UVR", naarUvr, "°C")}
         <div class="waarde"><div class="getal modus">${esc(modus)}</div><div class="wat">Thermostaat${th?.attributes?.temperature != null ? `, ingesteld ${esc(getal(th.attributes.temperature))} °C` : ""}</div></div>
       </div>
-      ${kamer.thermostaat ? `<div class="knoppen"><button class="knop licht" data-actie="info" data-eid="${esc(kamer.thermostaat)}">Thermostaat</button></div>` : ""}
+      ${kamer.thermostaat || kamer.schema ? `<div class="knoppen">${kamer.thermostaat ? `<button class="knop licht" data-actie="info" data-eid="${esc(kamer.thermostaat)}">Thermostaat</button>` : ""}${kamer.schema ? `<button class="knop licht" data-actie="schema" data-eid="${esc(kamer.schema)}">Weekschema</button>` : ""}</div>` : ""}
     </div>`;
+  }
+
+  // Wie regelt nu echt, met een lampje en de uitleg van de integratie.
+  _wie(sleutel, namen) {
+    const s = this._st(this._e(sleutel));
+    if (!s) return "";
+    const weg = s.state === "unavailable" || s.state === "unknown";
+    const naam = weg ? "Onbekend" : namen[s.state] || this._staat(s, s.state);
+    const uitleg = !weg && s.attributes?.uitleg ? `<div class="zacht klein">${esc(s.attributes.uitleg)}</div>` : "";
+    return `<div class="wie" data-wie="${esc(sleutel)}"><span class="stip ${weg ? "fout" : WIE_KLEUR[s.state] || "fout"}"></span><div><b>${esc(naam)}</b>${uitleg}</div></div>`;
   }
 
   _klep(nr) {
@@ -559,9 +595,10 @@ class WarmtepompPaneel extends HTMLElement {
       const huidig = this._gekozen[id] && Date.now() < this._gekozen[id].tot ? this._gekozen[id].optie : s?.state;
       const opties = s?.attributes?.options || ["uit", "meekijken", "regelen"];
       const knoppen = opties.map((o) => `<button data-actie="stand" data-eid="${esc(id)}" data-optie="${esc(o)}" aria-pressed="${huidig === o}" ${!s || s.state === "unavailable" ? "disabled" : ""}>${esc(STAND_NAAM[o] || this._staat(s, o))}</button>`).join("");
-      return `<div class="stand"><div><b>${d.naam}</b><span class="uitleg">${d.uitleg}</span></div><div class="keuze" role="group" aria-label="${d.naam}">${knoppen}</div></div>`;
+      const uitleg = d.uitleg[huidig] || (s?.state === "unavailable" ? "Niet beschikbaar." : "");
+      return `<div class="stand"><div><b>${d.naam}</b><span class="uitleg">${esc(uitleg)}</span></div><div class="keuze" role="group" aria-label="${d.naam}">${knoppen}</div></div>`;
     }).join("");
-    return `<div class="vlak"><h2>Standen</h2>${rijen}<p class="zacht klein" style="margin:12px 0 0">Uit: niets. Meekijken: alleen laten zien wat hij zou doen. Regelen: de integratie stuurt.</p></div>`;
+    return `<div class="vlak"><h2>Standen</h2>${rijen}</div>`;
   }
 
   _knop(eid, tekst, zeker = false) {
@@ -581,6 +618,7 @@ class WarmtepompPaneel extends HTMLElement {
     const status = this._aan(geladen)
       ? `<div class="status" style="margin-top:0;padding-top:0;border:0;margin-bottom:12px"><span><span class="stip ok"></span>Laadt nu${reden && reden.state && reden.state !== "geen" ? `: ${esc(reden.state)}` : ""}</span></div>` : "";
     return `<div class="vlak"><h2>Boiler</h2>
+      ${this._wie("boiler_wie_regelt", WIE_BOILER)}
       ${status}
       <div class="groot">${esc(plan ? plan.state : "Nog geen plan")}</div>
       ${a.tekst ? `<p class="tekst">${esc(a.tekst)}</p>` : ""}
@@ -597,11 +635,38 @@ class WarmtepompPaneel extends HTMLElement {
   _meldingen() {
     const laatste = this._st(this._e("laatste_melding"));
     const leeg = !laatste || ["unknown", "unavailable", ""].includes(laatste.state);
-    return `<div class="vlak"><h2>Meldingen</h2>
+    return `<div class="vlak"><h2>Laatste melding</h2>
       <div class="groot" style="font-size:21px">${leeg ? "Nog geen melding" : esc(laatste.state)}</div>
       ${leeg ? "" : `<p class="zacht klein" style="margin:0">${esc(geleden(laatste.last_changed))}</p>`}
       <div class="knoppen">${this._knop(this._e("testmelding"), "Testmelding")}${this._knop(this._e("bevestigen"), "Bevestigen")}</div>
     </div>`;
+  }
+
+  _meldingenVerversen() {
+    const blok = this.shadowRoot.getElementById("meldingenblok");
+    if (!blok) return;
+    const html = this._meldingen();
+    if (blok._html !== html) { blok._html = html; blok.innerHTML = html; }
+  }
+
+  _knoppenVerversen() {
+    if (this._tab === "overzicht") this._tekenOverzicht();
+    else this._meldingenVerversen();
+  }
+
+  // De tekst van de controller (kamerregeling) in gewone woorden: waar regelt hij op?
+  _regeltOp(s) {
+    if (!s || s.state === "unavailable" || s.state === "unknown") return ["onbekend", "fout"];
+    const t = s.state;
+    if (t.startsWith("Per kamer gekozen, maar")) return ["woning (terugval: geen kamergegevens)", "let"];
+    if (t.startsWith("Per kamer, alleen tonen")) return ["woning (per kamer alleen tonen)", "ok"];
+    if (t.startsWith("Per kamer")) {
+      const volgt = t.match(/UVR volgt ([^,]+)/);
+      const extra = t.match(/(\d+) extra open/);
+      return [`kamer (grootste vraag${volgt ? `: ${volgt[1]}` : ""})${extra ? `, ${extra[1]} extra open` : ""}`, "ok"];
+    }
+    if (t.startsWith("Woonkamer")) return ["woning", "ok"];
+    return [t, "let"];
   }
 
   _controller() {
@@ -620,8 +685,8 @@ class WarmtepompPaneel extends HTMLElement {
       p1 ? rij("P1-meter", p1[0], p1[1]) : "",
       up ? rij("Draait", up.state === "unavailable" ? "Niet bereikbaar" : `${duur(up.state) || "–"} sinds de laatste herstart`, up.state === "unavailable" ? "fout" : "ok") : "",
       wifi !== null ? rij("Wifi", `${getal(wifi, 0)} dBm`, wifi > -70 ? "ok" : "let") : "",
-      regeling ? rij("Regeling", regeling.state, "") : "",
-      verdeler ? rij("Verdeler", verdeler.state, "") : "",
+      regeling ? rij("Regelt op", ...this._regeltOp(regeling)) : "",
+      verdeler ? rij("Verdeler", verdeler.state === "unavailable" ? "Niet bereikbaar" : verdeler.state, verdeler.state === "unavailable" ? "fout" : "ok") : "",
       onderhoud ? rij("Onderhoud", "Er loopt een onderhoudsklus", "let") : "",
       filters.length ? rij("Filter", `Filter ${filters.join(" en ")} schoonmaken`, "let") : "",
     ].join("");
@@ -657,7 +722,9 @@ class WarmtepompPaneel extends HTMLElement {
       const knoppen = g.waarden.filter((w) => label(w)).map((w) => {
         return `<button class="deel" data-actie="deel" data-waarde="${esc(w)}">${esc(label(w))}</button>`;
       }).join("");
-      return knoppen ? `<h3>${g.kop}</h3><div class="delen">${knoppen}</div>` : "";
+      if (!knoppen) return "";
+      const extra = g.kop === "Meldingen" ? `<div id="meldingenblok" style="margin:0 0 10px">${this._meldingen()}</div>` : "";
+      return `<h3>${g.kop}</h3>${extra}<div class="delen">${knoppen}</div>`;
     }).join("");
     const bekend = new Set(DELEN.flatMap((g) => g.waarden));
     const rest = opties.filter((o) => !bekend.has(o.value)).map((o) => `<button class="deel" data-actie="deel" data-waarde="${esc(o.value)}">${esc(o.label)}</button>`).join("");
@@ -827,7 +894,10 @@ class WarmtepompPaneel extends HTMLElement {
         } else {
           breed = true;
           const zoek = kandidaten.length > 20 ? `<input class="zoekje" type="search" data-zoek="${n}" placeholder="Zoeken" aria-label="Zoeken in ${esc(label)}">` : "";
-          invoer = `${zoek}<select id="${id}" data-naam="${n}" data-soort="entiteit">${this._entiteitOpties(naam, kandidaten, v, "", item.required && v ? "" : (leegTekst || "Kies…"))}</select>`;
+          const domeinen = [].concat(c.filter || []).flatMap((f) => [].concat(f.domain || []));
+          const schema = domeinen.length === 1 && domeinen[0] === "schedule"
+            ? `<button type="button" class="knop licht" data-actie="schema" data-naam="${n}" ${v ? "" : "disabled"}>Weekschema</button>` : "";
+          invoer = `${zoek}<select id="${id}" data-naam="${n}" data-soort="entiteit">${this._entiteitOpties(naam, kandidaten, v, "", item.required && v ? "" : (leegTekst || "Kies…"))}</select>${schema}`;
         }
         break;
       }
@@ -865,7 +935,13 @@ class WarmtepompPaneel extends HTMLElement {
       case "getal": this._invoer[naam] = el.value === "" ? "" : Number(el.value); break;
       case "schakel": this._invoer[naam] = el.checked; break;
       case "tijd": this._invoer[naam] = el.value; break;
-      case "keuze": case "entiteit": case "tekst": this._invoer[naam] = el.value; break;
+      case "keuze": case "tekst": this._invoer[naam] = el.value; break;
+      case "entiteit": {
+        this._invoer[naam] = el.value;
+        const knop = this.shadowRoot.querySelector(`button[data-actie="schema"][data-naam="${CSS.escape(naam)}"]`);
+        if (knop) knop.disabled = !el.value;
+        break;
+      }
       case "keuzes": {
         const vakjes = [...this.shadowRoot.querySelectorAll(`input[data-soort="keuzes"][data-naam="${CSS.escape(naam)}"]`)];
         this._invoer[naam] = vakjes.filter((x) => x.checked).map((x) => x.value);
@@ -959,6 +1035,12 @@ class WarmtepompPaneel extends HTMLElement {
       case "info":
         this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: el.dataset.eid } }));
         break;
+      case "schema": {
+        // Het weekschema: meteen de instellingen van de schedule-helper (daar zit de editor).
+        const eid = el.dataset.eid || this._invoer[el.dataset.naam];
+        if (eid) this.dispatchEvent(new CustomEvent("hass-more-info", { bubbles: true, composed: true, detail: { entityId: eid, view: "settings" } }));
+        break;
+      }
       case "stand": {
         const eid = el.dataset.eid, optie = el.dataset.optie;
         this._gekozen[eid] = { optie, tot: Date.now() + 5000 };
@@ -975,8 +1057,8 @@ class WarmtepompPaneel extends HTMLElement {
         const eid = el.dataset.eid;
         if (el.dataset.zeker && !(this._zeker && this._zeker.eid === eid && Date.now() < this._zeker.tot)) {
           this._zeker = { eid, tot: Date.now() + 4000 };
-          this._tekenOverzicht();
-          setTimeout(() => { if (this._zeker && Date.now() >= this._zeker.tot) { this._zeker = null; this._tekenOverzicht(); } }, 4100);
+          this._knoppenVerversen();
+          setTimeout(() => { if (this._zeker && Date.now() >= this._zeker.tot) { this._zeker = null; this._knoppenVerversen(); } }, 4100);
           return;
         }
         this._zeker = null;
@@ -984,7 +1066,7 @@ class WarmtepompPaneel extends HTMLElement {
         try {
           await this._hass.callService("button", "press", { entity_id: eid });
         } finally {
-          this._tekenOverzicht();
+          this._knoppenVerversen();
         }
         break;
       }

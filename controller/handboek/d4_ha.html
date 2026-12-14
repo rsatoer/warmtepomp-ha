@@ -35,7 +35,7 @@
       <tr><td>Temperaturen</td><td>Woonkamer comfort, laag, toeslag thuis, vakantie, handmatig (helpers)</td></tr>
       <tr><td>Stand</td><td>input_select.woonkamer_stand (uit het thermostaat-package)</td></tr>
       <tr><td>Weekschema</td><td>schedule.warmtepomp_comfort</td></tr>
-      <tr><td>Wie telt als thuis</td><td>Robert en Salina</td></tr>
+      <tr><td>Wie telt als thuis</td><td>De bewoners (hun personen in Home Assistant)</td></tr>
       <tr><td>Bewegingssensoren, beweging telt mee</td><td>PIR woonkamer, 30 minuten</td></tr>
       <tr><td>Temperatuur woonkamer</td><td>sensor.klimaat_woonkamer_temperature (Zigbee)</td></tr>
       <tr><td>Controller</td><td>Gemeten en gewenste temperatuur, verwarmen toegestaan, koelvraag, vakantie</td></tr>
@@ -143,7 +143,7 @@
   <p>"Home Assistant weggevallen" kan Home Assistant natuurlijk niet zelf sturen; die hoor je aan de buzzer van de controller.</p>
   <h3>De speakers</h3>
   <ul>
-    <li>Alleen een storing wordt uitgesproken, op de speakers in woonkamer en slaapkamer. Het hobbyhok spreekt alleen als daar beweging is. Flinns speaker nooit.</li>
+    <li>Alleen een storing wordt uitgesproken, op de speakers in woonkamer en slaapkamer. Het hobbyhok spreekt alleen als daar beweging is. De speaker in de kinderkamer nooit.</li>
     <li>Stil van 22:00 tot 07:30. Dan komt het bericht alleen op telefoon en dashboard.</li>
     <li>Tijdens een klus (Onderhoud bezig) blijven de speakers stil.</li>
     <li>Staat <b>Warmtepomp testfase</b> aan, dan spreekt alleen de testspeaker.</li>
@@ -159,7 +159,7 @@
       <tr><td>Verdeler</td><td>Tekstsensor: welke groepen echt open en dicht zijn, en welke groep in de testrun zit. Zonder stelmotoren: "Geen stelmotoren: alle groepen open".</td></tr>
     </tbody>
   </table>
-  <p>Nu gebruikt nog geen automatisering deze schakelaars. Later komt per kamer een regeling: een schema, een comfort- en een lage temperatuur, en een bodem tegen vocht, met de klimaatsensor van elke kamer. Wensen: de hobbykamer zelden verwarmen, de kamer van Flinn 's nachts lager, de slaapkamer dag en nacht koel.</p>
+  <p>Nu gebruikt nog geen automatisering deze schakelaars. Later komt per kamer een regeling: een schema, een comfort- en een lage temperatuur, en een bodem tegen vocht, met de klimaatsensor van elke kamer. Wensen: de hobbykamer zelden verwarmen, de kinderkamer 's nachts lager, de slaapkamer dag en nacht koel.</p>
 </section>
 
 <section class="hfst">

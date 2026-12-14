@@ -1,6 +1,6 @@
 # Integratie Warmtepomp: boiler en energie (I3b, I3c)
 
-Vanaf versie 0.4.0 maakt de integratie het boilerplan. Nu doet de automatisering **Warmtepomp boiler** (blueprint *boiler slim laden*) dat.
+Vanaf versie 0.4.0 maakt de integratie het boilerplan. Vroeger deed de automatisering **Warmtepomp boiler** (blueprint *boiler slim laden*, nu verouderd) dat.
 
 **Home Assistant adviseert, de controller laadt.** De integratie kijkt naar de tarieven, de zonverwachting en wat er gebeurt, en zet het plan op de controller. De controller doet het werk: zonneladen op de P1-meter (met de buffer van C11), de avondcheck en het nachtladen. De UVR blijft het vangnet.
 
@@ -65,14 +65,18 @@ Elke melding zegt wat er misging, wat hij nu doet en wat hij leert. De leerpunte
 | **Boiler: leerpunten** | Aantal; de laatste tien; minuten per graad en of de bewaking aan staat |
 | **Boiler: laadlogboek** | Optie: de laatste 20 laadbeurten |
 | **Boiler: leerpunten wissen** | Knop |
+| **Boiler: wie regelt** | *Home Assistant regelt* (groen op de pagina), *Controller regelt* (oranje: Boiler op Uit of Meekijken, de controller laadt met zijn laatste instellingen) of *Warmtepomp regelt (tijdprogramma)* (rood: *Boiler regelen door ESP* staat uit op de controller, of de controller is niet bereikbaar). De reden staat in het attribuut *uitleg* |
 
-## Overstappen
+Bij Reparaties staat een waarschuwing zolang Home Assistant de boiler niet regelt, met wie het dan wel doet. Wil je dat zo, dan kun je hem negeren.
 
-1. Werk bij naar **0.4.0** en herstart. Boiler gaat op **Meekijken**; je instellingen van de oude helpers zijn overgenomen. Bij Meldingen: telefoon staat *Boiler* en *Boilerplan* aan voor telefoon 1.
+## Overstappen van de blueprint
+
+Alleen als je de oude blueprint gebruikte. Begin je nieuw: vul **Energiecontract** in en zet Boiler op **Regelen**.
+
+1. Werk bij naar **0.4.0** en herstart. Boiler gaat op **Meekijken**; je instellingen van de oude helpers zijn overgenomen. Bij *Meldingen: naar wie* staat *Boiler* en *Boilerplan* aan voor persoon 1.
 2. Vul bij **Energiecontract** in wat je weet. Leeg mag.
 3. Een paar dagen meekijken: elke avond krijg je *Warmtepomp: boilerplan (meekijken)*, met of de controller hetzelfde heeft als het plan (*gelijk*). Verschillen in het eind van het venster zijn normaal: de integratie rekent de laadduur uit de boilertemperatuur, de oude automatisering zet een vast venster.
-4. Overschakelen: zet de automatisering **Warmtepomp boiler** uit (niet verwijderen) en **Boiler: stand** op **Regelen**.
-5. Terug: de automatisering weer aan, Boiler op Meekijken.
+4. Overschakelen: verwijder de automatisering **Warmtepomp boiler** (of zet hem uit) en zet **Boiler: stand** op **Regelen**.
 
 ## Opruimhulp (optie)
 

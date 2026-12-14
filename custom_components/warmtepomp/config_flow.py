@@ -99,6 +99,9 @@ from .const import (
     K_KOELVRAAG,
     K_MELDING,
     K_MELDING_2,
+    K_NIET_NAAR,
+    K_PERSOON_1,
+    K_PERSOON_2,
     K_MELDING_ACTIEF,
     K_OFFLINE_MIN,
     K_ONDERHOUD_BEZIG,
@@ -262,13 +265,26 @@ def voorstel_meldingen(hass: HomeAssistant) -> dict[str, Any]:
     }
 
 
+def _met_app(hass: HomeAssistant) -> list[str]:
+    """Personen met minstens één apparaat met de Home Assistant-app."""
+    from .meldingen import apparaten_van  # noqa: PLC0415
+
+    return [s.entity_id for s in sorted(hass.states.async_all("person"), key=lambda s: s.entity_id)
+            if apparaten_van(hass, s.entity_id)]
+
+
 def voorstel_telefoon(hass: HomeAssistant) -> dict[str, Any]:
+    """Persoon 1: de enige met de app (of de eerste). Zonder personen met de app: de telefoon zelf."""
+    personen = _met_app(hass)
     telefoons = _telefoons(hass)
     return {
-        K_MELDING: telefoons[0] if len(telefoons) == 1 else None,
+        K_PERSOON_1: personen[0] if personen else None,
+        K_MELDING: None if personen else (telefoons[0] if len(telefoons) == 1 else None),
         K_TELEFOON_SOORTEN: list(SOORTEN),
+        K_PERSOON_2: None,
         K_MELDING_2: None,
         K_TELEFOON_2_SOORTEN: list(SOORTEN),
+        K_NIET_NAAR: [],
     }
 
 
@@ -383,20 +399,35 @@ def schema_meldingen(w: dict[str, Any]) -> vol.Schema:
 
 
 def schema_telefoon(hass: HomeAssistant, w: dict[str, Any]) -> vol.Schema:
-    telefoons = _telefoons(hass, w.get(K_MELDING), w.get(K_MELDING_2))
+    """Persoon 1 en 2 (elk met de soorten die erheen gaan) en de apparaten die niets krijgen."""
+    from .meldingen import apparaten_van, persoon_van_dienst  # noqa: PLC0415
 
-    def keuze() -> sel.SelectSelector:
-        return sel.SelectSelector(
-            sel.SelectSelectorConfig(options=telefoons, custom_value=True, mode=sel.SelectSelectorMode.DROPDOWN)
-        )
-
+    niet = [str(d) for d in w.get(K_NIET_NAAR) or []]
+    telefoons = _telefoons(hass, *niet)
+    # De echte naam van het apparaat, met van wie het is (de app koppelt het aan de persoon).
+    namen: dict[str, str] = {}
+    for p in hass.states.async_all("person"):
+        wie = p.attributes.get("friendly_name") or p.entity_id
+        for dienst, naam in apparaten_van(hass, p.entity_id):
+            namen.setdefault(dienst, f"{naam} ({wie})")
+    opties = [
+        sel.SelectOptionDict(value=d, label=namen.get(d) or d.removeprefix("mobile_app_").replace("_", " "))
+        for d in telefoons
+    ]
+    # Overstap: stond er nog een telefoon, dan de persoon bij die telefoon voorstellen.
+    p1 = w.get(K_PERSOON_1) or persoon_van_dienst(hass, w.get(K_MELDING))
+    p2 = w.get(K_PERSOON_2) or persoon_van_dienst(hass, w.get(K_MELDING_2))
+    persoon = _entiteit("person")
     een, twee = w.get(K_TELEFOON_SOORTEN), w.get(K_TELEFOON_2_SOORTEN)
     return vol.Schema(
         {
-            vol.Optional(K_MELDING, description=_voorstel(w.get(K_MELDING))): keuze(),
+            vol.Optional(K_PERSOON_1, description=_voorstel(p1)): persoon,
             vol.Optional(K_TELEFOON_SOORTEN, default=list(SOORTEN if een is None else een)): _soorten_keuze(),
-            vol.Optional(K_MELDING_2, description=_voorstel(w.get(K_MELDING_2))): keuze(),
+            vol.Optional(K_PERSOON_2, description=_voorstel(p2)): persoon,
             vol.Optional(K_TELEFOON_2_SOORTEN, default=list(SOORTEN if twee is None else twee)): _soorten_keuze(),
+            vol.Optional(K_NIET_NAAR, default=niet): sel.SelectSelector(
+                sel.SelectSelectorConfig(options=opties, multiple=True, mode=sel.SelectSelectorMode.LIST)
+            ),
         }
     )
 
@@ -667,14 +698,15 @@ def meldingen_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
 
 
 def telefoon_uit_invoer(invoer: dict[str, Any]) -> dict[str, Any]:
-    def dienst(sleutel: str) -> str | None:
-        return str(invoer.get(sleutel) or "").strip().removeprefix("notify.") or None
-
+    """Personen in plaats van telefoons: de oude telefoon-instellingen gaan leeg."""
     return {
-        K_MELDING: dienst(K_MELDING),
+        K_PERSOON_1: invoer.get(K_PERSOON_1) or None,
         K_TELEFOON_SOORTEN: [s for s in invoer.get(K_TELEFOON_SOORTEN) or [] if s in SOORTEN],
-        K_MELDING_2: dienst(K_MELDING_2),
+        K_PERSOON_2: invoer.get(K_PERSOON_2) or None,
         K_TELEFOON_2_SOORTEN: [s for s in invoer.get(K_TELEFOON_2_SOORTEN) or [] if s in SOORTEN],
+        K_NIET_NAAR: [str(d).strip().removeprefix("notify.") for d in invoer.get(K_NIET_NAAR) or [] if str(d).strip()],
+        K_MELDING: None,
+        K_MELDING_2: None,
     }
 
 
@@ -706,7 +738,7 @@ class WarmtepompConfigFlow(ConfigFlow, domain=DOMAIN):
     # 3: woonkamer naar de UVR (0.2.0)
     # 4: meldingen (0.3.0)
     # 5: boiler en energiecontract (0.4.0)
-    MINOR_VERSION = 5
+    MINOR_VERSION = 6
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {K_GROEPEN: []}
@@ -863,7 +895,7 @@ class WarmtepompOptionsFlow(OptionsFlowWithReload):
             opties.append(sel.SelectOptionDict(value=f"groep_{nr}", label=f"Groep {nr}: {naam}{uit}"))
         opties.append(sel.SelectOptionDict(value="aanwezigheid", label="Aanwezigheid en vakantie"))
         opties.append(sel.SelectOptionDict(value="meldingen", label="Meldingen: welke"))
-        opties.append(sel.SelectOptionDict(value="telefoon", label="Meldingen: telefoon"))
+        opties.append(sel.SelectOptionDict(value="telefoon", label="Meldingen: naar wie"))
         opties.append(sel.SelectOptionDict(value="speakers", label="Meldingen: speakers en stille uren"))
         opties.append(sel.SelectOptionDict(value="energie", label="Energiecontract"))
         opties.append(sel.SelectOptionDict(value="boiler", label="Boiler: plan"))

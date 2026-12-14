@@ -2,7 +2,7 @@
 
 Een thermostaat per kamer met eigen weekschema, toeslag en vakantie. De integratie stuurt de kamers elke minuut naar de controller.
 
-**Er verandert niets aan de warmtepomp**, zolang op de controller Regeling op **Woonkamer** staat of er geen stelmotoren zijn. De blueprints voor woonkamer, thermostaat, boiler en meldingen blijven gewoon werken. I1 vervangt nog niets.
+**Er verandert niets aan de warmtepomp**, zolang op de controller Regeling op **Woonkamer** staat of er geen stelmotoren zijn. Woonkamer, meldingen en boiler hebben elk hun eigen stand (zie `Woonkamer.md`, `Meldingen.md` en `Boiler.md`).
 
 ## Nodig
 

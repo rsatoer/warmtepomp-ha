@@ -44,6 +44,9 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    WIE_CONTROLLER,
+    WIE_HA,
+    WIE_WARMTEPOMP,
     BEWAKING_AANTAL,
     BEWAKING_MARGE,
     BOILER_NODIG,
@@ -313,6 +316,28 @@ class BoilerPlan:
     def bezig(self) -> bool:
         s = self._state(K_B_WORDT_GELADEN)
         return s is not None and s.state == STATE_ON
+
+    def wie_regelt(self) -> tuple[str, str]:
+        """Wie regelt de boiler nu echt: Home Assistant, de controller of de UVR (tijdprogramma)."""
+        s6 = self._state(K_B_S6)
+        regie = self._state(K_B_REGIE)
+        if s6 is None or s6.state == STATE_UNAVAILABLE or (regie is not None and regie.state == STATE_UNAVAILABLE):
+            return WIE_WARMTEPOMP, "De controller is niet bereikbaar: de UVR laadt op zijn eigen tijdprogramma."
+        if regie is not None and regie.state != STATE_ON:
+            return WIE_WARMTEPOMP, ("Boiler regelen door ESP staat uit op de controller: de UVR laadt op zijn "
+                                    "eigen tijdprogramma.")
+        if not self.regelen:
+            return WIE_CONTROLLER, (f"Boiler staat op {self.stand.capitalize()}: de controller laadt met zijn "
+                                    "laatste instellingen.")
+        ontbreekt = self.ontbreekt()
+        if ontbreekt:
+            return WIE_CONTROLLER, (f"Bij Boiler: controller ontbreekt {', '.join(ontbreekt)}: de controller laadt "
+                                    "met zijn laatste instellingen.")
+        return WIE_HA, "Home Assistant maakt elke avond het plan; de controller laadt."
+
+    @callback
+    def gevolgd_voor_wie(self) -> list[str]:
+        return [e for e in (self.eid(K_B_S6), self.eid(K_B_REGIE)) if e]
 
     def ontbreekt(self) -> list[str]:
         return [k for k in BOILER_NODIG if not self.eid(k)]
@@ -859,7 +884,7 @@ class BoilerPlan:
         elif self.bezig():
             self.weekend_tekst = f"{nu:%H:%M} niet nodig: de boiler laadt al."
         elif not self.regelen:
-            self.weekend_tekst = f"{nu:%H:%M} zou ik laden (boiler {_komma(s6)} °C); meekijken: de oude automatisering doet het."
+            self.weekend_tekst = f"{nu:%H:%M} zou ik laden (boiler {_komma(s6)} °C); meekijken: Home Assistant laadt niet zelf."
         elif not knop or (regie is not None and regie.state != STATE_ON):
             self.weekend_tekst = f"{nu:%H:%M} niet geladen: de controller regelt de boiler niet."
         else:
@@ -950,8 +975,11 @@ class BoilerPlan:
         oude = oude_automatiseringen(self.hass, OUDE_BOILER)
         aan = [naam for _eid, naam, is_aan, _bp in oude or [] if is_aan]
         self._issue(ISSUE_OUDE_AAN, self.regelen and bool(aan), {"automatiseringen": ", ".join(aan)})
-        self._issue(ISSUE_NIEMAND, oude is not None and not self.regelen and not aan,
-                    {"stand": self.stand.capitalize()})
+        wie, uitleg = self.wie_regelt()
+        tekst = {WIE_CONTROLLER: "de controller regelt de boiler",
+                 WIE_WARMTEPOMP: "de warmtepomp regelt de boiler (tijdprogramma)"}.get(wie, "")
+        self._issue(ISSUE_NIEMAND, oude is not None and wie != WIE_HA and not aan,
+                    {"stand": self.stand.capitalize(), "wie": tekst, "uitleg": uitleg})
         ontbreekt = self.ontbreekt()
         self._issue(ISSUE_ONVOLLEDIG, self.stand != STAND_UIT and bool(ontbreekt), {"ontbreekt": ", ".join(ontbreekt)})
         self._issue(ISSUE_OPRUIMEN, bool(self._opruim), {"lijst": "; ".join(self._opruim)})

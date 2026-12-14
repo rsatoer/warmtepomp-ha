@@ -23,7 +23,7 @@ def pin_mag(r,p): return p==0 or p in UIT or (r==1 and p==2) or (r==2 and p in (
 def pins():
     i=snap["inst"]
     return {"chip":"esp32","laag":bool(i["relais_laag"]),"knop":False,"actief":[int(i[k]) for k in PK],"mag":{"uit":UIT,"led":[2],"knop":[34,35,36,39]},"rgb":65280}
-KN=["Badkamer","Slaapkamer","Hobbykamer","Flinn","Woonkamer","Keuken"]
+KN=["Badkamer","Slaapkamer","Hobbykamer","Kind","Woonkamer","Keuken"]
 KT=[(21.3,22.0,62,1),(17.9,17.0,55,1),(23.4,19.0,48,2),(18.6,19.0,51,1),(20.1,20.5,49,1),(20.1,20.5,49,1)]
 def kam():
     i=snap["inst"]; reg=int(i["regeling"]); so=int(i["stel_soort"]); pk=reg==1 and "--geenha" not in sys.argv

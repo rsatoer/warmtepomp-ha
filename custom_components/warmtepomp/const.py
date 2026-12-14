@@ -71,6 +71,13 @@ STAND_MEEKIJKEN = "meekijken"
 STAND_REGELEN = "regelen"
 STANDEN = [STAND_UIT, STAND_MEEKIJKEN, STAND_REGELEN]
 
+# Wie regelt de woonkamer en de boiler nu echt (sensoren "… wie regelt", reparaties, pagina)
+WIE_HA = "home_assistant"        # groen
+WIE_CONTROLLER = "controller"    # oranje: de controller laadt met zijn laatste instellingen (alleen boiler)
+WIE_WARMTEPOMP = "warmtepomp"    # rood: de UVR op zijn eigen (RAS of tijdprogramma)
+WIE_WOONKAMER = [WIE_HA, WIE_WARMTEPOMP]
+WIE_BOILER = [WIE_HA, WIE_CONTROLLER, WIE_WARMTEPOMP]
+
 # Modus van een kamer (de thermostaat)
 MODUS_AUTO = "auto"
 MODUS_HANDMATIG = "handmatig"
@@ -97,7 +104,7 @@ ZOEKWOORDEN: list[list[str]] = [
     ["badkamer", "bad"],
     ["slaapkamer"],
     ["hobby"],
-    ["kinderkamer", "flinn"],
+    ["kinderkamer", "kind"],
     ["woonkamer"],
     ["woonkamer", "keuken"],
 ]
@@ -115,6 +122,12 @@ K_OFFLINE_MIN = "offline_minuten"
 K_MELDING_2 = "melding_2"
 K_TELEFOON_SOORTEN = "melding_soorten_1"
 K_TELEFOON_2_SOORTEN = "melding_soorten_2"
+# Personen (0.6.0): een melding gaat naar elk apparaat met de Home Assistant-app van
+# de persoon, behalve de apparaten in K_NIET_NAAR. Een nieuwe telefoon gaat zo vanzelf
+# mee. Zonder persoon geldt nog de oude telefoon (K_MELDING, K_MELDING_2).
+K_PERSOON_1 = "persoon_1"
+K_PERSOON_2 = "persoon_2"
+K_NIET_NAAR = "niet_naar"
 # Entiteiten van de controller
 K_CONTROLLER_MELDING = "controller_melding"  # tekstsensor Melding
 K_MELDING_ACTIEF = "melding_actief"  # binaire sensor, ook om offline te zien
