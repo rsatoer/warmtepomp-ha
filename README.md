@@ -13,6 +13,7 @@ Eén integratie die stap voor stap de blueprints, packages en helpers vervangt.
 | I2 | 0.2 | Woonkamer naar de UVR; vervangt de blueprints woonkamer en thermostaat (na overstappen). 0.2.1: vakantie op elke thermostaat met melding, eigen logo | `dashboard/Woonkamer.md` |
 | I3a | 0.3 | Meldingen: controller, kamers (sensor weg, batterij, vocht) en vakantie; speakers pas bij beweging; vervangt de blueprint meldingen en het script (na overstappen). 0.3.1: twee telefoons met elk een eigen keuze, Configureren in aparte delen | `dashboard/Meldingen.md` |
 | I3b | 0.4 | Boiler en energiecontract: Home Assistant adviseert (tarieven, zonverwachting, leren), de controller laadt; samen met C11 (boiler als buffer). 0.4.1 (I3c): nachtvenster tot ongeveer 48 °C met geleerde minuten per graad, bewaking (twee keer te kort: de volgende tot 52 °C), in het weekend om 12:20 één keer laden als de zon het niet deed; samen met C12 (laadvermogen over de hele lading) | `dashboard/Boiler.md` |
+| P1 | 0.5 | Eigen pagina **Warmtepomp** in de zijbalk, in de stijl van de controllerwebsite: overzicht (nu, standen, woonkamer, kamers, boiler, meldingen, controller) en alle instellingen op één plek | `dashboard/Paneel.md` |
 
 Installeren via **Instellingen > Marketplace > Add from link** met `rsatoer/warmtepomp-ha`.
 
@@ -21,6 +22,7 @@ Installeren via **Instellingen > Marketplace > Add from link** met `rsatoer/warm
 | `custom_components/warmtepomp/` | De integratie |
 | `controller/` | De controller: ESPHome-bestanden, website, tests, handboek |
 | `tests_integratie/` | Test van de integratie met een nagemaakte Home Assistant |
+| `tests_paneel/` | Browsertest van de pagina in de zijbalk |
 | `OVERDRACHT.md` | De stand van zaken en de afspraken |
 
 ## Wat erin zit (blueprints)

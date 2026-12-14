@@ -1399,6 +1399,144 @@ async def test_migratie(hass: HomeAssistant) -> None:
        "0.4.0: boiler erbij (Meekijken), boilerplan aan voor telefoon 1, controller-entiteiten gevonden")
 
 
+# ------------------------------------------------------------------ P1: pagina
+SELECTOR_SOORT = {"NumberSelector": "number", "EntitySelector": "entity", "SelectSelector": "select",
+                  "TextSelector": "text", "BooleanSelector": "boolean", "TimeSelector": "time"}
+
+
+def _json(v):
+    return json.loads(json.dumps(v, default=str))
+
+
+def serialiseer(schema: vol.Schema) -> list:
+    """Zoals Home Assistant een formulier naar de browser stuurt (voluptuous_serialize + selectors)."""
+    from homeassistant.helpers import selector as hsel  # noqa: PLC0415
+    uit = []
+    for sleutel, waarde in schema.schema.items():
+        item = {"name": str(sleutel.schema)}
+        item["required" if isinstance(sleutel, vol.Required) else "optional"] = True
+        if sleutel.default is not vol.UNDEFINED:
+            item["default"] = _json(sleutel.default())
+        if getattr(sleutel, "description", None):
+            item["description"] = _json(sleutel.description)
+        if isinstance(waarde, hsel.Selector):
+            cfg = _json(waarde.config)
+            if "filter" in cfg:
+                cfg["filter"] = [{k: (v if isinstance(v, list) else [v]) for k, v in f.items()}
+                                 for f in (cfg["filter"] if isinstance(cfg["filter"], list) else [cfg["filter"]])]
+            item["selector"] = {SELECTOR_SOORT[type(waarde).__name__]: cfg}
+        uit.append(item)
+    return uit
+
+
+def plat(d: dict, voor: str = "") -> dict:
+    uit = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            uit.update(plat(v, f"{voor}{k}."))
+        else:
+            uit[f"{voor}{k}"] = v
+    return uit
+
+
+class NepVerbinding:
+    def __init__(self, beheerder: bool) -> None:
+        self.user = type("Gebruiker", (), {"is_admin": beheerder})()
+        self.resultaten: list = []
+
+    def send_result(self, msg_id, resultaat) -> None:
+        self.resultaten.append((msg_id, resultaat))
+
+
+async def test_paneel(hass: HomeAssistant, entry: ConfigEntry, map_: str) -> None:
+    print("P1: pagina in de zijbalk")
+    from homeassistant.helpers import device_registry as dr  # noqa: PLC0415
+    from warmtepomp import paneel  # noqa: PLC0415
+
+    panelen = hass.data.get("frontend_panels", {})
+    p = panelen.get("warmtepomp")
+    ok(p is not None and p["sidebar_title"] == "Warmtepomp" and p["sidebar_icon"] == "mdi:heat-pump"
+       and p["webcomponent_name"] == "warmtepomp-paneel" and not p["require_admin"] and not p["embed_iframe"],
+       "pagina Warmtepomp in de zijbalk, voor iedereen, geen iframe")
+    ok(re.fullmatch(r"/warmtepomp_paneel/warmtepomp-paneel\.js\?v=[0-9a-f]{10}", p["module_url"]) is not None,
+       "het script met een vingerafdruk (nieuwe versie = browser laadt opnieuw)")
+    manifest = json.loads((HIER.parent / "custom_components/warmtepomp/manifest.json").read_text(encoding="utf-8"))
+    ok(p["config"]["versie"] == manifest["version"], f"versie {manifest['version']} op de pagina")
+    ok({"frontend", "http", "panel_custom", "websocket_api"} <= set(manifest["dependencies"]), "afhankelijkheden in het manifest")
+    statisch = hass.http.statisch.get("/warmtepomp_paneel")
+    ok(statisch is not None and Path(statisch.path).is_dir()
+       and (Path(statisch.path) / "warmtepomp-paneel.js").is_file() and (Path(statisch.path) / "wp-kop.woff").is_file(),
+       "de map met het script en het lettertype wordt geserveerd")
+    ok("warmtepomp/overzicht" in hass.data.get("websocket_api", {}), "websocket-commando warmtepomp/overzicht")
+
+    print("P1: herladen en opnieuw opzetten laat de pagina staan")
+    await herlaad(hass, entry)
+    ok(len([k for k in hass.data["frontend_panels"] if k == "warmtepomp"]) == 1, "nog steeds één pagina, geen fout")
+
+    print("P1: overzicht voor de pagina")
+    hass.config_entries.nep_entries = {DOMAIN: [entry]}
+    reg = er.async_get(hass)
+    apparaat = dr.async_get(hass).nep_apparaat(name="Warmtepomp controller", configuration_url="http://192.168.1.192")
+    P = "schuur_ketelruimte_warmtepomp_esp_"
+    for eid in (f"sensor.{P}boiler_s6", f"binary_sensor.{P}boiler_wordt_geladen", f"sensor.{P}melding"):
+        reg.async_get(eid).device_id = apparaat.id
+    reg.async_get_or_create("sensor", "esphome", "abc-sensor-aanvoer_s4", f"sensor.{P}aanvoer_s4", device_id=apparaat.id)
+    hass.states.async_set(f"sensor.{P}aanvoer_s4", 39.5, {"device_class": "temperature"})
+    handler = hass.data["websocket_api"]["warmtepomp/overzicht"]
+    verb = NepVerbinding(beheerder=True)
+    handler(hass, verb, {"id": 7, "type": "warmtepomp/overzicht"})
+    msg_id, o = verb.resultaten[-1]
+    ok(msg_id == 7 and o["entry_id"] == entry.entry_id and o["beheerder"] is True, "antwoord op het juiste bericht")
+    ok(o["eigen"].get("stand_boiler") == "select.warmtepomp_boiler_stand"
+       and o["eigen"].get("boiler_plan") == "sensor.warmtepomp_boiler_plan" and o["eigen"].get("testmelding")
+       and o["eigen"].get("naar_de_uvr") and o["eigen"].get("g5_thermostaat") == "climate.warmtepomp_woonkamer",
+       "eigen entiteiten op sleutel (stand, plan, knoppen, naar de UVR)")
+    ok(len(o["kamers"]) == 6 and o["kamers"][4]["naam"] == "Woonkamer"
+       and o["kamers"][4]["thermostaat"] == "climate.warmtepomp_woonkamer" and o["kamers"][4]["doel"] == "sensor.warmtepomp_woonkamer_doel_nu"
+       and o["kamers"][4]["temp"] == "sensor.klimaat_woonkamer_temperature"
+       and o["kamers"][4]["vocht"] == "sensor.klimaat_woonkamer_humidity", "zes kamers met thermostaat en sensoren")
+    ok(all(k["thermostaat"] == o["eigen"].get(f"g{k['nr']}_thermostaat") for k in o["kamers"])
+       and o["woonkamer_groep"] == 5, "elke kamer zijn eigen thermostaat; woonkamer is groep 5")
+    ok(sorted(o["controller"]) == sorted([f"sensor.{P}boiler_s6", f"binary_sensor.{P}boiler_wordt_geladen",
+                                          f"sensor.{P}melding", f"sensor.{P}aanvoer_s4"])
+       and o["controller_url"] == "http://192.168.1.192", "alle entiteiten van het apparaat van de controller, met de website")
+    verb2 = NepVerbinding(beheerder=False)
+    handler(hass, verb2, {"id": 8, "type": "warmtepomp/overzicht"})
+    ok(verb2.resultaten[-1][1]["beheerder"] is False, "geen beheerder: dat weet de pagina ook")
+    hass.config_entries.nep_entries = {DOMAIN: []}
+    handler(hass, verb2, {"id": 9, "type": "warmtepomp/overzicht"})
+    ok(verb2.resultaten[-1][1]["entry_id"] is None, "integratie (nog) niet gestart: leeg antwoord")
+    hass.config_entries.nep_entries = {DOMAIN: [entry]}
+
+    # Gegevens voor de browsertest (tests_paneel/): de echte formulieren en vertalingen.
+    if os.environ.get("PANEEL_DATA"):
+        f = cf.WarmtepompOptionsFlow()
+        f.hass = hass
+        f._entry = entry
+        r = await f.async_step_init()
+        stappen = {"init": {"type": "form", "flow_id": "f1", "step_id": "init",
+                            "data_schema": serialiseer(r["data_schema"]), "errors": {}, "description_placeholders": None}}
+        for opt in r["data_schema"].schema[next(iter(r["data_schema"].schema))].config["options"]:
+            r2 = await f.async_step_init({"onderdeel": opt["value"]})
+            stappen[opt["value"]] = {"type": "form", "flow_id": "f1", "step_id": r2["step_id"],
+                                     "data_schema": serialiseer(r2["data_schema"]), "errors": r2.get("errors") or {},
+                                     "description_placeholders": r2.get("description_placeholders")}
+        toestanden = {st.entity_id: {"entity_id": st.entity_id, "state": str(st.state), "attributes": _json(dict(st.attributes)),
+                                     "last_changed": st.last_changed.isoformat(), "last_updated": st.last_updated.isoformat()}
+                      for st in hass.states.async_all()}
+        vert = {f"component.warmtepomp.{k}": v for k, v in plat({"options": NL["options"], "selector": NL.get("selector", {})}).items()}
+        Path(os.environ["PANEEL_DATA"]).write_text(json.dumps(
+            {"overzicht": o, "stappen": stappen, "toestanden": toestanden, "vertalingen": vert,
+             "paneel": {"config": p["config"]}}, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("   gegevens voor de browsertest geschreven")
+
+    print("P1: integratie verwijderen haalt de pagina weg")
+    await warmtepomp.async_remove_entry(hass, entry)
+    ok("warmtepomp" not in hass.data["frontend_panels"], "pagina weg uit de zijbalk")
+    await paneel.async_paneel(hass)
+    ok("warmtepomp" in hass.data["frontend_panels"], "weer toevoegen kan (de map en het commando blijven één keer)")
+
+
 async def main() -> None:
     with tempfile.TemporaryDirectory() as map_:
         hass = maak_hass(map_)
@@ -1413,6 +1551,7 @@ async def main() -> None:
         await test_hernoemen(hass, map_)
         await test_meldingen(hass, hass.config_entries_entry)
         await test_boiler(hass, hass.config_entries_entry, map_)
+        await test_paneel(hass, hass.config_entries_entry, map_)
         await test_migratie(hass)
     ok(NL == EN, "en.json gelijk aan nl.json (Nederlandse namen, dus Nederlandse entity_id's)")
     print(f"\n{TELLER[0]} controles. ALLES OK")

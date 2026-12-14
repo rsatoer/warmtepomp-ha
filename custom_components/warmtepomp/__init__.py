@@ -3,6 +3,7 @@
 Fase I1: regelen per kamer. Een thermostaat per kamer met weekschema,
 toeslag en vakantie; de kamers gaan elke minuut naar de controller.
 Fase I2: de woonkamer naar de UVR. Fase I3a: meldingen. Fase I3b: boiler en energie.
+Fase P1: een eigen pagina Warmtepomp in de zijbalk (paneel.py).
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from .dashboard import async_schrijf_dashboard
 from .kamers import KamerRegeling
 from .boiler import BoilerPlan
 from .meldingen import Meldingen
+from .paneel import async_paneel, async_paneel_weg
 from .const import (
     K_GEMETEN,
     K_GEWENST,
@@ -171,6 +173,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: WarmtepompConfigEntry) -
     entry.async_on_unload(_stop_gepland)
     # Even wachten tot alle entiteiten hun naam in het register hebben.
     _dashboard_later(10)
+    try:
+        await async_paneel(hass)
+    except Exception:  # noqa: BLE001
+        _LOGGER.exception("Warmtepomp: de pagina in de zijbalk lukt niet; de rest werkt gewoon")
     return True
 
 
@@ -193,3 +199,4 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     for issue_id in (*ALLE_ISSUES, *MELDING_ISSUES, *BOILER_ISSUES):
         ir.async_delete_issue(hass, DOMAIN, issue_id)
+    async_paneel_weg(hass)

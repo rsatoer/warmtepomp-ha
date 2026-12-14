@@ -58,7 +58,7 @@ Eén integratie in deze repository (via HACS), die de blueprints, packages en he
 | C11 | Controller: boiler als buffer (stopregel bij afname van het net, gemeten vermogen). Gebouwd 4 december 2026 |
 | I3b | Boiler en energiecontract (vervangt de blueprint boiler en de packages energiecontract en boiler); daarna de oude automatiseringen weg |
 | C12 / I3c | Controller: laadvermogen over de hele lading. Integratie 0.4.1: nachtvenster per graad tot 48 °C, bewaking, weekend 12:20. Gebouwd 13 december 2026 |
-| P1 | Eigen pagina **Warmtepomp** in de zijbalk (via de integratie, `panel_custom`): overzicht en alle instellingen op één plek, in de stijl van de controllerwebsite. Na I3b. |
+| P1 | Eigen pagina **Warmtepomp** in de zijbalk (via de integratie, `panel_custom`): overzicht en alle instellingen op één plek, in de stijl van de controllerwebsite. Gebouwd 14 december 2026 (0.5.0) |
 
 Per onderdeel een stand Uit, Meekijken of Regelen. Oude automatiseringen kun je uitzetten (niet verwijderen) om terug te kunnen.
 
@@ -94,6 +94,7 @@ Gemaakte keuzes I3 (interview 3 december 2026):
 
 - Controller: zie `controller/README.md`.
 - Integratie: `python3 tests_integratie/test_integratie.py` (zie `tests_integratie/README.md`).
+- Pagina in de zijbalk: `python3 tests_paneel/test_paneel.py` (Playwright met Chromium; draait eerst de integratietest voor de echte formulieren).
 
 ## Integratie I1 (gebouwd 1 december 2026)
 
@@ -129,3 +130,13 @@ Aanleiding: de data van 6 tot 13 december. Het gemeten laadvermogen zakte van 3,
   - Geen migratie nodig (nieuwe instellingen hebben een standaard).
   - Tests: 497 controles.
 - Advies UVR (geen bouwwerk): C8u laten staan. De compressor draait nu precies 10 minuten: de minimale looptijd van 15 minuten telt vanaf de warmtevraag, en de vrijgave (A3) komt pas na de timer *Vertragingstijd 2* (4 min) en de vertraging op A3 (1 min). Langer laten draaien levert weinig op: S4 haalt dan T.opw.MAX (43 °C). Meer doorstroming geeft geen rustigere runs (keuze Robert: niet doen). Robert zet Niveau van Cv-groep Woonkamer op +1 K (claudeC8v), zodat de thermostaat klopt met de echte temperatuur.
+
+## Integratie 0.5.0 / P1: pagina in de zijbalk (gebouwd 14 december 2026)
+
+- Gevraagd door Robert ("bouw p1 maar"), na het voorstel van 4 december: geen app, wel een eigen pagina in de zijbalk met overzicht en alle instellingen, in de stijl van de controllerwebsite.
+- `paneel.py`: één keer per keer dat HA draait de map `paneel/` op `/warmtepomp_paneel/` (met het lettertype WP Kop van de controllerwebsite) en het websocket-commando `warmtepomp/overzicht`; de pagina zelf via `panel_custom` (titel Warmtepomp, `mdi:heat-pump`, voor iedereen, geen iframe). Herladen laat de pagina staan; verwijderen van de integratie haalt hem weg. Lukt de pagina niet, dan logt hij dat en werkt de rest door.
+- `paneel/warmtepomp-paneel.js`: web component met shadow DOM, zonder bouwstap. Overzicht uit `hass.states` (hooguit één keer per seconde opnieuw getekend, alleen als er iets veranderde). Instellingen via de REST-API van de opties-flow, dus dezelfde stappen en controles als Configureren; eigen weergave van de selectors (getal, schakelaar, tijd, keuze, meerdere keuzes, entiteit met zoeken, meerdere entiteiten, tekst). Alleen beheerders.
+- Keuzes (Claude, 14 december): de pagina is voor iedereen zichtbaar, wijzigen alleen voor beheerders (zoals Configureren); Boiler één keer laden met twee keer tikken; kamers en thermostaat openen het gewone venster van HA.
+- Manifest: `dependencies` frontend, http, panel_custom, websocket_api.
+- Tests: integratie 514 controles (pagina, overzicht, herladen, verwijderen); browser 52 controles (`tests_paneel/`).
+
